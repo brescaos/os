@@ -26,6 +26,7 @@ Each translated component has a `po/` folder:
 | `bresca-krunner` | `krunner_brescaos` | `kli18n()` and `i18n()` in its C++, `krunner_brescaos.json.in` and its `.desktop.in` |
 | `updates-applet` | `plasma_applet_com.brescaos.updates` | `i18n()` in its QML, `brescaos-updates.notifyrc.in` and `metadata.json.in` |
 | `updates-kcm` | `kcm_brescaos_updates` | `i18n()` in its QML and `kcm_brescaos_updates.json.in` |
+| `zum` | `zum` | `i18n()` in `cli/main.cpp` |
 | `welcome` | `bresca-welcome` | `i18n()` in `main.cpp`, `KI18n.i18n()` in its QML, and its `.desktop.in` files |
 
 ## Translating

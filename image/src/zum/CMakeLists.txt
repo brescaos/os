@@ -1,0 +1,36 @@
+# zum, BrescaOS's software manager (README.md). Built by
+# image/Containerfile's zum-build stage, by the development VM's hot reload
+# and, with its tests, by make check-zum.
+cmake_minimum_required(VERSION 3.22)
+
+project(zum LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# The tests only with -DBUILD_TESTING=ON (scripts/check_zum.sh): the image
+# and the hot reload don't build them.
+set(BUILD_TESTING OFF CACHE BOOL "Build the tests")
+
+find_package(ECM 6.0 REQUIRED NO_MODULE)
+set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
+
+include(KDEInstallDirs)
+
+find_package(Qt6 6.6 REQUIRED COMPONENTS Core)
+find_package(KF6 6.0 REQUIRED COMPONENTS I18n)
+
+add_compile_definitions(TRANSLATION_DOMAIN="zum")
+
+# zum --version prints it; a new version configures again.
+file(STRINGS VERSION.txt ZUM_VERSION LIMIT_COUNT 1)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION.txt)
+
+add_executable(zum cli/main.cpp)
+target_compile_definitions(zum PRIVATE ZUM_VERSION="${ZUM_VERSION}")
+target_link_libraries(zum PRIVATE Qt6::Core KF6::I18n)
+install(TARGETS zum RUNTIME DESTINATION ${KDE_INSTALL_BINDIR})
+
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

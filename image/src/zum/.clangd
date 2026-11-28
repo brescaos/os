@@ -1,0 +1,13 @@
+# For clangd in the editor, without a build: the include folders of the
+# headers the sources use, as Fedora installs them. A new one goes here too.
+# ZUM_VERSION: the build defines it from VERSION.txt; any value will do here.
+# TRANSLATION_DOMAIN: what CMakeLists.txt defines.
+CompileFlags:
+  Add:
+    - -std=c++20
+    - -fPIC
+    - -isystem/usr/include/qt6
+    - -isystem/usr/include/qt6/QtCore
+    - -isystem/usr/include/KF6/KI18n
+    - -DZUM_VERSION="0.0.0"
+    - -DTRANSLATION_DOMAIN="zum"

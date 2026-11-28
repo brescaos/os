@@ -108,6 +108,9 @@ extract_strings() {
             xgettext $XGETTEXT_OPTIONS -L Desktop -j -o "$pot" com.brescaos.welcome.desktop.in \
                 com.brescaos.welcome-autostart.desktop.in
             ;;
+        zum)
+            xgettext $XGETTEXT_OPTIONS -L C++ --keyword= --keyword=i18n:1 -o "$pot" cli/main.cpp
+            ;;
         *) fail "no rule to extract the strings of ${PWD##*/} (scripts/translations.sh)" ;;
     esac
 }

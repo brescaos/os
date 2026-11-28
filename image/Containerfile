@@ -62,6 +62,13 @@ RUN --mount=type=bind,source=src/bresca-krunner,target=/tmp/src \
     && cmake --build /tmp/build --parallel "$(nproc)" \
     && DESTDIR=/out cmake --install /tmp/build
 
+# zum, the software manager.
+FROM build-base AS zum-build
+RUN --mount=type=bind,source=src/zum,target=/tmp/src \
+    cmake -S /tmp/src -B /tmp/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    && cmake --build /tmp/build --parallel "$(nproc)" \
+    && DESTDIR=/out cmake --install /tmp/build
+
 # Hexa's QML module, what its top bar knows about the wallpaper behind it,
 # and its window decoration.
 FROM build-base AS hexa-build
@@ -106,6 +113,8 @@ COPY src/autotile/src/applet/package/ /usr/share/plasma/plasmoids/com.brescaos.a
 COPY --from=welcome-build /out/ /
 # KRunner plugin for BrescaOS (src/bresca-krunner/README.md).
 COPY --from=bresca-krunner-build /out/ /
+# zum, the software manager (src/zum/README.md).
+COPY --from=zum-build /out/ /
 # Hexa, the desktop theme (src/hexa/README.md); its metadata.json come
 # translated from the translations stage, its QML module and window
 # decoration from hexa-build.
