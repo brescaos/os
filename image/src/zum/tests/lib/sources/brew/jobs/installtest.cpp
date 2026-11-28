@@ -1,20 +1,11 @@
 // Installing Homebrew, step by step, on a folder of the test's with fakes of
 // every program (tests/fakes/): what runs, with which arguments, as which
 // user, and what's left when something fails.
+#include "fakesystemtest.h"
+
 #include "../../../../../lib/sources/brew/jobs/install.h"
-#include "../../../../../lib/sources/brew/sandbox.h"
 
-#include <QCoreApplication>
-#include <QDir>
-#include <QFile>
-#include <QSignalSpy>
-#include <QTemporaryDir>
-#include <QTest>
 #include <QTimer>
-
-#include <memory>
-#include <sys/stat.h>
-#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
@@ -23,59 +14,19 @@ namespace
 
 const QString installerUrl = u"https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"_s;
 
-// A call as the fakes write it in calls.log: its name, then each argument in
-// brackets.
-QString call(const QString &program, const QStringList &arguments)
-{
-    QString line = program;
-    for (const QString &argument : arguments) {
-        line += u'[' + argument + u']';
-    }
-    return line;
 }
 
-}
-
-class InstallTest : public QObject
+class InstallTest : public FakeSystemTest
 {
     Q_OBJECT
 
+public:
+    InstallTest()
+        : FakeSystemTest(u"zum-brew-install"_s)
+    {
+    }
+
 private:
-    std::unique_ptr<QTemporaryDir> m_root;
-    QString m_fakes;
-    Brew::Paths m_paths;
-    QStringList m_steps;
-    QStringList m_warnings;
-    QStringList m_output;
-
-    QString fake(const QString &name) const
-    {
-        return m_fakes + u'/' + name;
-    }
-
-    void writeFile(const QString &path, const QByteArray &content = {})
-    {
-        QFile file(path);
-        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Append));
-        file.write(content);
-    }
-
-    QStringList calls() const
-    {
-        QFile log(fake(u"calls.log"_s));
-        if (!log.open(QIODevice::ReadOnly)) {
-            return {};
-        }
-        return QString::fromUtf8(log.readAll()).split(u'\n', Qt::SkipEmptyParts);
-    }
-
-    // The call of the fake systemd-run for the job's unit-th sandboxed step.
-    QString sandboxed(int unit, const QString &program, const QStringList &arguments, const QStringList &environment = {}) const
-    {
-        const QString unitName = u"zum-brew-install-%1-%2"_s.arg(QCoreApplication::applicationPid()).arg(unit);
-        return call(u"systemd-run"_s, Brew::sandboxArguments(m_paths, unitName, program, arguments, environment));
-    }
-
     // How root makes sure home is mounted with nosuid.
     QStringList protectingCalls() const
     {
@@ -83,78 +34,15 @@ private:
                 call(u"findmnt"_s, {u"--noheadings"_s, u"--output"_s, u"OPTIONS"_s, u"--mountpoint"_s, m_paths.home()})};
     }
 
-    // linuxbrew as useradd would have made it, in passwd.
-    void addAccount()
-    {
-        writeFile(fake(u"passwd"_s),
-                  u"linuxbrew:x:%1:%2::%3:/usr/sbin/nologin\n"_s.arg(getuid()).arg(getgid()).arg(m_paths.home()).toUtf8());
-    }
-
-    // Runs a job on the test's folder; returns it once it has finished, its
-    // error and errorText still there.
     std::unique_ptr<Brew::InstallJob> runJob(const std::function<void(Brew::InstallJob *)> &whileRunning = {})
     {
-        auto job = std::make_unique<Brew::InstallJob>(m_paths);
-        job->setAutoDelete(false);
-        connect(job.get(), &Brew::InstallJob::stepFinished, this, [this](const QString &text, bool succeeded) {
-            m_steps << (succeeded ? u"✓ "_s : u"✗ "_s) + text;
-        });
-        connect(job.get(), &Brew::InstallJob::warning, this, [this](const QString &text) {
-            m_warnings << text;
-        });
-        connect(job.get(), &Brew::InstallJob::output, this, [this](const QString &line) {
-            m_output << line;
-        });
-        if (whileRunning) {
-            whileRunning(job.get());
-        }
-        QSignalSpy result(job.get(), &KJob::result);
-        job->start();
-        if (!result.wait(10000)) {
-            qWarning("the job didn't finish");
-        }
-        return job;
+        return FakeSystemTest::runJob<Brew::InstallJob>(whileRunning);
     }
 
 private Q_SLOTS:
     void init()
     {
-        qputenv("LANG", "C.UTF-8");
-        qputenv("LANGUAGE", "en");
-        m_root = std::make_unique<QTemporaryDir>();
-        QVERIFY(m_root->isValid());
-        m_fakes = m_root->filePath(u"fakes"_s);
-        QVERIFY(QDir().mkdir(m_fakes));
-        const QDir sources(QStringLiteral(FAKES_DIR));
-        for (const QString &name : sources.entryList(QDir::Files)) {
-            QVERIFY(QFile::copy(sources.filePath(name), fake(name)));
-        }
-        writeFile(fake(u"passwd"_s));
-        writeFile(fake(u"group"_s));
-        // What var-opt-linuxbrew.mount makes it.
-        writeFile(fake(u"mount-options"_s), "rw,nosuid,nodev,relatime\n");
-        QVERIFY(QDir().mkdir(m_root->filePath(u"opt"_s)));
-        QVERIFY(QDir().mkdir(m_root->filePath(u"bin"_s)));
-        QVERIFY(chmod(QFile::encodeName(m_root->filePath(u"bin"_s)).constData(), 0755) == 0);
-
-        m_paths = Brew::Paths{
-            .optFolder = m_root->filePath(u"opt"_s),
-            .binFolder = m_root->filePath(u"bin"_s),
-            .shim = u"/usr/libexec/zum/brew"_s,
-            .systemdRun = fake(u"systemd-run"_s),
-            .getent = fake(u"getent"_s),
-            .useradd = fake(u"useradd"_s),
-            .install = fake(u"install"_s),
-            .curl = fake(u"curl"_s),
-            .systemctl = fake(u"systemctl"_s),
-            .findmnt = fake(u"findmnt"_s),
-            // The folders the test makes are its user's, and so is linuxbrew.
-            .rootUid = getuid(),
-            .lastSystemUid = getuid(),
-        };
-        m_steps.clear();
-        m_warnings.clear();
-        m_output.clear();
+        setUpFakeSystem();
     }
 
     void testInstallsAndEnablesBrew()

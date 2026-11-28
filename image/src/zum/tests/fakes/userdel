@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Fake userdel: removes the user from passwd.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "$(dirname "$0")/common.sh"
+record "$@"
+is_failing userdel && exit 1
+sed -i "/^$1:/d" "$fakes/passwd"

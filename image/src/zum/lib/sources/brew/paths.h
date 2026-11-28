@@ -27,6 +27,9 @@ struct Paths {
     QString systemdRun = QStringLiteral("/usr/bin/systemd-run");
     QString getent = QStringLiteral("/usr/bin/getent");
     QString useradd = QStringLiteral("/usr/sbin/useradd");
+    QString userdel = QStringLiteral("/usr/sbin/userdel");
+    QString pgrep = QStringLiteral("/usr/bin/pgrep");
+    QString find = QStringLiteral("/usr/bin/find");
     QString install = QStringLiteral("/usr/bin/install");
     QString curl = QStringLiteral("/usr/bin/curl");
     QString bash = QStringLiteral("/usr/bin/bash");

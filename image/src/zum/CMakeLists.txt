@@ -31,11 +31,12 @@ add_library(zum-core STATIC
     lib/sources/brew/command.cpp
     lib/sources/brew/jobs/install.cpp
     lib/sources/brew/jobs/job.cpp
+    lib/sources/brew/jobs/uninstall.cpp
     lib/sources/brew/sandbox.cpp)
 set_target_properties(zum-core PROPERTIES AUTOMOC ON)
 target_link_libraries(zum-core PUBLIC Qt6::Core KF6::CoreAddons PRIVATE KF6::I18n)
 
-add_executable(zum cli/main.cpp cli/commandline.cpp cli/source/source.cpp cli/source/install/install.cpp)
+add_executable(zum cli/main.cpp cli/commandline.cpp cli/source/source.cpp cli/source/install/install.cpp cli/source/uninstall/uninstall.cpp)
 target_compile_definitions(zum PRIVATE ZUM_VERSION="${ZUM_VERSION}")
 target_link_libraries(zum PRIVATE zum-core KF6::I18n)
 install(TARGETS zum RUNTIME DESTINATION ${KDE_INSTALL_BINDIR})

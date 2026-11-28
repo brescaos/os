@@ -13,6 +13,9 @@ target_compile_definitions(commandtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE
 # Installing Homebrew with fakes of every program it runs.
 ecm_add_test(lib/sources/brew/jobs/installtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME installtest)
 target_compile_definitions(installtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+# Removing it, with the same fakes.
+ecm_add_test(lib/sources/brew/jobs/uninstalltest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME uninstalltest)
+target_compile_definitions(uninstalltest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 
 # zum's command line, run as a user would, in English whatever the
 # developer's locale.
@@ -36,7 +39,9 @@ add_zum_test(version ARGUMENTS --version OUTPUT "^zum ${escaped_version}\n$")
 add_zum_test(help ARGUMENTS --help
     OUTPUT "^Usage: zum \\[options\\] <command>\nBrescaOS's software manager\\.\n.*source")
 add_zum_test(source-help ARGUMENTS source --help
-    OUTPUT "^Usage: zum source \\[options\\] <command>\nManages the sources of software\\.\n.*install")
+    OUTPUT "^Usage: zum source \\[options\\] <command>\nManages the sources of software\\.\n.*install.*uninstall")
+add_zum_test(source-uninstall-help ARGUMENTS source uninstall --help
+    OUTPUT "^Usage: zum source uninstall \\[options\\] <source>\nRemoves a source of software and everything installed from it, for every user\\.\n.*--yes.*brew")
 add_zum_test(source-install-help ARGUMENTS source install --help
     OUTPUT "^Usage: zum source install \\[options\\] <source>\nInstalls a source of software and enables it\\.\n.*brew")
 
@@ -48,16 +53,20 @@ add_zum_test(unknown-option FAILS ARGUMENTS --nonexistent OUTPUT "^zum: Unknown 
 add_zum_test(source-no-command FAILS ARGUMENTS source
     OUTPUT "^zum: missing command: run 'zum source --help' to see them\\.\n$")
 add_zum_test(source-unknown-command FAILS ARGUMENTS source nonexistent
-    OUTPUT "^zum: unknown command: nonexistent\\. Commands: install\n$")
+    OUTPUT "^zum: unknown command: nonexistent\\. Commands: install, uninstall\n$")
 add_zum_test(source-install-no-source FAILS ARGUMENTS source install OUTPUT "^zum: missing source\\. Sources: brew\n$")
 add_zum_test(source-install-unknown-source FAILS ARGUMENTS source install nonexistent
     OUTPUT "^zum: unknown source: nonexistent\\. Sources: brew\n$")
 add_zum_test(source-install-extra-argument FAILS ARGUMENTS source install brew extra
     OUTPUT "^zum: unexpected argument: extra\n$")
+add_zum_test(source-uninstall-unknown-source FAILS ARGUMENTS source uninstall nonexistent
+    OUTPUT "^zum: unknown source: nonexistent\\. Sources: brew\n$")
 
-# Installing needs root; skipped when the tests run as root (the CI's
-# container).
-add_test(NAME source-install-not-root
-    COMMAND sh -c "[ \"$(id -u)\" -ne 0 ] || exit 77; exec \"$0\" source install brew" $<TARGET_FILE:zum>)
-set_tests_properties(source-install-not-root PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
-    PASS_REGULAR_EXPRESSION "^zum: run it with sudo: sudo zum source install brew\n$")
+# Installing and removing need root; skipped when the tests run as root (the
+# CI's container).
+foreach(command install uninstall)
+    add_test(NAME source-${command}-not-root
+        COMMAND sh -c "[ \"$(id -u)\" -ne 0 ] || exit 77; exec \"$0\" source ${command} brew" $<TARGET_FILE:zum>)
+    set_tests_properties(source-${command}-not-root PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
+        PASS_REGULAR_EXPRESSION "^zum: run it with sudo: sudo zum source ${command} brew\n$")
+endforeach()

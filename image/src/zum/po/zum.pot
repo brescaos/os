@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:44+0000\n"
+"POT-Creation-Date: 2026-11-28 11:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -54,23 +54,7 @@ msgid "Usage: zum source install [options] <source>"
 msgstr ""
 
 #: cli/source/install/install.cpp
-msgid "missing source. Sources: %1"
-msgstr ""
-
-#: cli/source/install/install.cpp
-msgid "unexpected argument: %1"
-msgstr ""
-
-#: cli/source/install/install.cpp
-msgid "unknown source: %1. Sources: %2"
-msgstr ""
-
-#: cli/source/install/install.cpp
 msgid "run it with sudo: sudo zum source install brew"
-msgstr ""
-
-#: cli/source/install/install.cpp
-msgid "warning: %1"
 msgstr ""
 
 #: cli/source/source.cpp
@@ -82,7 +66,59 @@ msgid "Installs a source: zum source install --help."
 msgstr ""
 
 #: cli/source/source.cpp
+msgid "Removes a source: zum source uninstall --help."
+msgstr ""
+
+#: cli/source/source.cpp
 msgid "Usage: zum source [options] <command>"
+msgstr ""
+
+#: cli/source/source.cpp
+msgid "missing source. Sources: %1"
+msgstr ""
+
+#: cli/source/source.cpp
+msgid "unexpected argument: %1"
+msgstr ""
+
+#: cli/source/source.cpp
+msgid "unknown source: %1. Sources: %2"
+msgstr ""
+
+#: cli/source/source.cpp
+msgid "warning: %1"
+msgstr ""
+
+#: cli/source/uninstall/uninstall.cpp
+msgid ""
+"Removes a source of software and everything installed from it, for every "
+"user."
+msgstr ""
+
+#: cli/source/uninstall/uninstall.cpp
+msgid "The source to remove: brew (Homebrew)."
+msgstr ""
+
+#: cli/source/uninstall/uninstall.cpp
+msgid "Removes it without asking first."
+msgstr ""
+
+#: cli/source/uninstall/uninstall.cpp
+msgid "Usage: zum source uninstall [options] <source>"
+msgstr ""
+
+#: cli/source/uninstall/uninstall.cpp
+msgid "run it with sudo: sudo zum source uninstall brew"
+msgstr ""
+
+#: cli/source/uninstall/uninstall.cpp
+msgid ""
+"there's no terminal to ask on: run it with --yes to remove Homebrew without "
+"asking."
+msgstr ""
+
+#: cli/source/uninstall/uninstall.cpp
+msgid "Remove Homebrew and everything installed with it, for every user? [y/N]"
 msgstr ""
 
 #: lib/sources/brew/checks.cpp
@@ -246,4 +282,81 @@ msgstr ""
 
 #: lib/sources/brew/jobs/job.cpp
 msgid "cancelled."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "%1 is there, but the user %2 isn't: zum doesn't remove it."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid ""
+"the user %1 is running something, maybe brew: try again when it finishes."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Disabling brew..."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "brew couldn't be disabled: %1"
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "brew disabled"
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "%1 isn't zum's: it stays."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Removing Homebrew..."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Homebrew removed"
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Homebrew couldn't be removed from %1."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Unmounting the folder %1..."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Folder unmounted: %1"
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "the folder %1 couldn't be unmounted."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Removing the folder %1..."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "the folder %1 couldn't be removed: %2"
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Folder removed: %1"
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Removing the user %1..."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "User removed: %1"
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "the user %1 couldn't be removed."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Homebrew isn't installed"
 msgstr ""

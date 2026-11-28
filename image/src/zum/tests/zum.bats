@@ -27,10 +27,21 @@
     }
 }
 
-@test "installing a source needs root, and says so in the user's language" {
-    # nobody: the tests run as root.
-    run setpriv --reuid=nobody --regid=nobody --clear-groups env LANG=es_ES.UTF-8 zum source install brew
-    [[ $status -eq 1 && $output == "zum: ejecútalo con sudo: sudo zum source install brew" ]] || {
+@test "installing or removing a source needs root, and says so in the user's language" {
+    local command
+    for command in install uninstall; do
+        # nobody: the tests run as root.
+        run setpriv --reuid=nobody --regid=nobody --clear-groups env LANG=es_ES.UTF-8 zum source "$command" brew
+        [[ $status -eq 1 && $output == "zum: ejecútalo con sudo: sudo zum source $command brew" ]] || {
+            echo "unexpected ($status): $output"
+            return 1
+        }
+    done
+}
+
+@test "removing Homebrew asks first, and needs a terminal for it" {
+    run zum source uninstall brew </dev/null
+    [[ $status -eq 1 && $output == "zum: there's no terminal to ask on: run it with --yes to remove Homebrew without asking." ]] || {
         echo "unexpected ($status): $output"
         return 1
     }
@@ -54,9 +65,10 @@ completions() {
 @test "bash completes every level's commands, sources and options" {
     [[ $(completions 'zum ') == 'source --help --version' ]]
     [[ $(completions 'zum s') == 'source' ]]
-    [[ $(completions 'zum source ') == 'install --help' ]]
+    [[ $(completions 'zum source ') == 'install uninstall --help' ]]
     [[ $(completions 'zum source install ') == 'brew --help' ]]
     [[ $(completions 'zum source install brew ') == '' ]]
+    [[ $(completions 'zum source uninstall ') == 'brew --yes --help' ]]
 }
 
 @test "Homebrew's folder is mounted without setuid once it's there" {

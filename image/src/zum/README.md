@@ -11,9 +11,7 @@ $ zum --help
 ## Build
 
 `image/Containerfile` compiles zum in its own stage, `zum-build`, so the
-compilers and `-devel` packages stay out of the image. To build it outside
-the image you need cmake, extra-cmake-modules, gcc-c++, qt6-qtbase-devel and
-kf6-ki18n-devel.
+compilers and `-devel` packages stay out of the image.
 
 ## Tests
 

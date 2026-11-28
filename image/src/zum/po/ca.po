@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:44+0000\n"
+"POT-Creation-Date: 2026-11-28 11:49+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -54,24 +54,8 @@ msgid "Usage: zum source install [options] <source>"
 msgstr "Ús: zum source install [opcions] <origen>"
 
 #: cli/source/install/install.cpp
-msgid "missing source. Sources: %1"
-msgstr "falta l'origen. Orígens: %1"
-
-#: cli/source/install/install.cpp
-msgid "unexpected argument: %1"
-msgstr "argument inesperat: %1"
-
-#: cli/source/install/install.cpp
-msgid "unknown source: %1. Sources: %2"
-msgstr "origen desconegut: %1. Orígens: %2"
-
-#: cli/source/install/install.cpp
 msgid "run it with sudo: sudo zum source install brew"
 msgstr "executa-ho amb sudo: sudo zum source install brew"
-
-#: cli/source/install/install.cpp
-msgid "warning: %1"
-msgstr "avís: %1"
 
 #: cli/source/source.cpp
 msgid "Manages the sources of software."
@@ -82,8 +66,66 @@ msgid "Installs a source: zum source install --help."
 msgstr "Instal·la un origen: zum source install --help."
 
 #: cli/source/source.cpp
+msgid "Removes a source: zum source uninstall --help."
+msgstr "Elimina un origen: zum source uninstall --help."
+
+#: cli/source/source.cpp
 msgid "Usage: zum source [options] <command>"
 msgstr "Ús: zum source [opcions] <ordre>"
+
+#: cli/source/source.cpp
+msgid "missing source. Sources: %1"
+msgstr "falta l'origen. Orígens: %1"
+
+#: cli/source/source.cpp
+msgid "unexpected argument: %1"
+msgstr "argument inesperat: %1"
+
+#: cli/source/source.cpp
+msgid "unknown source: %1. Sources: %2"
+msgstr "origen desconegut: %1. Orígens: %2"
+
+#: cli/source/source.cpp
+msgid "warning: %1"
+msgstr "avís: %1"
+
+#: cli/source/uninstall/uninstall.cpp
+msgid ""
+"Removes a source of software and everything installed from it, for every "
+"user."
+msgstr ""
+"Elimina un origen de programari i tot el que s'hi ha instal·lat, per a tots "
+"els usuaris."
+
+#: cli/source/uninstall/uninstall.cpp
+msgid "The source to remove: brew (Homebrew)."
+msgstr "L'origen que cal eliminar: brew (Homebrew)."
+
+#: cli/source/uninstall/uninstall.cpp
+msgid "Removes it without asking first."
+msgstr "L'elimina sense preguntar abans."
+
+#: cli/source/uninstall/uninstall.cpp
+msgid "Usage: zum source uninstall [options] <source>"
+msgstr "Ús: zum source uninstall [opcions] <origen>"
+
+#: cli/source/uninstall/uninstall.cpp
+msgid "run it with sudo: sudo zum source uninstall brew"
+msgstr "executa-ho amb sudo: sudo zum source uninstall brew"
+
+#: cli/source/uninstall/uninstall.cpp
+msgid ""
+"there's no terminal to ask on: run it with --yes to remove Homebrew without "
+"asking."
+msgstr ""
+"no hi ha cap terminal on preguntar: executa-ho amb --yes per eliminar "
+"Homebrew sense preguntar."
+
+#: cli/source/uninstall/uninstall.cpp
+msgid "Remove Homebrew and everything installed with it, for every user? [y/N]"
+msgstr ""
+"Vols eliminar Homebrew i tot el que s'hi ha instal·lat, per a tots els "
+"usuaris? [s/N]"
 
 #: lib/sources/brew/checks.cpp
 msgid "%1 can't be read: %2"
@@ -253,3 +295,82 @@ msgstr ""
 #: lib/sources/brew/jobs/job.cpp
 msgid "cancelled."
 msgstr "cancel·lat."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "%1 is there, but the user %2 isn't: zum doesn't remove it."
+msgstr "%1 existeix, però l'usuari %2 no: zum no l'elimina."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid ""
+"the user %1 is running something, maybe brew: try again when it finishes."
+msgstr ""
+"l'usuari %1 està executant alguna cosa, potser brew: torna-ho a provar quan "
+"acabi."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Disabling brew..."
+msgstr "S'està desactivant brew..."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "brew couldn't be disabled: %1"
+msgstr "no s'ha pogut desactivar brew: %1"
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "brew disabled"
+msgstr "brew desactivat"
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "%1 isn't zum's: it stays."
+msgstr "%1 no és de zum: es queda."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Removing Homebrew..."
+msgstr "S'està eliminant Homebrew..."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Homebrew removed"
+msgstr "Homebrew eliminat"
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Homebrew couldn't be removed from %1."
+msgstr "no s'ha pogut eliminar Homebrew de %1."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Unmounting the folder %1..."
+msgstr "S'està desmuntant la carpeta %1..."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Folder unmounted: %1"
+msgstr "Carpeta desmuntada: %1"
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "the folder %1 couldn't be unmounted."
+msgstr "no s'ha pogut desmuntar la carpeta %1."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Removing the folder %1..."
+msgstr "S'està eliminant la carpeta %1..."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "the folder %1 couldn't be removed: %2"
+msgstr "no s'ha pogut eliminar la carpeta %1: %2"
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Folder removed: %1"
+msgstr "Carpeta eliminada: %1"
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Removing the user %1..."
+msgstr "S'està eliminant l'usuari %1..."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "User removed: %1"
+msgstr "Usuari eliminat: %1"
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "the user %1 couldn't be removed."
+msgstr "no s'ha pogut eliminar l'usuari %1."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Homebrew isn't installed"
+msgstr "Homebrew no està instal·lat"
