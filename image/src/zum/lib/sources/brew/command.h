@@ -1,6 +1,7 @@
 // One program zum runs for Homebrew: as root, with nothing of root's
 // environment, or as linuxbrew in its sandbox (sandbox.h). Never on the
-// terminal: stdin /dev/null, stdout and stderr through one pipe, line by line.
+// terminal: a session of its own, stdin /dev/null, stdout and stderr through
+// one pipe, line by line.
 #pragma once
 
 #include "paths.h"

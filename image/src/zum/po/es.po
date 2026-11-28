@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:49+0000\n"
+"POT-Creation-Date: 2026-11-28 12:00+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -41,6 +41,14 @@ msgstr "falta el comando: ejecuta '%1 --help' para verlos."
 msgid "unknown command: %1. Commands: %2"
 msgstr "comando desconocido: %1. Comandos: %2"
 
+#: cli/progress.cpp
+msgid "the log is root's only: %1"
+msgstr "el registro es solo de root: %1"
+
+#: cli/progress.cpp
+msgid "warning: %1"
+msgstr "aviso: %1"
+
 #: cli/source/install/install.cpp
 msgid "Installs a source of software and enables it."
 msgstr "Instala un origen de software y lo activa."
@@ -56,6 +64,25 @@ msgstr "Uso: zum source install [opciones] <origen>"
 #: cli/source/install/install.cpp
 msgid "run it with sudo: sudo zum source install brew"
 msgstr "ejecútalo con sudo: sudo zum source install brew"
+
+#: cli/source/install/install.cpp
+msgid "Share anonymous usage data with Homebrew (%1)? [y/N]"
+msgstr "¿Compartir datos de uso anónimos con Homebrew (%1)? [s/N]"
+
+#: cli/source/install/install.cpp
+msgid "Run 'brew help' to get started. Its documentation: %1"
+msgstr "Ejecuta 'brew help' para empezar. Su documentación: %1"
+
+#: cli/source/install/install.cpp
+msgid "Installation log: %1"
+msgstr "Registro de la instalación: %1"
+
+#: cli/source/install/install.cpp
+msgid ""
+"Homebrew is ready for every user. Open a new terminal to start using brew."
+msgstr ""
+"Homebrew está listo para todos los usuarios. Abre un terminal nuevo para "
+"empezar a usar brew."
 
 #: cli/source/source.cpp
 msgid "Manages the sources of software."
@@ -86,8 +113,12 @@ msgid "unknown source: %1. Sources: %2"
 msgstr "origen desconocido: %1. Orígenes: %2"
 
 #: cli/source/source.cpp
-msgid "warning: %1"
-msgstr "aviso: %1"
+msgid "Ctrl+C can't be handled: %1"
+msgstr "no se puede atender Ctrl+C: %1"
+
+#: cli/source/source.cpp
+msgid "Its whole log: %1"
+msgstr "Su registro completo: %1"
 
 #: cli/source/uninstall/uninstall.cpp
 msgid ""
@@ -169,6 +200,14 @@ msgid ""
 "%1 is already there, and isn't the folder of the user %2: zum doesn't take "
 "it over."
 msgstr "%1 ya existe y no es la carpeta del usuario %2: zum no se la apropia."
+
+#: lib/sources/brew/jobs/analytics.cpp lib/sources/brew/jobs/install.cpp
+msgid "Homebrew's analytics couldn't be turned off."
+msgstr "no se han podido desactivar las analíticas de Homebrew."
+
+#: lib/sources/brew/jobs/analytics.cpp
+msgid "Homebrew's analytics couldn't be turned on."
+msgstr "no se han podido activar las analíticas de Homebrew."
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "%1 is already there, and isn't zum's: remove it, then run this again."
@@ -261,10 +300,6 @@ msgstr "no se ha podido instalar Homebrew."
 #: lib/sources/brew/jobs/install.cpp
 msgid "the installer couldn't be removed: %1"
 msgstr "no se ha podido eliminar el instalador: %1"
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Homebrew's analytics couldn't be turned off."
-msgstr "no se han podido desactivar las analíticas de Homebrew."
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "Checking Homebrew (brew doctor)..."

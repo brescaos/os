@@ -13,9 +13,17 @@ target_compile_definitions(commandtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE
 # Installing Homebrew with fakes of every program it runs.
 ecm_add_test(lib/sources/brew/jobs/installtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME installtest)
 target_compile_definitions(installtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+# Its analytics, with the same fakes.
+ecm_add_test(lib/sources/brew/jobs/analyticstest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME analyticstest)
+target_compile_definitions(analyticstest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Removing it, with the same fakes.
 ecm_add_test(lib/sources/brew/jobs/uninstalltest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME uninstalltest)
 target_compile_definitions(uninstalltest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+
+# The command line's parts.
+ecm_add_test(cli/terminaltest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME terminaltest)
+ecm_add_test(cli/progresstest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME progresstest)
+set_tests_properties(progresstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 
 # zum's command line, run as a user would, in English whatever the
 # developer's locale.

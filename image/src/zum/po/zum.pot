@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:49+0000\n"
+"POT-Creation-Date: 2026-11-28 12:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -41,6 +41,14 @@ msgstr ""
 msgid "unknown command: %1. Commands: %2"
 msgstr ""
 
+#: cli/progress.cpp
+msgid "the log is root's only: %1"
+msgstr ""
+
+#: cli/progress.cpp
+msgid "warning: %1"
+msgstr ""
+
 #: cli/source/install/install.cpp
 msgid "Installs a source of software and enables it."
 msgstr ""
@@ -55,6 +63,23 @@ msgstr ""
 
 #: cli/source/install/install.cpp
 msgid "run it with sudo: sudo zum source install brew"
+msgstr ""
+
+#: cli/source/install/install.cpp
+msgid "Share anonymous usage data with Homebrew (%1)? [y/N]"
+msgstr ""
+
+#: cli/source/install/install.cpp
+msgid "Run 'brew help' to get started. Its documentation: %1"
+msgstr ""
+
+#: cli/source/install/install.cpp
+msgid "Installation log: %1"
+msgstr ""
+
+#: cli/source/install/install.cpp
+msgid ""
+"Homebrew is ready for every user. Open a new terminal to start using brew."
 msgstr ""
 
 #: cli/source/source.cpp
@@ -86,7 +111,11 @@ msgid "unknown source: %1. Sources: %2"
 msgstr ""
 
 #: cli/source/source.cpp
-msgid "warning: %1"
+msgid "Ctrl+C can't be handled: %1"
+msgstr ""
+
+#: cli/source/source.cpp
+msgid "Its whole log: %1"
 msgstr ""
 
 #: cli/source/uninstall/uninstall.cpp
@@ -158,6 +187,14 @@ msgstr ""
 msgid ""
 "%1 is already there, and isn't the folder of the user %2: zum doesn't take "
 "it over."
+msgstr ""
+
+#: lib/sources/brew/jobs/analytics.cpp lib/sources/brew/jobs/install.cpp
+msgid "Homebrew's analytics couldn't be turned off."
+msgstr ""
+
+#: lib/sources/brew/jobs/analytics.cpp
+msgid "Homebrew's analytics couldn't be turned on."
 msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
@@ -250,10 +287,6 @@ msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "the installer couldn't be removed: %1"
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Homebrew's analytics couldn't be turned off."
 msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp

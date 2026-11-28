@@ -4,6 +4,8 @@
 
 #include <QStringList>
 
+class Progress;
+
 namespace Brew
 {
 class Job;
@@ -17,6 +19,7 @@ int runSource(const QStringList &arguments);
 // source zum knows: brew.
 void checkSource(const QStringList &positionalArguments);
 
-// Runs job, one line per step (what the commands print isn't shown yet),
-// and returns 0, or exits with its error.
-int runJob(Brew::Job &job);
+// Runs job, shown by progress; Ctrl+C (SIGINT) or SIGTERM cancels it. If it
+// fails, exits with its error, after the last lines its commands printed
+// and its log.
+void runJob(Brew::Job &job, Progress &progress);

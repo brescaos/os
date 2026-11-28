@@ -37,6 +37,11 @@ void InstallJob::start()
     QTimer::singleShot(0, this, &InstallJob::checkFolders);
 }
 
+bool InstallJob::hasInstalledHomebrew() const
+{
+    return m_hasInstalledHomebrew;
+}
+
 void InstallJob::checkFolders()
 {
     const QString error = checkRootFolders(m_paths);
@@ -231,6 +236,7 @@ void InstallJob::runDoctor()
         Q_EMIT stepFinished(i18n("Homebrew checked"), true);
         // Installed: what fails from here on doesn't remove it.
         m_hasStartedInstalling = false;
+        m_hasInstalledHomebrew = true;
         enableBrew();
     });
 }

@@ -18,6 +18,9 @@ public:
 
     void start() override;
 
+    // Whether it installed Homebrew, not only enabled the one there was.
+    bool hasInstalledHomebrew() const;
+
 private:
     // The steps, in order (README.md).
     void checkFolders();
@@ -40,6 +43,7 @@ private:
 
     bool m_isAccountCreated = false;
     bool m_hasStartedInstalling = false;
+    bool m_hasInstalledHomebrew = false;
 };
 
 }

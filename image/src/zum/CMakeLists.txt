@@ -29,6 +29,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION.txt)
 add_library(zum-core STATIC
     lib/sources/brew/checks.cpp
     lib/sources/brew/command.cpp
+    lib/sources/brew/jobs/analytics.cpp
     lib/sources/brew/jobs/install.cpp
     lib/sources/brew/jobs/job.cpp
     lib/sources/brew/jobs/uninstall.cpp
@@ -36,9 +37,20 @@ add_library(zum-core STATIC
 set_target_properties(zum-core PROPERTIES AUTOMOC ON)
 target_link_libraries(zum-core PUBLIC Qt6::Core KF6::CoreAddons PRIVATE KF6::I18n)
 
-add_executable(zum cli/main.cpp cli/commandline.cpp cli/source/source.cpp cli/source/install/install.cpp cli/source/uninstall/uninstall.cpp)
+# The command line but its main(), for its tests too.
+add_library(zum-cli STATIC
+    cli/commandline.cpp
+    cli/progress.cpp
+    cli/source/install/install.cpp
+    cli/source/source.cpp
+    cli/source/uninstall/uninstall.cpp
+    cli/terminal.cpp)
+set_target_properties(zum-cli PROPERTIES AUTOMOC ON)
+target_link_libraries(zum-cli PUBLIC zum-core PRIVATE KF6::I18n)
+
+add_executable(zum cli/main.cpp)
 target_compile_definitions(zum PRIVATE ZUM_VERSION="${ZUM_VERSION}")
-target_link_libraries(zum PRIVATE zum-core KF6::I18n)
+target_link_libraries(zum PRIVATE zum-cli KF6::I18n)
 install(TARGETS zum RUNTIME DESTINATION ${KDE_INSTALL_BINDIR})
 install(FILES systemd/var-opt-linuxbrew.mount DESTINATION lib/systemd/system)
 install(FILES cli/completion.bash DESTINATION ${KDE_INSTALL_DATADIR}/bash-completion/completions RENAME zum)

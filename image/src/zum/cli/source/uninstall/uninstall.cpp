@@ -1,40 +1,18 @@
 #include "uninstall.h"
 
 #include "../../commandline.h"
+#include "../../progress.h"
+#include "../../terminal.h"
 #include "../../../lib/sources/brew/jobs/uninstall.h"
 #include "../source.h"
 
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
-#include <QRegularExpression>
 
-#include <cstdio>
-#include <iostream>
-#include <langinfo.h>
-#include <string>
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
-
-namespace
-{
-
-// Whether the user answers yes, in their language, to question.
-bool confirm(const QString &question)
-{
-    std::printf("%s ", qPrintable(question));
-    std::fflush(stdout);
-    std::string answer;
-    if (!std::getline(std::cin, answer)) {
-        return false;
-    }
-    // The locale's own: "s" is yes in Spanish and Catalan too.
-    const QRegularExpression yes(QString::fromLocal8Bit(nl_langinfo(YESEXPR)));
-    return yes.isValid() && yes.match(QString::fromLocal8Bit(answer)).hasMatch();
-}
-
-}
 
 int runSourceUninstall(const QStringList &arguments)
 {
@@ -49,14 +27,16 @@ int runSourceUninstall(const QStringList &arguments)
         exitWithError(i18n("run it with sudo: sudo zum source uninstall brew"));
     }
     if (!parser.isSet(yesOption)) {
-        if (!isatty(STDIN_FILENO)) {
+        if (!Terminal::isTerminal(stdin)) {
             exitWithError(i18n("there's no terminal to ask on: run it with --yes to remove Homebrew without asking."));
         }
-        if (!confirm(i18n("Remove Homebrew and everything installed with it, for every user? [y/N]"))) {
+        if (!Terminal::confirm(i18n("Remove Homebrew and everything installed with it, for every user? [y/N]"))) {
             return 1;
         }
     }
 
+    Progress progress(u"brew-uninstall"_s);
     Brew::UninstallJob job;
-    return runJob(job);
+    runJob(job, progress);
+    return 0;
 }

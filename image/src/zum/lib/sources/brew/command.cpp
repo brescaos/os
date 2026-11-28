@@ -2,6 +2,8 @@
 
 #include "sandbox.h"
 
+#include <unistd.h>
+
 using namespace Qt::StringLiterals;
 
 namespace Brew
@@ -43,6 +45,11 @@ Command::Command(const QString &program, const QStringList &arguments, QObject *
     m_process.setProcessEnvironment(fixedEnvironment());
     m_process.setStandardInputFile(QProcess::nullDevice());
     m_process.setProcessChannelMode(QProcess::MergedChannels);
+    // A session of its own: the terminal's Ctrl+C reaches only zum, which
+    // cancels the job, and nothing it runs can reach the terminal.
+    m_process.setChildProcessModifier([] {
+        setsid();
+    });
     connect(&m_process, &QProcess::readyReadStandardOutput, this, &Command::readOutput);
     connect(&m_process, &QProcess::finished, this, [this](int exitCode, QProcess::ExitStatus exitStatus) {
         finish(exitStatus == QProcess::NormalExit && exitCode == 0);

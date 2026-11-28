@@ -10,6 +10,8 @@
 #include <QTest>
 #include <QTimer>
 
+#include <unistd.h>
+
 using namespace Qt::StringLiterals;
 
 class CommandTest : public QObject
@@ -55,6 +57,15 @@ private Q_SLOTS:
         const auto [succeeded, lines] = runAsRoot(u"readlink /proc/self/fd/0"_s);
         QVERIFY(succeeded);
         QCOMPARE(lines, QStringList{u"/dev/null"_s});
+    }
+
+    void testRunsInASessionOfItsOwn()
+    {
+        // /proc/<pid>/stat: its 6th field is the session.
+        const auto [succeeded, lines] = runAsRoot(u"read -r -a stat </proc/$$/stat; echo \"${stat[5]}\""_s);
+        QVERIFY(succeeded);
+        QCOMPARE(lines.size(), 1);
+        QVERIFY(lines.first().toInt() != getsid(0));
     }
 
     void testGivesWhatItPrintsLineByLine()

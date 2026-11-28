@@ -1,6 +1,7 @@
 #include "source.h"
 
 #include "../commandline.h"
+#include "../progress.h"
 #include "../../lib/sources/brew/jobs/job.h"
 #include "install/install.h"
 #include "uninstall/uninstall.h"
@@ -8,10 +9,30 @@
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
+#include <QSocketNotifier>
 
+#include <csignal>
+#include <cerrno>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <unistd.h>
 
 using namespace Qt::StringLiterals;
+
+namespace
+{
+
+// What a signal handler may do: write to a pipe, which the event loop reads.
+int interruptionPipe[2] = {-1, -1};
+
+void writeInterruption(int)
+{
+    const char interruption = 1;
+    [[maybe_unused]] const ssize_t written = write(interruptionPipe[1], &interruption, 1);
+}
+
+}
 
 int runSource(const QStringList &arguments)
 {
@@ -51,17 +72,33 @@ void checkSource(const QStringList &positionalArguments)
     }
 }
 
-int runJob(Brew::Job &job)
+void runJob(Brew::Job &job, Progress &progress)
 {
     job.setAutoDelete(false);
-    QObject::connect(&job, &Brew::Job::stepFinished, [](const QString &text, bool succeeded) {
-        std::printf("  %s %s\n", succeeded ? "✓" : "✗", qPrintable(text));
-    });
-    QObject::connect(&job, &Brew::Job::warning, [](const QString &text) {
-        std::fprintf(stderr, "zum: %s\n", qPrintable(i18n("warning: %1", text)));
-    });
-    if (!job.exec()) {
-        exitWithError(job.errorText());
+    progress.follow(job);
+    // Cancelled, not killed: it stops what runs and undoes what it must.
+    if (interruptionPipe[0] == -1 && pipe(interruptionPipe) != 0) {
+        exitWithError(i18n("Ctrl+C can't be handled: %1", QString::fromLocal8Bit(std::strerror(errno))));
     }
-    return 0;
+    QSocketNotifier interruption(interruptionPipe[0], QSocketNotifier::Read);
+    QObject::connect(&interruption, &QSocketNotifier::activated, &job, [&job] {
+        char interruption;
+        [[maybe_unused]] const ssize_t read = ::read(interruptionPipe[0], &interruption, 1);
+        job.cancel();
+    });
+    std::signal(SIGINT, writeInterruption);
+    std::signal(SIGTERM, writeInterruption);
+    const bool succeeded = job.exec();
+    std::signal(SIGINT, SIG_DFL);
+    std::signal(SIGTERM, SIG_DFL);
+    if (!succeeded) {
+        std::fputs("\n", stderr);
+        progress.showLastLines();
+        std::fputs("\n", stderr);
+        std::fprintf(stderr, "zum: %s\n", qPrintable(job.errorText()));
+        if (!progress.logPath().isEmpty()) {
+            std::fprintf(stderr, "%s\n", qPrintable(i18n("Its whole log: %1", progress.logPath())));
+        }
+        std::exit(EXIT_FAILURE);
+    }
 }

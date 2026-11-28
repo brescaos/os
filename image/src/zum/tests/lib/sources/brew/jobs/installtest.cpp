@@ -50,6 +50,7 @@ private Q_SLOTS:
         const auto job = runJob();
         QCOMPARE(job->errorText(), QString());
         QCOMPARE(job->error(), 0);
+        QVERIFY(job->hasInstalledHomebrew());
 
         const QString home = m_paths.home();
         const QStringList installerEnvironment{u"NONINTERACTIVE=1"_s, u"HOMEBREW_NO_SUDO=1"_s, u"HOMEBREW_NO_ANALYTICS=1"_s};
@@ -205,6 +206,7 @@ private Q_SLOTS:
 
         const auto job = runJob();
         QCOMPARE(job->error(), 0);
+        QVERIFY(!job->hasInstalledHomebrew());
         QCOMPARE(calls(),
                  QStringList({call(u"getent"_s, {u"passwd"_s, u"linuxbrew"_s}), call(u"getent"_s, {u"group"_s, u"wheel"_s})})
                      + protectingCalls());
