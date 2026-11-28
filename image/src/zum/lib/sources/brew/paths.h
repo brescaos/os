@@ -13,6 +13,8 @@ namespace Brew
 
 // The system account that owns Homebrew.
 inline const QString account = QStringLiteral("linuxbrew");
+// Its shell: it can't log in.
+inline const QString noLoginShell = QStringLiteral("/usr/sbin/nologin");
 
 struct Paths {
     // The folder of linuxbrew's home, root's.

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:32+0000\n"
+"POT-Creation-Date: 2026-11-28 11:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,12 +85,43 @@ msgstr ""
 msgid "Usage: zum source [options] <command>"
 msgstr ""
 
-#: lib/sources/brew/jobs/install.cpp
+#: lib/sources/brew/checks.cpp
 msgid "%1 can't be read: %2"
 msgstr ""
 
-#: lib/sources/brew/jobs/install.cpp
+#: lib/sources/brew/checks.cpp
 msgid "%1 must be a folder of root's that only root can write to."
+msgstr ""
+
+#: lib/sources/brew/checks.cpp
+msgid "the user %1 can't be read."
+msgstr ""
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and isn't a system account: zum doesn't take it "
+"over."
+msgstr ""
+
+#: lib/sources/brew/checks.cpp
+msgid "the user %1 already exists, and can log in: zum doesn't take it over."
+msgstr ""
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and its home isn't %2: zum doesn't take it over."
+msgstr ""
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and is an administrator (group wheel): zum "
+"doesn't take it over."
+msgstr ""
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"%1 is already there, and isn't the folder of the user %2: zum doesn't take "
+"it over."
 msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
@@ -114,31 +145,6 @@ msgid "User created: %1"
 msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
-msgid "the user %1 can't be read."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid ""
-"the user %1 already exists, and isn't a system account: zum doesn't take it "
-"over."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the user %1 already exists, and can log in: zum doesn't take it over."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid ""
-"the user %1 already exists, and its home isn't %2: zum doesn't take it over."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid ""
-"the user %1 already exists, and is an administrator (group wheel): zum "
-"doesn't take it over."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
 msgid "Creating the folder %1..."
 msgstr ""
 
@@ -148,12 +154,6 @@ msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "the folder %1 couldn't be created."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid ""
-"%1 is already there, and isn't the folder of the user %2: zum doesn't take "
-"it over."
 msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
@@ -241,9 +241,9 @@ msgid "brew enabled"
 msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
-msgid "cancelled."
+msgid "what was installed couldn't be removed: remove %1 before trying again."
 msgstr ""
 
-#: lib/sources/brew/jobs/install.cpp
-msgid "what was installed couldn't be removed: remove %1 before trying again."
+#: lib/sources/brew/jobs/job.cpp
+msgid "cancelled."
 msgstr ""

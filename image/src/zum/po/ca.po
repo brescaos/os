@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:32+0000\n"
+"POT-Creation-Date: 2026-11-28 11:44+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -85,13 +85,48 @@ msgstr "Instal·la un origen: zum source install --help."
 msgid "Usage: zum source [options] <command>"
 msgstr "Ús: zum source [opcions] <ordre>"
 
-#: lib/sources/brew/jobs/install.cpp
+#: lib/sources/brew/checks.cpp
 msgid "%1 can't be read: %2"
 msgstr "no es pot llegir %1: %2"
 
-#: lib/sources/brew/jobs/install.cpp
+#: lib/sources/brew/checks.cpp
 msgid "%1 must be a folder of root's that only root can write to."
 msgstr "%1 ha de ser una carpeta de root on només root pugui escriure."
+
+#: lib/sources/brew/checks.cpp
+msgid "the user %1 can't be read."
+msgstr "no es pot llegir l'usuari %1."
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and isn't a system account: zum doesn't take it "
+"over."
+msgstr ""
+"l'usuari %1 ja existeix i no és un compte del sistema: zum no se l'apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid "the user %1 already exists, and can log in: zum doesn't take it over."
+msgstr "l'usuari %1 ja existeix i pot iniciar la sessió: zum no se l'apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and its home isn't %2: zum doesn't take it over."
+msgstr ""
+"l'usuari %1 ja existeix i la seva carpeta personal no és %2: zum no se "
+"l'apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and is an administrator (group wheel): zum "
+"doesn't take it over."
+msgstr ""
+"l'usuari %1 ja existeix i és administrador (grup wheel): zum no se l'apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"%1 is already there, and isn't the folder of the user %2: zum doesn't take "
+"it over."
+msgstr "%1 ja existeix i no és la carpeta de l'usuari %2: zum no se l'apropia."
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "%1 is already there, and isn't zum's: remove it, then run this again."
@@ -114,35 +149,6 @@ msgid "User created: %1"
 msgstr "Usuari creat: %1"
 
 #: lib/sources/brew/jobs/install.cpp
-msgid "the user %1 can't be read."
-msgstr "no es pot llegir l'usuari %1."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid ""
-"the user %1 already exists, and isn't a system account: zum doesn't take it "
-"over."
-msgstr ""
-"l'usuari %1 ja existeix i no és un compte del sistema: zum no se l'apropia."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the user %1 already exists, and can log in: zum doesn't take it over."
-msgstr "l'usuari %1 ja existeix i pot iniciar la sessió: zum no se l'apropia."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid ""
-"the user %1 already exists, and its home isn't %2: zum doesn't take it over."
-msgstr ""
-"l'usuari %1 ja existeix i la seva carpeta personal no és %2: zum no se "
-"l'apropia."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid ""
-"the user %1 already exists, and is an administrator (group wheel): zum "
-"doesn't take it over."
-msgstr ""
-"l'usuari %1 ja existeix i és administrador (grup wheel): zum no se l'apropia."
-
-#: lib/sources/brew/jobs/install.cpp
 msgid "Creating the folder %1..."
 msgstr "S'està creant la carpeta %1..."
 
@@ -153,12 +159,6 @@ msgstr "Carpeta creada: %1"
 #: lib/sources/brew/jobs/install.cpp
 msgid "the folder %1 couldn't be created."
 msgstr "no s'ha pogut crear la carpeta %1."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid ""
-"%1 is already there, and isn't the folder of the user %2: zum doesn't take "
-"it over."
-msgstr "%1 ja existeix i no és la carpeta de l'usuari %2: zum no se l'apropia."
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "Mounting the folder %1..."
@@ -245,11 +245,11 @@ msgid "brew enabled"
 msgstr "brew activat"
 
 #: lib/sources/brew/jobs/install.cpp
-msgid "cancelled."
-msgstr "cancel·lat."
-
-#: lib/sources/brew/jobs/install.cpp
 msgid "what was installed couldn't be removed: remove %1 before trying again."
 msgstr ""
 "no s'ha pogut eliminar el que s'ha instal·lat: elimina %1 abans de tornar-ho "
 "a provar."
+
+#: lib/sources/brew/jobs/job.cpp
+msgid "cancelled."
+msgstr "cancel·lat."

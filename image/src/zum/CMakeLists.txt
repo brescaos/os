@@ -26,7 +26,12 @@ file(STRINGS VERSION.txt ZUM_VERSION LIMIT_COUNT 1)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION.txt)
 
 # The library: what zum does, for its command line and, later, its app.
-add_library(zum-core STATIC lib/sources/brew/command.cpp lib/sources/brew/jobs/install.cpp lib/sources/brew/sandbox.cpp)
+add_library(zum-core STATIC
+    lib/sources/brew/checks.cpp
+    lib/sources/brew/command.cpp
+    lib/sources/brew/jobs/install.cpp
+    lib/sources/brew/jobs/job.cpp
+    lib/sources/brew/sandbox.cpp)
 set_target_properties(zum-core PROPERTIES AUTOMOC ON)
 target_link_libraries(zum-core PUBLIC Qt6::Core KF6::CoreAddons PRIVATE KF6::I18n)
 

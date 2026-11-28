@@ -4,6 +4,9 @@ set(CMAKE_AUTOMOC ON)
 
 # The library's tests, each at its source's path.
 ecm_add_test(lib/sources/brew/sandboxtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME sandboxtest)
+# What root checks before touching anything of Homebrew's.
+ecm_add_test(lib/sources/brew/checkstest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME checkstest)
+set_tests_properties(checkstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 # How a program runs, with the fakes of systemd-run and systemctl.
 ecm_add_test(lib/sources/brew/commandtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME commandtest)
 target_compile_definitions(commandtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")

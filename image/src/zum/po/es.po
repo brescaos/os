@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:32+0000\n"
+"POT-Creation-Date: 2026-11-28 11:44+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -85,14 +85,49 @@ msgstr "Instala un origen: zum source install --help."
 msgid "Usage: zum source [options] <command>"
 msgstr "Uso: zum source [opciones] <comando>"
 
-#: lib/sources/brew/jobs/install.cpp
+#: lib/sources/brew/checks.cpp
 msgid "%1 can't be read: %2"
 msgstr "no se puede leer %1: %2"
 
-#: lib/sources/brew/jobs/install.cpp
+#: lib/sources/brew/checks.cpp
 msgid "%1 must be a folder of root's that only root can write to."
 msgstr ""
 "%1 tiene que ser una carpeta de root en la que solo root pueda escribir."
+
+#: lib/sources/brew/checks.cpp
+msgid "the user %1 can't be read."
+msgstr "no se puede leer el usuario %1."
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and isn't a system account: zum doesn't take it "
+"over."
+msgstr ""
+"el usuario %1 ya existe y no es una cuenta del sistema: zum no se lo apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid "the user %1 already exists, and can log in: zum doesn't take it over."
+msgstr "el usuario %1 ya existe y puede iniciar sesión: zum no se lo apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and its home isn't %2: zum doesn't take it over."
+msgstr ""
+"el usuario %1 ya existe y su carpeta personal no es %2: zum no se lo apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and is an administrator (group wheel): zum "
+"doesn't take it over."
+msgstr ""
+"el usuario %1 ya existe y es administrador (grupo wheel): zum no se lo "
+"apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"%1 is already there, and isn't the folder of the user %2: zum doesn't take "
+"it over."
+msgstr "%1 ya existe y no es la carpeta del usuario %2: zum no se la apropia."
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "%1 is already there, and isn't zum's: remove it, then run this again."
@@ -115,35 +150,6 @@ msgid "User created: %1"
 msgstr "Usuario creado: %1"
 
 #: lib/sources/brew/jobs/install.cpp
-msgid "the user %1 can't be read."
-msgstr "no se puede leer el usuario %1."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid ""
-"the user %1 already exists, and isn't a system account: zum doesn't take it "
-"over."
-msgstr ""
-"el usuario %1 ya existe y no es una cuenta del sistema: zum no se lo apropia."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the user %1 already exists, and can log in: zum doesn't take it over."
-msgstr "el usuario %1 ya existe y puede iniciar sesión: zum no se lo apropia."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid ""
-"the user %1 already exists, and its home isn't %2: zum doesn't take it over."
-msgstr ""
-"el usuario %1 ya existe y su carpeta personal no es %2: zum no se lo apropia."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid ""
-"the user %1 already exists, and is an administrator (group wheel): zum "
-"doesn't take it over."
-msgstr ""
-"el usuario %1 ya existe y es administrador (grupo wheel): zum no se lo "
-"apropia."
-
-#: lib/sources/brew/jobs/install.cpp
 msgid "Creating the folder %1..."
 msgstr "Creando la carpeta %1..."
 
@@ -154,12 +160,6 @@ msgstr "Carpeta creada: %1"
 #: lib/sources/brew/jobs/install.cpp
 msgid "the folder %1 couldn't be created."
 msgstr "no se ha podido crear la carpeta %1."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid ""
-"%1 is already there, and isn't the folder of the user %2: zum doesn't take "
-"it over."
-msgstr "%1 ya existe y no es la carpeta del usuario %2: zum no se la apropia."
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "Mounting the folder %1..."
@@ -246,11 +246,11 @@ msgid "brew enabled"
 msgstr "brew activado"
 
 #: lib/sources/brew/jobs/install.cpp
-msgid "cancelled."
-msgstr "cancelado."
-
-#: lib/sources/brew/jobs/install.cpp
 msgid "what was installed couldn't be removed: remove %1 before trying again."
 msgstr ""
 "no se ha podido eliminar lo instalado: elimina %1 antes de volver a "
 "intentarlo."
+
+#: lib/sources/brew/jobs/job.cpp
+msgid "cancelled."
+msgstr "cancelado."
