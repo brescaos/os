@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Fake brew, which the fake installer installs: fails <command> with a file
+# fail-brew-<command>.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "@FAKES@/common.sh"
+record "$@"
+if is_failing "brew-$1"; then
+    echo "Warning: what brew $1 found"
+    exit 1
+fi
+exit 0

@@ -21,11 +21,12 @@ QString locale()
 
 }
 
-QStringList sandboxArguments(const Paths &paths, const QString &program, const QStringList &arguments,
+QStringList sandboxArguments(const Paths &paths, const QString &unit, const QString &program, const QStringList &arguments,
                              const QStringList &environment)
 {
     const QString home = paths.home();
     QStringList sandbox{
+        u"--unit="_s + unit,
         u"--uid="_s + account,
         u"--gid="_s + account,
         // Its output through systemd-run's (zum's pipes, never a terminal),
@@ -42,10 +43,10 @@ QStringList sandboxArguments(const Paths &paths, const QString &program, const Q
         u"--property=ProtectHome=yes"_s,
         u"--property=PrivateTmp=yes"_s,
         u"--property=PrivateDevices=yes"_s,
-        // It never gains a privilege, nor makes a file that would.
+        // It never gains a privilege. Not RestrictSUIDSGID: its filter makes
+        // openat2() fail (ENOSYS), and tar, then, Homebrew's installer.
         u"--property=NoNewPrivileges=yes"_s,
         u"--property=CapabilityBoundingSet="_s,
-        u"--property=RestrictSUIDSGID=yes"_s,
         // Nothing of the kernel's.
         u"--property=ProtectKernelTunables=yes"_s,
         u"--property=ProtectKernelModules=yes"_s,

@@ -23,6 +23,7 @@ private Q_SLOTS:
         const Brew::Paths paths{.optFolder = u"/test/opt"_s};
 
         const QStringList expected{
+            u"--unit=zum-brew-1-1"_s,
             u"--uid=linuxbrew"_s,
             u"--gid=linuxbrew"_s,
             u"--pipe"_s,
@@ -37,7 +38,6 @@ private Q_SLOTS:
             u"--property=PrivateDevices=yes"_s,
             u"--property=NoNewPrivileges=yes"_s,
             u"--property=CapabilityBoundingSet="_s,
-            u"--property=RestrictSUIDSGID=yes"_s,
             u"--property=ProtectKernelTunables=yes"_s,
             u"--property=ProtectKernelModules=yes"_s,
             u"--property=ProtectKernelLogs=yes"_s,
@@ -53,12 +53,12 @@ private Q_SLOTS:
             u"/usr/bin/curl"_s,
             u"-fsSL"_s,
         };
-        QCOMPARE(Brew::sandboxArguments(paths, paths.curl, {u"-fsSL"_s}), expected);
+        QCOMPARE(Brew::sandboxArguments(paths, u"zum-brew-1-1"_s, paths.curl, {u"-fsSL"_s}), expected);
     }
 
     void testAddsTheEnvironmentItsGiven()
     {
-        const QStringList arguments = Brew::sandboxArguments({}, u"/usr/bin/bash"_s, {},
+        const QStringList arguments = Brew::sandboxArguments({}, u"unit"_s, u"/usr/bin/bash"_s, {},
                                                              {u"NONINTERACTIVE=1"_s, u"HOMEBREW_NO_SUDO=1"_s});
         const qsizetype separator = arguments.indexOf(u"--"_s);
         QCOMPARE(arguments.mid(separator - 3, 3),
@@ -68,7 +68,7 @@ private Q_SLOTS:
     void testKeepsTheArgumentsAsTheyAre()
     {
         const QStringList programArguments{u"--path=/var/opt/linuxbrew/brew"_s, u"a b"_s, u"--"_s, u"-p"_s};
-        const QStringList arguments = Brew::sandboxArguments({}, u"/usr/bin/bash"_s, programArguments);
+        const QStringList arguments = Brew::sandboxArguments({}, u"unit"_s, u"/usr/bin/bash"_s, programArguments);
         QCOMPARE(arguments.mid(arguments.indexOf(u"--"_s) + 1), QStringList{u"/usr/bin/bash"_s} + programArguments);
     }
 
@@ -90,7 +90,7 @@ private Q_SLOTS:
         QFETCH(QByteArray, lang);
         QFETCH(QString, expected);
         qputenv("LANG", lang);
-        QVERIFY(Brew::sandboxArguments({}, u"/usr/bin/bash"_s, {}).contains(u"--setenv=LANG="_s + expected));
+        QVERIFY(Brew::sandboxArguments({}, u"unit"_s, u"/usr/bin/bash"_s, {}).contains(u"--setenv=LANG="_s + expected));
     }
 };
 

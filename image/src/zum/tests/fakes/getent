@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Fake getent: getent passwd|group <name> from the files passwd and group.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "$(dirname "$0")/common.sh"
+record "$@"
+grep "^$2:" "$fakes/$1" 2>/dev/null || exit 2

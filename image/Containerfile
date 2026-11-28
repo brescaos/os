@@ -234,11 +234,10 @@ LABEL org.opencontainers.image.title="BrescaOS" \
       containers.bootc="1"
 
 # Version stamp (build/identity.sh). No dnf: a new VERSION builds without the
-# network beyond the base image check. The files stage's timer is enabled in
-# this step too, instead of in a layer of its own.
+# network beyond the base image check. 
 RUN --mount=type=bind,source=build/identity.sh,target=/tmp/brescaos-build-identity.sh \
     { [ -n "${BRESCAOS_VERSION}" ] || { echo "error: build argument BRESCAOS_VERSION is required" >&2; exit 1; }; } \
     && bash /tmp/brescaos-build-identity.sh "${BRESCAOS_VERSION}" "${FEDORA_VERSION}" \
-    && systemctl enable bresca-updates-check.timer
+    && systemctl enable bresca-updates-check.timer var-opt-linuxbrew.mount
 
 RUN bootc container lint

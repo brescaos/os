@@ -10,8 +10,16 @@ CompileFlags:
     - -isystem/usr/include/qt6
     - -isystem/usr/include/qt6/QtCore
     - -isystem/usr/include/qt6/QtTest
+    - -isystem/usr/include/KF6/KCoreAddons
     - -isystem/usr/include/KF6/KI18n
     - -DZUM_VERSION="0.0.0"
     - -DTRANSLATION_DOMAIN="zum"
 Diagnostics:
   Suppress: pp_file_not_found
+---
+# What tests/CMakeLists.txt defines for commandtest and installtest.
+If:
+  PathMatch: tests/.*
+CompileFlags:
+  Add:
+    - -DFAKES_DIR="fakes"

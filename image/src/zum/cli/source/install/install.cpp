@@ -1,11 +1,13 @@
 #include "install.h"
 
 #include "../../commandline.h"
+#include "../../../lib/sources/brew/jobs/install.h"
 
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
 
+#include <cstdio>
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
@@ -31,5 +33,18 @@ int runSourceInstall(const QStringList &arguments)
     if (geteuid() != 0) {
         exitWithError(i18n("run it with sudo: sudo zum source install brew"));
     }
-    exitWithError(i18n("installing Homebrew isn't implemented yet."));
+
+    // For now one line per step; what the commands print isn't shown yet.
+    Brew::InstallJob job;
+    job.setAutoDelete(false);
+    QObject::connect(&job, &Brew::InstallJob::stepFinished, [](const QString &text, bool succeeded) {
+        std::printf("  %s %s\n", succeeded ? "✓" : "✗", qPrintable(text));
+    });
+    QObject::connect(&job, &Brew::InstallJob::warning, [](const QString &text) {
+        std::fprintf(stderr, "zum: %s\n", qPrintable(i18n("warning: %1", text)));
+    });
+    if (!job.exec()) {
+        exitWithError(job.errorText());
+    }
+    return 0;
 }

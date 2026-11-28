@@ -1,9 +1,12 @@
-// Where Homebrew goes and the programs that install it: the system's by
-// default; a test's only through the constructor of what uses them, never an
-// environment variable or an option (zum runs as root).
+// Where Homebrew goes, the programs that install it and what zum takes for
+// root and for a system account: the system's by default; a test's only
+// through the constructor of what uses them, never an environment variable or
+// an option (zum runs as root).
 #pragma once
 
 #include <QString>
+
+#include <sys/types.h>
 
 namespace Brew
 {
@@ -26,6 +29,15 @@ struct Paths {
     QString curl = QStringLiteral("/usr/bin/curl");
     QString bash = QStringLiteral("/usr/bin/bash");
     QString rm = QStringLiteral("/usr/bin/rm");
+    QString systemctl = QStringLiteral("/usr/bin/systemctl");
+    QString findmnt = QStringLiteral("/usr/bin/findmnt");
+    // What mounts home() with nosuid (systemd/var-opt-linuxbrew.mount).
+    QString mountUnit = QStringLiteral("var-opt-linuxbrew.mount");
+
+    // The owner of the folders root writes to.
+    uid_t rootUid = 0;
+    // The last uid of a system account (Fedora's SYS_UID_MAX).
+    uid_t lastSystemUid = 999;
 
     QString home() const
     {

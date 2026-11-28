@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 10:34+0000\n"
+"POT-Creation-Date: 2026-11-28 11:32+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -70,8 +70,8 @@ msgid "run it with sudo: sudo zum source install brew"
 msgstr "executa-ho amb sudo: sudo zum source install brew"
 
 #: cli/source/install/install.cpp
-msgid "installing Homebrew isn't implemented yet."
-msgstr "la instal·lació de Homebrew encara no està implementada."
+msgid "warning: %1"
+msgstr "avís: %1"
 
 #: cli/source/source.cpp
 msgid "Manages the sources of software."
@@ -84,3 +84,172 @@ msgstr "Instal·la un origen: zum source install --help."
 #: cli/source/source.cpp
 msgid "Usage: zum source [options] <command>"
 msgstr "Ús: zum source [opcions] <ordre>"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "%1 can't be read: %2"
+msgstr "no es pot llegir %1: %2"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "%1 must be a folder of root's that only root can write to."
+msgstr "%1 ha de ser una carpeta de root on només root pugui escriure."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "%1 is already there, and isn't zum's: remove it, then run this again."
+msgstr "%1 ja existeix i no és de zum: elimina'l i torna a executar això."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the user %1 was created, but can't be found."
+msgstr "l'usuari %1 s'ha creat, però no es troba."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Creating the user %1..."
+msgstr "S'està creant l'usuari %1..."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the user %1 couldn't be created."
+msgstr "no s'ha pogut crear l'usuari %1."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "User created: %1"
+msgstr "Usuari creat: %1"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the user %1 can't be read."
+msgstr "no es pot llegir l'usuari %1."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid ""
+"the user %1 already exists, and isn't a system account: zum doesn't take it "
+"over."
+msgstr ""
+"l'usuari %1 ja existeix i no és un compte del sistema: zum no se l'apropia."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the user %1 already exists, and can log in: zum doesn't take it over."
+msgstr "l'usuari %1 ja existeix i pot iniciar la sessió: zum no se l'apropia."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid ""
+"the user %1 already exists, and its home isn't %2: zum doesn't take it over."
+msgstr ""
+"l'usuari %1 ja existeix i la seva carpeta personal no és %2: zum no se "
+"l'apropia."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid ""
+"the user %1 already exists, and is an administrator (group wheel): zum "
+"doesn't take it over."
+msgstr ""
+"l'usuari %1 ja existeix i és administrador (grup wheel): zum no se l'apropia."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Creating the folder %1..."
+msgstr "S'està creant la carpeta %1..."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Folder created: %1"
+msgstr "Carpeta creada: %1"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the folder %1 couldn't be created."
+msgstr "no s'ha pogut crear la carpeta %1."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid ""
+"%1 is already there, and isn't the folder of the user %2: zum doesn't take "
+"it over."
+msgstr "%1 ja existeix i no és la carpeta de l'usuari %2: zum no se l'apropia."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Mounting the folder %1..."
+msgstr "S'està muntant la carpeta %1..."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the folder %1 couldn't be mounted without setuid."
+msgstr "no s'ha pogut muntar la carpeta %1 sense setuid."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "%1 isn't mounted without setuid: zum doesn't install Homebrew in it."
+msgstr "%1 no està muntada sense setuid: zum no hi instal·la Homebrew."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Folder mounted: %1"
+msgstr "Carpeta muntada: %1"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Homebrew is already installed"
+msgstr "Homebrew ja està instal·lat"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Removing an unfinished installation..."
+msgstr "S'està eliminant una instal·lació a mitges..."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Unfinished installation removed"
+msgstr "Instal·lació a mitges eliminada"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the unfinished installation in %1 couldn't be removed."
+msgstr "no s'ha pogut eliminar la instal·lació a mitges de %1."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Downloading the installer from %1..."
+msgstr "S'està baixant l'instal·lador de %1..."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Installer downloaded from %1"
+msgstr "Instal·lador baixat de %1"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the installer couldn't be downloaded from %1."
+msgstr "no s'ha pogut baixar l'instal·lador de %1."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Installing Homebrew..."
+msgstr "S'està instal·lant Homebrew..."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Homebrew installed"
+msgstr "Homebrew instal·lat"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Homebrew couldn't be installed."
+msgstr "no s'ha pogut instal·lar Homebrew."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the installer couldn't be removed: %1"
+msgstr "no s'ha pogut eliminar l'instal·lador: %1"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Homebrew's analytics couldn't be turned off."
+msgstr "no s'han pogut desactivar les analítiques de Homebrew."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Checking Homebrew (brew doctor)..."
+msgstr "S'està comprovant Homebrew (brew doctor)..."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Homebrew checked"
+msgstr "Homebrew comprovat"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Enabling brew..."
+msgstr "S'està activant brew..."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "brew couldn't be enabled: %1"
+msgstr "no s'ha pogut activar brew: %1"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "brew enabled"
+msgstr "brew activat"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "cancelled."
+msgstr "cancel·lat."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "what was installed couldn't be removed: remove %1 before trying again."
+msgstr ""
+"no s'ha pogut eliminar el que s'ha instal·lat: elimina %1 abans de tornar-ho "
+"a provar."

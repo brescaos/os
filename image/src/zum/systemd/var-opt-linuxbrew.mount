@@ -1,0 +1,13 @@
+# Homebrew's folder (zum source install brew) mounted on itself with nosuid
+[Unit]
+Description=Homebrew's folder, its programs never setuid
+ConditionPathIsDirectory=/var/opt/linuxbrew
+
+[Mount]
+What=/var/opt/linuxbrew
+Where=/var/opt/linuxbrew
+Type=none
+Options=bind,nosuid,nodev
+
+[Install]
+WantedBy=local-fs.target

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Fake systemctl: stop <unit> kills what the fake systemd-run runs; start
+# <unit> fails with a file fail-systemctl-start.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "$(dirname "$0")/common.sh"
+record "$@"
+case $1 in
+    stop) kill "$(<"$fakes/unit-$2")" ;;
+    start) ! is_failing systemctl-start ;;
+esac

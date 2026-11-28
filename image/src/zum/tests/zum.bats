@@ -58,3 +58,10 @@ completions() {
     [[ $(completions 'zum source install ') == 'brew --help' ]]
     [[ $(completions 'zum source install brew ') == '' ]]
 }
+
+@test "Homebrew's folder is mounted without setuid once it's there" {
+    local unit=/usr/lib/systemd/system/var-opt-linuxbrew.mount
+    grep -qx 'Options=bind,nosuid,nodev' "$unit"
+    grep -qx 'ConditionPathIsDirectory=/var/opt/linuxbrew' "$unit"
+    [[ -e /etc/systemd/system/local-fs.target.wants/var-opt-linuxbrew.mount ]]
+}
