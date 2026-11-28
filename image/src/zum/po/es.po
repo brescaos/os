@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 12:00+0000\n"
+"POT-Creation-Date: 2026-11-28 12:12+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -16,6 +16,25 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: brew/brew
+msgid "Homebrew doesn't run as root: run brew as your user."
+msgstr "Homebrew no se ejecuta como root: ejecuta brew como tu usuario."
+
+#: brew/brew
+msgid ""
+"Homebrew isn't installed. An administrator can install it with: sudo zum "
+"source install brew"
+msgstr ""
+"Homebrew no está instalado. Un administrador puede instalarlo con: sudo zum "
+"source install brew"
+
+#: brew/brew
+msgid ""
+"only administrators (group wheel) can install, upgrade or remove packages."
+msgstr ""
+"solo los administradores (grupo wheel) pueden instalar, actualizar o "
+"eliminar paquetes."
 
 #: cli/commandline.cpp
 msgid "Displays this help."
@@ -50,8 +69,27 @@ msgid "warning: %1"
 msgstr "aviso: %1"
 
 #: cli/source/install/install.cpp
+msgid ""
+"Homebrew is ready for every user. Open a new terminal to start using brew."
+msgstr ""
+"Homebrew está listo para todos los usuarios. Abre un terminal nuevo para "
+"empezar a usar brew."
+
+#: cli/source/install/install.cpp
+msgid "Installation log: %1"
+msgstr "Registro de la instalación: %1"
+
+#: cli/source/install/install.cpp
 msgid "Installs a source of software and enables it."
 msgstr "Instala un origen de software y lo activa."
+
+#: cli/source/install/install.cpp
+msgid "Run 'brew help' to get started. Its documentation: %1"
+msgstr "Ejecuta 'brew help' para empezar. Su documentación: %1"
+
+#: cli/source/install/install.cpp
+msgid "Share anonymous usage data with Homebrew (%1)? [y/N]"
+msgstr "¿Compartir datos de uso anónimos con Homebrew (%1)? [s/N]"
 
 #: cli/source/install/install.cpp
 msgid "The source to install: brew (Homebrew)."
@@ -65,32 +103,21 @@ msgstr "Uso: zum source install [opciones] <origen>"
 msgid "run it with sudo: sudo zum source install brew"
 msgstr "ejecútalo con sudo: sudo zum source install brew"
 
-#: cli/source/install/install.cpp
-msgid "Share anonymous usage data with Homebrew (%1)? [y/N]"
-msgstr "¿Compartir datos de uso anónimos con Homebrew (%1)? [s/N]"
-
-#: cli/source/install/install.cpp
-msgid "Run 'brew help' to get started. Its documentation: %1"
-msgstr "Ejecuta 'brew help' para empezar. Su documentación: %1"
-
-#: cli/source/install/install.cpp
-msgid "Installation log: %1"
-msgstr "Registro de la instalación: %1"
-
-#: cli/source/install/install.cpp
-msgid ""
-"Homebrew is ready for every user. Open a new terminal to start using brew."
-msgstr ""
-"Homebrew está listo para todos los usuarios. Abre un terminal nuevo para "
-"empezar a usar brew."
-
 #: cli/source/source.cpp
-msgid "Manages the sources of software."
-msgstr "Gestiona los orígenes de software."
+msgid "Ctrl+C can't be handled: %1"
+msgstr "no se puede atender Ctrl+C: %1"
 
 #: cli/source/source.cpp
 msgid "Installs a source: zum source install --help."
 msgstr "Instala un origen: zum source install --help."
+
+#: cli/source/source.cpp
+msgid "Its whole log: %1"
+msgstr "Su registro completo: %1"
+
+#: cli/source/source.cpp
+msgid "Manages the sources of software."
+msgstr "Gestiona los orígenes de software."
 
 #: cli/source/source.cpp
 msgid "Removes a source: zum source uninstall --help."
@@ -112,13 +139,10 @@ msgstr "argumento inesperado: %1"
 msgid "unknown source: %1. Sources: %2"
 msgstr "origen desconocido: %1. Orígenes: %2"
 
-#: cli/source/source.cpp
-msgid "Ctrl+C can't be handled: %1"
-msgstr "no se puede atender Ctrl+C: %1"
-
-#: cli/source/source.cpp
-msgid "Its whole log: %1"
-msgstr "Su registro completo: %1"
+#: cli/source/uninstall/uninstall.cpp
+msgid "Remove Homebrew and everything installed with it, for every user? [y/N]"
+msgstr ""
+"¿Eliminar Homebrew y todo lo instalado con él, para todos los usuarios? [s/N]"
 
 #: cli/source/uninstall/uninstall.cpp
 msgid ""
@@ -129,12 +153,12 @@ msgstr ""
 "usuarios."
 
 #: cli/source/uninstall/uninstall.cpp
-msgid "The source to remove: brew (Homebrew)."
-msgstr "El origen que eliminar: brew (Homebrew)."
-
-#: cli/source/uninstall/uninstall.cpp
 msgid "Removes it without asking first."
 msgstr "Lo elimina sin preguntar antes."
+
+#: cli/source/uninstall/uninstall.cpp
+msgid "The source to remove: brew (Homebrew)."
+msgstr "El origen que eliminar: brew (Homebrew)."
 
 #: cli/source/uninstall/uninstall.cpp
 msgid "Usage: zum source uninstall [options] <source>"
@@ -152,14 +176,15 @@ msgstr ""
 "no hay ningún terminal en el que preguntar: ejecútalo con --yes para "
 "eliminar Homebrew sin preguntar."
 
-#: cli/source/uninstall/uninstall.cpp
-msgid "Remove Homebrew and everything installed with it, for every user? [y/N]"
-msgstr ""
-"¿Eliminar Homebrew y todo lo instalado con él, para todos los usuarios? [s/N]"
-
 #: lib/sources/brew/checks.cpp
 msgid "%1 can't be read: %2"
 msgstr "no se puede leer %1: %2"
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"%1 is already there, and isn't the folder of the user %2: zum doesn't take "
+"it over."
+msgstr "%1 ya existe y no es la carpeta del usuario %2: zum no se la apropia."
 
 #: lib/sources/brew/checks.cpp
 msgid "%1 must be a folder of root's that only root can write to."
@@ -167,25 +192,8 @@ msgstr ""
 "%1 tiene que ser una carpeta de root en la que solo root pueda escribir."
 
 #: lib/sources/brew/checks.cpp
-msgid "the user %1 can't be read."
-msgstr "no se puede leer el usuario %1."
-
-#: lib/sources/brew/checks.cpp
-msgid ""
-"the user %1 already exists, and isn't a system account: zum doesn't take it "
-"over."
-msgstr ""
-"el usuario %1 ya existe y no es una cuenta del sistema: zum no se lo apropia."
-
-#: lib/sources/brew/checks.cpp
 msgid "the user %1 already exists, and can log in: zum doesn't take it over."
 msgstr "el usuario %1 ya existe y puede iniciar sesión: zum no se lo apropia."
-
-#: lib/sources/brew/checks.cpp
-msgid ""
-"the user %1 already exists, and its home isn't %2: zum doesn't take it over."
-msgstr ""
-"el usuario %1 ya existe y su carpeta personal no es %2: zum no se lo apropia."
 
 #: lib/sources/brew/checks.cpp
 msgid ""
@@ -197,9 +205,20 @@ msgstr ""
 
 #: lib/sources/brew/checks.cpp
 msgid ""
-"%1 is already there, and isn't the folder of the user %2: zum doesn't take "
-"it over."
-msgstr "%1 ya existe y no es la carpeta del usuario %2: zum no se la apropia."
+"the user %1 already exists, and isn't a system account: zum doesn't take it "
+"over."
+msgstr ""
+"el usuario %1 ya existe y no es una cuenta del sistema: zum no se lo apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and its home isn't %2: zum doesn't take it over."
+msgstr ""
+"el usuario %1 ya existe y su carpeta personal no es %2: zum no se lo apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid "the user %1 can't be read."
+msgstr "no se puede leer el usuario %1."
 
 #: lib/sources/brew/jobs/analytics.cpp lib/sources/brew/jobs/install.cpp
 msgid "Homebrew's analytics couldn't be turned off."
@@ -214,52 +233,64 @@ msgid "%1 is already there, and isn't zum's: remove it, then run this again."
 msgstr "%1 ya existe y no es de zum: elimínalo y vuelve a ejecutar esto."
 
 #: lib/sources/brew/jobs/install.cpp
-msgid "the user %1 was created, but can't be found."
-msgstr "el usuario %1 se ha creado, pero no se encuentra."
+msgid "%1 isn't mounted without setuid: zum doesn't install Homebrew in it."
+msgstr "%1 no está montada sin setuid: zum no instala Homebrew en ella."
 
 #: lib/sources/brew/jobs/install.cpp
-msgid "Creating the user %1..."
-msgstr "Creando el usuario %1..."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the user %1 couldn't be created."
-msgstr "no se ha podido crear el usuario %1."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "User created: %1"
-msgstr "Usuario creado: %1"
+msgid "Checking Homebrew (brew doctor)..."
+msgstr "Comprobando Homebrew (brew doctor)..."
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "Creating the folder %1..."
 msgstr "Creando la carpeta %1..."
 
 #: lib/sources/brew/jobs/install.cpp
+msgid "Creating the user %1..."
+msgstr "Creando el usuario %1..."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Downloading the installer from %1..."
+msgstr "Descargando el instalador de %1..."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Enabling brew..."
+msgstr "Activando brew..."
+
+#: lib/sources/brew/jobs/install.cpp
 msgid "Folder created: %1"
 msgstr "Carpeta creada: %1"
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the folder %1 couldn't be created."
-msgstr "no se ha podido crear la carpeta %1."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Mounting the folder %1..."
-msgstr "Montando la carpeta %1..."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the folder %1 couldn't be mounted without setuid."
-msgstr "no se ha podido montar la carpeta %1 sin setuid."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "%1 isn't mounted without setuid: zum doesn't install Homebrew in it."
-msgstr "%1 no está montada sin setuid: zum no instala Homebrew en ella."
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "Folder mounted: %1"
 msgstr "Carpeta montada: %1"
 
 #: lib/sources/brew/jobs/install.cpp
+msgid "Homebrew checked"
+msgstr "Homebrew comprobado"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Homebrew couldn't be installed."
+msgstr "no se ha podido instalar Homebrew."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Homebrew installed"
+msgstr "Homebrew instalado"
+
+#: lib/sources/brew/jobs/install.cpp
 msgid "Homebrew is already installed"
 msgstr "Homebrew ya está instalado"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Installer downloaded from %1"
+msgstr "Instalador descargado de %1"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Installing Homebrew..."
+msgstr "Instalando Homebrew..."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "Mounting the folder %1..."
+msgstr "Montando la carpeta %1..."
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "Removing an unfinished installation..."
@@ -270,48 +301,8 @@ msgid "Unfinished installation removed"
 msgstr "Instalación a medias eliminada"
 
 #: lib/sources/brew/jobs/install.cpp
-msgid "the unfinished installation in %1 couldn't be removed."
-msgstr "no se ha podido eliminar la instalación a medias de %1."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Downloading the installer from %1..."
-msgstr "Descargando el instalador de %1..."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Installer downloaded from %1"
-msgstr "Instalador descargado de %1"
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the installer couldn't be downloaded from %1."
-msgstr "no se ha podido descargar el instalador de %1."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Installing Homebrew..."
-msgstr "Instalando Homebrew..."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Homebrew installed"
-msgstr "Homebrew instalado"
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Homebrew couldn't be installed."
-msgstr "no se ha podido instalar Homebrew."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the installer couldn't be removed: %1"
-msgstr "no se ha podido eliminar el instalador: %1"
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Checking Homebrew (brew doctor)..."
-msgstr "Comprobando Homebrew (brew doctor)..."
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Homebrew checked"
-msgstr "Homebrew comprobado"
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Enabling brew..."
-msgstr "Activando brew..."
+msgid "User created: %1"
+msgstr "Usuario creado: %1"
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "brew couldn't be enabled: %1"
@@ -320,6 +311,34 @@ msgstr "no se ha podido activar brew: %1"
 #: lib/sources/brew/jobs/install.cpp
 msgid "brew enabled"
 msgstr "brew activado"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the folder %1 couldn't be created."
+msgstr "no se ha podido crear la carpeta %1."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the folder %1 couldn't be mounted without setuid."
+msgstr "no se ha podido montar la carpeta %1 sin setuid."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the installer couldn't be downloaded from %1."
+msgstr "no se ha podido descargar el instalador de %1."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the installer couldn't be removed: %1"
+msgstr "no se ha podido eliminar el instalador: %1"
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the unfinished installation in %1 couldn't be removed."
+msgstr "no se ha podido eliminar la instalación a medias de %1."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the user %1 couldn't be created."
+msgstr "no se ha podido crear el usuario %1."
+
+#: lib/sources/brew/jobs/install.cpp
+msgid "the user %1 was created, but can't be found."
+msgstr "el usuario %1 se ha creado, pero no se encuentra."
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "what was installed couldn't be removed: remove %1 before trying again."
@@ -336,15 +355,52 @@ msgid "%1 is there, but the user %2 isn't: zum doesn't remove it."
 msgstr "%1 existe, pero el usuario %2 no: zum no la elimina."
 
 #: lib/sources/brew/jobs/uninstall.cpp
-msgid ""
-"the user %1 is running something, maybe brew: try again when it finishes."
-msgstr ""
-"el usuario %1 está ejecutando algo, quizá brew: vuelve a intentarlo cuando "
-"acabe."
+msgid "%1 isn't zum's: it stays."
+msgstr "%1 no es de zum: se queda."
 
 #: lib/sources/brew/jobs/uninstall.cpp
 msgid "Disabling brew..."
 msgstr "Desactivando brew..."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Folder removed: %1"
+msgstr "Carpeta eliminada: %1"
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Folder unmounted: %1"
+msgstr "Carpeta desmontada: %1"
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Homebrew couldn't be removed from %1."
+msgstr "no se ha podido eliminar Homebrew de %1."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Homebrew isn't installed"
+msgstr "Homebrew no está instalado"
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Homebrew removed"
+msgstr "Homebrew eliminado"
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Removing Homebrew..."
+msgstr "Eliminando Homebrew..."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Removing the folder %1..."
+msgstr "Eliminando la carpeta %1..."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Removing the user %1..."
+msgstr "Eliminando el usuario %1..."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "Unmounting the folder %1..."
+msgstr "Desmontando la carpeta %1..."
+
+#: lib/sources/brew/jobs/uninstall.cpp
+msgid "User removed: %1"
+msgstr "Usuario eliminado: %1"
 
 #: lib/sources/brew/jobs/uninstall.cpp
 msgid "brew couldn't be disabled: %1"
@@ -355,57 +411,20 @@ msgid "brew disabled"
 msgstr "brew desactivado"
 
 #: lib/sources/brew/jobs/uninstall.cpp
-msgid "%1 isn't zum's: it stays."
-msgstr "%1 no es de zum: se queda."
-
-#: lib/sources/brew/jobs/uninstall.cpp
-msgid "Removing Homebrew..."
-msgstr "Eliminando Homebrew..."
-
-#: lib/sources/brew/jobs/uninstall.cpp
-msgid "Homebrew removed"
-msgstr "Homebrew eliminado"
-
-#: lib/sources/brew/jobs/uninstall.cpp
-msgid "Homebrew couldn't be removed from %1."
-msgstr "no se ha podido eliminar Homebrew de %1."
-
-#: lib/sources/brew/jobs/uninstall.cpp
-msgid "Unmounting the folder %1..."
-msgstr "Desmontando la carpeta %1..."
-
-#: lib/sources/brew/jobs/uninstall.cpp
-msgid "Folder unmounted: %1"
-msgstr "Carpeta desmontada: %1"
+msgid "the folder %1 couldn't be removed: %2"
+msgstr "no se ha podido eliminar la carpeta %1: %2"
 
 #: lib/sources/brew/jobs/uninstall.cpp
 msgid "the folder %1 couldn't be unmounted."
 msgstr "no se ha podido desmontar la carpeta %1."
 
 #: lib/sources/brew/jobs/uninstall.cpp
-msgid "Removing the folder %1..."
-msgstr "Eliminando la carpeta %1..."
-
-#: lib/sources/brew/jobs/uninstall.cpp
-msgid "the folder %1 couldn't be removed: %2"
-msgstr "no se ha podido eliminar la carpeta %1: %2"
-
-#: lib/sources/brew/jobs/uninstall.cpp
-msgid "Folder removed: %1"
-msgstr "Carpeta eliminada: %1"
-
-#: lib/sources/brew/jobs/uninstall.cpp
-msgid "Removing the user %1..."
-msgstr "Eliminando el usuario %1..."
-
-#: lib/sources/brew/jobs/uninstall.cpp
-msgid "User removed: %1"
-msgstr "Usuario eliminado: %1"
-
-#: lib/sources/brew/jobs/uninstall.cpp
 msgid "the user %1 couldn't be removed."
 msgstr "no se ha podido eliminar el usuario %1."
 
 #: lib/sources/brew/jobs/uninstall.cpp
-msgid "Homebrew isn't installed"
-msgstr "Homebrew no está instalado"
+msgid ""
+"the user %1 is running something, maybe brew: try again when it finishes."
+msgstr ""
+"el usuario %1 está ejecutando algo, quizá brew: vuelve a intentarlo cuando "
+"acabe."

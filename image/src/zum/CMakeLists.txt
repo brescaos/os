@@ -53,6 +53,10 @@ target_compile_definitions(zum PRIVATE ZUM_VERSION="${ZUM_VERSION}")
 target_link_libraries(zum PRIVATE zum-cli KF6::I18n)
 install(TARGETS zum RUNTIME DESTINATION ${KDE_INSTALL_BINDIR})
 install(FILES systemd/var-opt-linuxbrew.mount DESTINATION lib/systemd/system)
+# brew, the shim the installation links in /usr/local/bin, and Homebrew's
+# profile, which does nothing without it.
+install(PROGRAMS brew/brew DESTINATION libexec/zum)
+install(FILES brew/homebrew.sh DESTINATION ${KDE_INSTALL_SYSCONFDIR}/profile.d)
 install(FILES cli/completion.bash DESTINATION ${KDE_INSTALL_DATADIR}/bash-completion/completions RENAME zum)
 
 if(BUILD_TESTING)

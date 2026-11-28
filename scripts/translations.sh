@@ -65,11 +65,6 @@ extract_strings() {
                 | xargs xgettext $XGETTEXT_OPTIONS -L Shell -o "$pot" 2>&1 \
                 | { grep -v 'the syntax \$"\.\.\." is deprecated' || true; } >&2
             ;;
-        homebrew)
-            # The same warning as bresca-cli's.
-            xgettext $XGETTEXT_OPTIONS -L Shell -o "$pot" brew 2>&1 \
-                | { grep -v 'the syntax \$"\.\.\." is deprecated' || true; } >&2
-            ;;
         hexa)
             # The clock's QML names the domain (i18ndc).
             find plasmoids/com.brescaos.hexa.clock -name '*.qml' | sort \
@@ -111,6 +106,9 @@ extract_strings() {
         zum)
             find cli lib -name '*.cpp' | sort \
                 | xargs xgettext $XGETTEXT_OPTIONS -L C++ --keyword= --keyword=i18n:1 -o "$pot"
+            # The same warning as bresca-cli's.
+            xgettext $XGETTEXT_OPTIONS -L Shell -j -o "$pot" brew/brew 2>&1 \
+                | { grep -v 'the syntax \$"\.\.\." is deprecated' || true; } >&2
             ;;
         *) fail "no rule to extract the strings of ${PWD##*/} (scripts/translations.sh)" ;;
     esac

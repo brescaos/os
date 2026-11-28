@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# brew: Homebrew for the whole system, installed with sudo zum source install
+# brew and owned by the system account linuxbrew. Administrators (group
+# wheel) run it as linuxbrew with sudo; everyone else only its read-only
+# commands, as themselves. In the image as /usr/libexec/zum/brew; installing
+# links /usr/local/bin/brew to it.
+set -euo pipefail
+# bresca-cli's messages (print_error): they need it.
+# shellcheck source=SCRIPTDIR/../../bresca-cli/lib/messages.sh
+. /usr/libexec/bresca/lib/messages.sh
+# This script's strings, from zum's domain. messages.sh's own (error:) stay
+# in bresca's: bash translates a $"..." when it reads it.
+# shellcheck disable=SC2034 # bash reads it to translate $"..."
+TEXTDOMAIN=zum
+
+owner=linuxbrew
+owner_home=/var/opt/linuxbrew
+prefix=$owner_home/brew
+brew=$prefix/bin/brew
+
+if [[ $UID -eq 0 ]]; then
+    print_error $"Homebrew doesn't run as root: run brew as your user."
+    exit 1
+fi
+
+if [[ ! -x $brew ]]; then
+    print_error $"Homebrew isn't installed. An administrator can install it with: sudo zum source install brew"
+    exit 1
+fi
+
+# Read-only commands, for anyone, administrators too, without a password:
+# brew runs as the calling user, not as linuxbrew, as dnf's queries do. They
+# can't write to the prefix, where brew locks what it downloads, so they
+# download nothing: they read linuxbrew's cache of the package index, which
+# every administrator's install, upgrade or update refreshes. Without
+# HOMEBREW_NO_AUTO_UPDATE brew would update itself first; without
+# HOMEBREW_API_AUTO_UPDATE_SECS (31 years), the index when it's older than
+# 7.5 minutes; without HOMEBREW_NO_ANALYTICS, info its install counts
+# (formulae.brew.sh/formula/<name> shows them). Nothing, or only help, shows
+# the help. Anything else, an option before the command too, changes
+# Homebrew.
+case ${1-} in
+    "" | help | --help | -h | search | -S | info | abv | desc | list | ls | deps | uses | --version)
+        exec /usr/bin/env HOMEBREW_CACHE="$owner_home/.cache/Homebrew" HOMEBREW_NO_AUTO_UPDATE=1 \
+            HOMEBREW_API_AUTO_UPDATE_SECS=999999999 HOMEBREW_NO_ANALYTICS=1 "$brew" "$@"
+        ;;
+esac
+
+if [[ " $(id -nG) " != *" wheel "* ]]; then
+    print_error $"only administrators (group wheel) can install, upgrade or remove packages."
+    exit 1
+fi
+
+# brew refuses a working folder its owner can't read, and Fedora's homes are
+# 0700: then it runs from linuxbrew's home (relative paths only work from
+# folders linuxbrew can read). The same sudo timestamp as the next one: one
+# password.
+if ! sudo -u "$owner" test -r "$PWD" -a -x "$PWD"; then
+    cd "$owner_home"
+fi
+
+# Not brew as-brew-user: it resets sudo's timestamp and asks for the password
+# on every command. sudo's env_reset gives brew a clean environment; its PATH
+# has the prefix, and not /usr/local/bin, where this script's link is.
+exec sudo -u "$owner" -H /usr/bin/env PATH="/usr/bin:/usr/sbin:$prefix/bin" "$brew" "$@"

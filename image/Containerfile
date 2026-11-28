@@ -93,13 +93,6 @@ COPY src/bresca-cli/services/bresca-updates-check.timer /usr/lib/systemd/system/
 COPY src/bresca-cli/services/bresca-updates.tmpfiles /usr/lib/tmpfiles.d/bresca-updates.conf
 COPY src/bresca-cli/services/bresca-updates.rules /usr/share/polkit-1/rules.d/50-brescaos-updates.rules
 
-# Homebrew
-COPY --chmod=0755 src/homebrew/brew /usr/bin/brew
-COPY src/homebrew/homebrew.sh /etc/profile.d/homebrew.sh
-COPY --chmod=0755 src/homebrew/userdel /usr/libexec/bresca/homebrew/userdel
-COPY src/homebrew/accounts-daemon.conf /usr/lib/systemd/system/accounts-daemon.service.d/50-brescaos-homebrew.conf
-COPY src/homebrew/homebrew.tmpfiles /usr/lib/tmpfiles.d/homebrew.conf
-
 # The tray icon and notification for a new version (src/updates-applet/README.md).
 COPY src/updates-applet/package/ /usr/share/plasma/plasmoids/com.brescaos.updates/
 # BrescaOS Updates KCM (src/updates-kcm/README.md).
@@ -113,7 +106,8 @@ COPY src/autotile/src/applet/package/ /usr/share/plasma/plasmoids/com.brescaos.a
 COPY --from=welcome-build /out/ /
 # KRunner plugin for BrescaOS (src/bresca-krunner/README.md).
 COPY --from=bresca-krunner-build /out/ /
-# zum, the software manager (src/zum/README.md).
+# zum, the software manager (src/zum/README.md): its command, the brew it
+# enables and Homebrew's profile.
 COPY --from=zum-build /out/ /
 # Hexa, the desktop theme (src/hexa/README.md); its metadata.json come
 # translated from the translations stage, its QML module and window
@@ -175,7 +169,7 @@ FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
 ARG FEDORA_VERSION
 
 # Fedora packages used by BrescaOS.
-# git-core: Homebrew's installer (/usr/bin/brew) needs it.
+# git-core: Homebrew's installer (sudo zum source install brew) needs it.
 # libglvnd-gles: KWin draws with OpenGL ES through libepoxy, which dlopens
 # libGLESv2 (so no package requires it) and aborts without it.
 # TODO: boot.automount: systemd-gpt-auto-generator stacks a boot.automount on top of
