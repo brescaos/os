@@ -1,0 +1,20 @@
+# shellcheck shell=bash
+# Bash completion for zum. Keep the commands, sources and options in sync
+# with each level's parser (main.cpp, source/source.cpp,
+# source/install/install.cpp). bash-completion loads this file the first time
+# "zum" is completed.
+
+_comp_cmd_zum() {
+    # shellcheck disable=SC2034 # prev and comp_args are set for _comp_initialize
+    local cur prev words cword comp_args
+    _comp_initialize -- "$@" || return
+
+    if ((cword == 1)); then
+        _comp_compgen -- -W 'source --help --version'
+    elif [[ ${words[1]} == source ]] && ((cword == 2)); then
+        _comp_compgen -- -W 'install --help'
+    elif [[ ${words[1]} == source && ${words[2]} == install ]] && ((cword == 3)); then
+        _comp_compgen -- -W 'brew --help'
+    fi
+} \
+    && complete -F _comp_cmd_zum zum

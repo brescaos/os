@@ -20,4 +20,4 @@ kf6-ki18n-devel.
 | Command | Where | What it checks |
 | --- | --- | --- |
 | `make check-zum` | Without the image | Compiles zum into `build/zum/` and runs `tests/CMakeLists.txt`|
-| `make test` | On the host, in the image | `tests/zum.bats`: `zum` is in `PATH` and prints a version; the help in Spanish, Catalan and English |
+| `make test` | On the host, in the image |  |

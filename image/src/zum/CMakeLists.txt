@@ -25,10 +25,11 @@ add_compile_definitions(TRANSLATION_DOMAIN="zum")
 file(STRINGS VERSION.txt ZUM_VERSION LIMIT_COUNT 1)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION.txt)
 
-add_executable(zum cli/main.cpp)
+add_executable(zum cli/main.cpp cli/commandline.cpp cli/source/source.cpp cli/source/install/install.cpp)
 target_compile_definitions(zum PRIVATE ZUM_VERSION="${ZUM_VERSION}")
 target_link_libraries(zum PRIVATE Qt6::Core KF6::I18n)
 install(TARGETS zum RUNTIME DESTINATION ${KDE_INSTALL_BINDIR})
+install(FILES cli/completion.bash DESTINATION ${KDE_INSTALL_DATADIR}/bash-completion/completions RENAME zum)
 
 if(BUILD_TESTING)
     enable_testing()

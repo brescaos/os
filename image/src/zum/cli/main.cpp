@@ -1,28 +1,40 @@
-// zum, BrescaOS's software manager (README.md). Today only
-// zum --help and zum --version.
+// zum, BrescaOS's software manager (README.md).
+#include "commandline.h"
+#include "source/source.h"
+
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
+
+using namespace Qt::StringLiterals;
 
 int main(int argc, char *argv[])
 {
     // Core only: zum will run as root, so it loads no GUI, plugins or themes.
     QCoreApplication app(argc, argv);
     KLocalizedString::setApplicationDomain(TRANSLATION_DOMAIN);
-    QCoreApplication::setApplicationName(QStringLiteral("zum"));
+    QCoreApplication::setApplicationName(u"zum"_s);
     QCoreApplication::setApplicationVersion(QStringLiteral(ZUM_VERSION));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(i18n("BrescaOS's software manager."));
-    // Not addHelpOption(): it also adds --help-all, which lists Qt's own
-    // options, such as a debugger's, that zum doesn't take.
-    const QCommandLineOption helpOption({QStringLiteral("h"), QStringLiteral("help")}, i18n("Displays this help."));
-    parser.addOption(helpOption);
-    parser.addVersionOption();
-    parser.process(app);
-    if (parser.isSet(helpOption)) {
-        parser.showHelp();
+    parser.addPositionalArgument(u"source"_s, i18n("Manages the sources of software: zum source --help."));
+    const QCommandLineOption versionOption = parser.addVersionOption();
+    // What follows the command is the command's, its options too.
+    parser.setOptionsAfterPositionalArgumentsMode(QCommandLineParser::ParseAsPositionalArguments);
+    parseArguments(parser, QCoreApplication::arguments(), i18n("Usage: zum [options] <command>"));
+    if (parser.isSet(versionOption)) {
+        parser.showVersion();
     }
-    return 0;
+
+    const QStringList positionalArguments = parser.positionalArguments();
+    if (positionalArguments.isEmpty()) {
+        exitWithError(i18n("missing command: run '%1 --help' to see them.", u"zum"_s));
+    }
+    const QString &command = positionalArguments.first();
+    if (command == u"source"_s) {
+        return runSource(positionalArguments);
+    }
+    exitWithError(i18n("unknown command: %1. Commands: %2", command, u"source"_s));
 }

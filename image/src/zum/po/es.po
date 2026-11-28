@@ -7,20 +7,80 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 10:09+0000\n"
+"POT-Creation-Date: 2026-11-28 10:34+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ASCII\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: cli/commandline.cpp
+msgid "Displays this help."
+msgstr "Muestra esta ayuda."
 
 #: cli/main.cpp
 msgid "BrescaOS's software manager."
 msgstr "El gestor de software de BrescaOS."
 
 #: cli/main.cpp
-msgid "Displays this help."
-msgstr "Muestra esta ayuda."
+msgid "Manages the sources of software: zum source --help."
+msgstr "Gestiona los orígenes de software: zum source --help."
+
+#: cli/main.cpp
+msgid "Usage: zum [options] <command>"
+msgstr "Uso: zum [opciones] <comando>"
+
+#: cli/main.cpp cli/source/source.cpp
+msgid "missing command: run '%1 --help' to see them."
+msgstr "falta el comando: ejecuta '%1 --help' para verlos."
+
+#: cli/main.cpp cli/source/source.cpp
+msgid "unknown command: %1. Commands: %2"
+msgstr "comando desconocido: %1. Comandos: %2"
+
+#: cli/source/install/install.cpp
+msgid "Installs a source of software and enables it."
+msgstr "Instala un origen de software y lo activa."
+
+#: cli/source/install/install.cpp
+msgid "The source to install: brew (Homebrew)."
+msgstr "El origen que instalar: brew (Homebrew)."
+
+#: cli/source/install/install.cpp
+msgid "Usage: zum source install [options] <source>"
+msgstr "Uso: zum source install [opciones] <origen>"
+
+#: cli/source/install/install.cpp
+msgid "missing source. Sources: %1"
+msgstr "falta el origen. Orígenes: %1"
+
+#: cli/source/install/install.cpp
+msgid "unexpected argument: %1"
+msgstr "argumento inesperado: %1"
+
+#: cli/source/install/install.cpp
+msgid "unknown source: %1. Sources: %2"
+msgstr "origen desconocido: %1. Orígenes: %2"
+
+#: cli/source/install/install.cpp
+msgid "run it with sudo: sudo zum source install brew"
+msgstr "ejecútalo con sudo: sudo zum source install brew"
+
+#: cli/source/install/install.cpp
+msgid "installing Homebrew isn't implemented yet."
+msgstr "la instalación de Homebrew aún no está implementada."
+
+#: cli/source/source.cpp
+msgid "Manages the sources of software."
+msgstr "Gestiona los orígenes de software."
+
+#: cli/source/source.cpp
+msgid "Installs a source: zum source install --help."
+msgstr "Instala un origen: zum source install --help."
+
+#: cli/source/source.cpp
+msgid "Usage: zum source [options] <command>"
+msgstr "Uso: zum source [opciones] <comando>"

@@ -1,14 +1,47 @@
 # zum's command line, run as a user would, in English whatever the
 # developer's locale.
 
-# --version prints the version in VERSION.txt, and nothing else.
+# Adds the test name: zum with the arguments after ARGUMENTS passes if what
+# it prints (stdout and stderr) matches the regular expression OUTPUT and it
+# exits with 0, or with 1 if FAILS.
+function(add_zum_test name)
+    cmake_parse_arguments(PARSE_ARGV 1 test "FAILS" "OUTPUT" "ARGUMENTS")
+    add_test(NAME ${name} COMMAND zum ${test_ARGUMENTS})
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT "LANGUAGE=en" PASS_REGULAR_EXPRESSION "${test_OUTPUT}")
+    # PASS_REGULAR_EXPRESSION ignores the exit status: a second test checks it.
+    add_test(NAME ${name}-status COMMAND zum ${test_ARGUMENTS})
+    set_tests_properties(${name}-status PROPERTIES WILL_FAIL ${test_FAILS})
+endfunction()
+
 string(REPLACE "." "\\." escaped_version "${ZUM_VERSION}")
-add_test(NAME version COMMAND zum --version)
-set_tests_properties(version PROPERTIES PASS_REGULAR_EXPRESSION "^zum ${escaped_version}\n$")
+add_zum_test(version ARGUMENTS --version OUTPUT "^zum ${escaped_version}\n$")
 
-# --help prints the usage and what zum is.
-add_test(NAME help COMMAND zum --help)
-set_tests_properties(help PROPERTIES
-    PASS_REGULAR_EXPRESSION "^Usage: [^\n]*zum \\[options\\]\nBrescaOS's software manager\\.\n")
+# Every level has its own help, with its usage first.
+add_zum_test(help ARGUMENTS --help
+    OUTPUT "^Usage: zum \\[options\\] <command>\nBrescaOS's software manager\\.\n.*source")
+add_zum_test(source-help ARGUMENTS source --help
+    OUTPUT "^Usage: zum source \\[options\\] <command>\nManages the sources of software\\.\n.*install")
+add_zum_test(source-install-help ARGUMENTS source install --help
+    OUTPUT "^Usage: zum source install \\[options\\] <source>\nInstalls a source of software and enables it\\.\n.*brew")
 
-set_tests_properties(version help PROPERTIES ENVIRONMENT "LANGUAGE=en")
+# What's missing or unknown fails, saying what there is.
+add_zum_test(no-command FAILS OUTPUT "^zum: missing command: run 'zum --help' to see them\\.\n$")
+add_zum_test(unknown-command FAILS ARGUMENTS nonexistent
+    OUTPUT "^zum: unknown command: nonexistent\\. Commands: source\n$")
+add_zum_test(unknown-option FAILS ARGUMENTS --nonexistent OUTPUT "^zum: Unknown option 'nonexistent'\\.\n$")
+add_zum_test(source-no-command FAILS ARGUMENTS source
+    OUTPUT "^zum: missing command: run 'zum source --help' to see them\\.\n$")
+add_zum_test(source-unknown-command FAILS ARGUMENTS source nonexistent
+    OUTPUT "^zum: unknown command: nonexistent\\. Commands: install\n$")
+add_zum_test(source-install-no-source FAILS ARGUMENTS source install OUTPUT "^zum: missing source\\. Sources: brew\n$")
+add_zum_test(source-install-unknown-source FAILS ARGUMENTS source install nonexistent
+    OUTPUT "^zum: unknown source: nonexistent\\. Sources: brew\n$")
+add_zum_test(source-install-extra-argument FAILS ARGUMENTS source install brew extra
+    OUTPUT "^zum: unexpected argument: extra\n$")
+
+# Installing needs root; skipped when the tests run as root (the CI's
+# container).
+add_test(NAME source-install-not-root
+    COMMAND sh -c "[ \"$(id -u)\" -ne 0 ] || exit 77; exec \"$0\" source install brew" $<TARGET_FILE:zum>)
+set_tests_properties(source-install-not-root PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
+    PASS_REGULAR_EXPRESSION "^zum: run it with sudo: sudo zum source install brew\n$")
