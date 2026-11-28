@@ -1,3 +1,10 @@
+find_package(Qt6 REQUIRED COMPONENTS Test)
+include(ECMAddTests)
+set(CMAKE_AUTOMOC ON)
+
+# The library's tests, each at its source's path.
+ecm_add_test(lib/sources/brew/sandboxtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME sandboxtest)
+
 # zum's command line, run as a user would, in English whatever the
 # developer's locale.
 
