@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Fake flatpak: prints what it updates; fails <command> with a file
+# fail-flatpak-<command>, takes the seconds in slow-flatpak-<command> first.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "$(dirname "$0")/common.sh"
+record "$@"
+if [[ -e $fakes/slow-flatpak-$1 ]]; then
+    sleep "$(<"$fakes/slow-flatpak-$1")"
+fi
+echo "Updating appstream data for remote flathub"
+! is_failing "flatpak-$1" || exit 1

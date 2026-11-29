@@ -89,6 +89,45 @@ private Q_SLOTS:
 
         QCOMPARE(loggedLines, QStringList{u"100%"_s});
     }
+
+    void testShowsTheStepsOfJobsAtOnceAsTheyFinish()
+    {
+        std::FILE *screen = std::tmpfile();
+        Progress progress(screen, [](const QString &) {});
+        TestJob brew;
+        TestJob flatpak;
+        progress.follow(brew, u"brew"_s);
+        progress.follow(flatpak, u"flatpak"_s);
+        Q_EMIT brew.stepStarted(u"Updating Homebrew's catalog..."_s);
+        Q_EMIT flatpak.stepStarted(u"Updating Flatpak's catalog..."_s);
+        Q_EMIT flatpak.stepFinished(u"Flatpak's catalog updated"_s, true);
+        Q_EMIT brew.stepFinished(u"Homebrew's catalog updated"_s, true);
+
+        const QString shown = readScreen(screen);
+        std::fclose(screen);
+        QVERIFY2(QRegularExpression(u"^  . Flatpak's catalog updated \\(0:00\\)\n  . Homebrew's catalog updated \\(0:00\\)\n$"_s)
+                     .match(shown)
+                     .hasMatch(),
+                 qPrintable(shown));
+    }
+
+    void testLogsTheLinesOfJobsAtOnceAfterTheirNames()
+    {
+        std::FILE *screen = std::tmpfile();
+        QStringList loggedLines;
+        Progress progress(screen, [&loggedLines](const QString &line) {
+            loggedLines << line;
+        });
+        TestJob brew;
+        TestJob flatpak;
+        progress.follow(brew, u"brew"_s);
+        progress.follow(flatpak, u"flatpak"_s);
+        Q_EMIT brew.output(u"==> Updating Homebrew..."_s);
+        Q_EMIT flatpak.output(u"Updating appstream data for remote flathub"_s);
+        std::fclose(screen);
+
+        QCOMPARE(loggedLines, (QStringList{u"brew: ==> Updating Homebrew..."_s, u"flatpak: Updating appstream data for remote flathub"_s}));
+    }
 };
 
 QTEST_GUILESS_MAIN(ProgressTest)

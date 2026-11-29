@@ -37,6 +37,7 @@ int runSourceUninstall(const QStringList &arguments)
 
     Progress progress;
     Brew::UninstallJob job;
-    runJob(job, progress);
+    progress.follow(job);
+    runJobs({&job}, progress);
     return 0;
 }

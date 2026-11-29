@@ -14,6 +14,16 @@ info`…) without a password, from the package index an administrator's
 or remove packages. `brew info` doesn't show how many install a package:
 `https://formulae.brew.sh/formula/<name>` does.
 
+`sudo zum update` updates the catalogs searching reads, at once: Homebrew's
+(`brew update`, as `linuxbrew` in its sandbox, only if Homebrew is
+installed) and Flatpak's (`flatpak update --appstream`, as root, in a unit
+of its own). `--brew` or `--flatpak` picks one. Ctrl+C stops both.
+
+zum logs what the commands it runs print to the system journal, each line
+of `zum update` after its source (`brew: …`, `flatpak: …`). On a failure,
+and after installing, it shows the command that shows a run's log:
+`journalctl -b _PID=<zum's>`. Administrators read it without `sudo`.
+
 ## Build
 
 `image/Containerfile` compiles zum in its own stage, `zum-build`, so the

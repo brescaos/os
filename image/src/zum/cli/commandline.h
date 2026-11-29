@@ -16,7 +16,8 @@ void parseArguments(QCommandLineParser &parser, const QStringList &arguments, co
 // Prints "zum: <message>" on stderr and exits with 1.
 [[noreturn]] void exitWithError(const QString &message);
 
-// Runs job, shown by progress; Ctrl+C (SIGINT) or SIGTERM cancels it. If it
-// fails, exits with its error, after the last lines its commands printed
-// and its log.
-void runJob(Job &job, Progress &progress);
+// Runs jobs at once, shown by progress (which follows them), until every one
+// has finished; Ctrl+C (SIGINT) or SIGTERM cancels them. If one fails,
+// exits with 1, after the last lines its commands printed and its error,
+// for each that failed, and the log.
+void runJobs(const QList<Job *> &jobs, Progress &progress);

@@ -24,8 +24,25 @@ void Job::cancel()
 
 void Job::run(Command *command, const std::function<void(bool succeeded, const QString &printed)> &next)
 {
-    m_runningCommand = command;
     connect(command, &Command::output, this, &Job::output);
+    runCommand(command, next);
+}
+
+void Job::run(const QString &program, const QStringList &arguments,
+              const std::function<void(bool succeeded, const QString &printed)> &next)
+{
+    run(Command::asRoot(program, arguments, this), next);
+}
+
+void Job::query(const QString &program, const QStringList &arguments,
+                const std::function<void(bool succeeded, const QString &printed)> &next)
+{
+    runCommand(Command::asRoot(program, arguments, this), next);
+}
+
+void Job::runCommand(Command *command, const std::function<void(bool succeeded, const QString &printed)> &next)
+{
+    m_runningCommand = command;
     connect(command, &Command::finished, this, [this, command, next](bool succeeded) {
         if (m_isCancelled && !m_isFinishing) {
             fail(i18n("cancelled."), KilledJobError);
@@ -34,12 +51,6 @@ void Job::run(Command *command, const std::function<void(bool succeeded, const Q
         next(succeeded, command->printed());
     });
     command->start();
-}
-
-void Job::run(const QString &program, const QStringList &arguments,
-              const std::function<void(bool succeeded, const QString &printed)> &next)
-{
-    run(Command::asRoot(program, arguments, this), next);
 }
 
 void Job::fail(const QString &errorText, int error)

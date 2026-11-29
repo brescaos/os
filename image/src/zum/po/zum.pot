@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:48+0000\n"
+"POT-Creation-Date: 2026-11-29 07:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,7 +21,7 @@ msgstr ""
 msgid "Homebrew doesn't run as root: run brew as your user."
 msgstr ""
 
-#: brew/brew
+#: brew/brew lib/sources/brew/jobs/update.cpp
 msgid ""
 "Homebrew isn't installed. An administrator can install it with: sudo zum "
 "source install brew"
@@ -50,6 +50,10 @@ msgstr ""
 
 #: cli/main.cpp
 msgid "Manages the sources of software: zum source --help."
+msgstr ""
+
+#: cli/main.cpp
+msgid "Updates the sources' catalogs: zum update --help."
 msgstr ""
 
 #: cli/main.cpp
@@ -121,7 +125,7 @@ msgstr ""
 msgid "missing source. Sources: %1"
 msgstr ""
 
-#: cli/source/source.cpp
+#: cli/source/source.cpp cli/update/update.cpp
 msgid "unexpected argument: %1"
 msgstr ""
 
@@ -159,6 +163,28 @@ msgstr ""
 msgid ""
 "there's no terminal to ask on: run it with --yes to remove Homebrew without "
 "asking."
+msgstr ""
+
+#: cli/update/update.cpp
+msgid "Flatpak's catalog (flatpak update --appstream)."
+msgstr ""
+
+#: cli/update/update.cpp
+msgid "Homebrew's catalog (brew update)."
+msgstr ""
+
+#: cli/update/update.cpp
+msgid ""
+"Updates the catalogs of the sources of software, at once. Without options, "
+"every source's: Homebrew's if it's installed."
+msgstr ""
+
+#: cli/update/update.cpp
+msgid "Usage: zum update [options]"
+msgstr ""
+
+#: cli/update/update.cpp
+msgid "run it with sudo: sudo zum update"
 msgstr ""
 
 #: lib/core/job.cpp
@@ -313,7 +339,7 @@ msgid "what was installed couldn't be removed: remove %1 before trying again."
 msgstr ""
 
 #: lib/sources/brew/jobs/job.cpp
-msgid "%1 isn't mounted without setuid: zum doesn't install Homebrew in it."
+msgid "%1 isn't mounted without setuid: zum doesn't run Homebrew in it."
 msgstr ""
 
 #: lib/sources/brew/jobs/job.cpp
@@ -403,4 +429,28 @@ msgstr ""
 #: lib/sources/brew/jobs/uninstall.cpp
 msgid ""
 "the user %1 is running something, maybe brew: try again when it finishes."
+msgstr ""
+
+#: lib/sources/brew/jobs/update.cpp
+msgid "Homebrew's catalog couldn't be updated."
+msgstr ""
+
+#: lib/sources/brew/jobs/update.cpp
+msgid "Homebrew's catalog updated"
+msgstr ""
+
+#: lib/sources/brew/jobs/update.cpp
+msgid "Updating Homebrew's catalog (brew update)..."
+msgstr ""
+
+#: lib/sources/flatpak/jobs/update.cpp
+msgid "Flatpak's catalog couldn't be updated."
+msgstr ""
+
+#: lib/sources/flatpak/jobs/update.cpp
+msgid "Flatpak's catalog updated"
+msgstr ""
+
+#: lib/sources/flatpak/jobs/update.cpp
+msgid "Updating Flatpak's catalog (flatpak update --appstream)..."
 msgstr ""

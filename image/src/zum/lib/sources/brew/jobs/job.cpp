@@ -31,7 +31,7 @@ void Job::runSandboxed(const QString &program, const QStringList &arguments, con
 
 void Job::findAccount(const std::function<void(std::optional<Account>)> &next)
 {
-    run(m_paths.getent, {u"passwd"_s, account}, [this, next](bool isFound, const QString &passwdEntry) {
+    query(m_paths.getent, {u"passwd"_s, account}, [this, next](bool isFound, const QString &passwdEntry) {
         if (!isFound) {
             next(std::nullopt);
             return;
@@ -42,7 +42,7 @@ void Job::findAccount(const std::function<void(std::optional<Account>)> &next)
             fail(error);
             return;
         }
-        run(m_paths.getent, {u"group"_s, u"wheel"_s}, [this, next, linuxbrew](bool, const QString &wheelEntry) {
+        query(m_paths.getent, {u"group"_s, u"wheel"_s}, [this, next, linuxbrew](bool, const QString &wheelEntry) {
             const QString error = checkNotInWheel(*linuxbrew, wheelEntry);
             if (!error.isEmpty()) {
                 fail(error);
@@ -66,11 +66,11 @@ void Job::mountHome(const std::function<void()> &next)
             return;
         }
         // A mount on the folder itself, nosuid: not one it would only be in.
-        run(m_paths.findmnt, {u"--noheadings"_s, u"--output"_s, u"OPTIONS"_s, u"--mountpoint"_s, home},
+        query(m_paths.findmnt, {u"--noheadings"_s, u"--output"_s, u"OPTIONS"_s, u"--mountpoint"_s, home},
             [this, runningText, home, next](bool succeeded, const QString &printed) {
                 if (!succeeded || !printed.trimmed().split(u',').contains(u"nosuid"_s)) {
                     Q_EMIT stepFinished(runningText, false);
-                    fail(i18n("%1 isn't mounted without setuid: zum doesn't install Homebrew in it.", home));
+                    fail(i18n("%1 isn't mounted without setuid: zum doesn't run Homebrew in it.", home));
                     return;
                 }
                 Q_EMIT stepFinished(i18n("Folder mounted: %1", home), true);

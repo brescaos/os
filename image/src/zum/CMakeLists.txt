@@ -34,7 +34,9 @@ add_library(zum-core STATIC
     lib/sources/brew/jobs/install.cpp
     lib/sources/brew/jobs/job.cpp
     lib/sources/brew/jobs/uninstall.cpp
-    lib/sources/brew/sandbox.cpp)
+    lib/sources/brew/jobs/update.cpp
+    lib/sources/brew/sandbox.cpp
+    lib/sources/flatpak/jobs/update.cpp)
 set_target_properties(zum-core PROPERTIES AUTOMOC ON)
 target_link_libraries(zum-core PUBLIC Qt6::Core KF6::CoreAddons PRIVATE KF6::I18n)
 
@@ -45,7 +47,8 @@ add_library(zum-cli STATIC
     cli/source/install/install.cpp
     cli/source/source.cpp
     cli/source/uninstall/uninstall.cpp
-    cli/terminal.cpp)
+    cli/terminal.cpp
+    cli/update/update.cpp)
 set_target_properties(zum-cli PROPERTIES AUTOMOC ON)
 target_link_libraries(zum-cli PUBLIC zum-core PRIVATE KF6::I18n)
 

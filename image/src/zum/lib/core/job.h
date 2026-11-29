@@ -39,6 +39,10 @@ protected:
     // The same with program as root (Command::asRoot).
     void run(const QString &program, const QStringList &arguments,
              const std::function<void(bool succeeded, const QString &printed)> &next);
+    // The same for a lookup as root (getent, findmnt), whose output is only
+    // data for the job: not its output, so not in the log.
+    void query(const QString &program, const QStringList &arguments,
+               const std::function<void(bool succeeded, const QString &printed)> &next);
 
     // Ends the job with errorText, after undo().
     void fail(const QString &errorText, int error = UserDefinedError);
@@ -49,6 +53,9 @@ protected:
     virtual void undo(const std::function<void()> &done);
 
 private:
+    // Runs command, then next, its output not the job's.
+    void runCommand(Command *command, const std::function<void(bool succeeded, const QString &printed)> &next);
+
     // What cancel() stops.
     QPointer<Command> m_runningCommand;
     bool m_isCancelled = false;

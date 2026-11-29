@@ -29,7 +29,8 @@ int runSourceInstall(const QStringList &arguments)
 
     Progress progress;
     Brew::InstallJob job;
-    runJob(job, progress);
+    progress.follow(job);
+    runJobs({&job}, progress);
 
     // Off until someone says yes: without a terminal to ask on, they stay off.
     if (job.hasInstalledHomebrew() && Terminal::isTerminal(stdin)) {

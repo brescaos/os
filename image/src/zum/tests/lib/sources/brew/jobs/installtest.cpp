@@ -244,9 +244,9 @@ private Q_SLOTS:
         QTest::newRow("the mount fails") << u"systemctl-start"_s << QByteArray("rw,nosuid,nodev\n")
                                          << u"the folder %1 couldn't be mounted without setuid."_s;
         QTest::newRow("nothing mounted there") << QString() << QByteArray()
-                                               << u"%1 isn't mounted without setuid: zum doesn't install Homebrew in it."_s;
+                                               << u"%1 isn't mounted without setuid: zum doesn't run Homebrew in it."_s;
         QTest::newRow("mounted with setuid") << QString() << QByteArray("rw,nodev,relatime\n")
-                                             << u"%1 isn't mounted without setuid: zum doesn't install Homebrew in it."_s;
+                                             << u"%1 isn't mounted without setuid: zum doesn't run Homebrew in it."_s;
     }
 
     void testInstallsNothingWithoutNosuid()

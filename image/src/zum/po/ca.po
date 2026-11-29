@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:48+0000\n"
+"POT-Creation-Date: 2026-11-29 07:54+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -21,7 +21,7 @@ msgstr ""
 msgid "Homebrew doesn't run as root: run brew as your user."
 msgstr "Homebrew no s'executa com a root: executa brew com el teu usuari."
 
-#: brew/brew
+#: brew/brew lib/sources/brew/jobs/update.cpp
 msgid ""
 "Homebrew isn't installed. An administrator can install it with: sudo zum "
 "source install brew"
@@ -55,6 +55,10 @@ msgstr "El gestor de programari de BrescaOS."
 #: cli/main.cpp
 msgid "Manages the sources of software: zum source --help."
 msgstr "Gestiona els orígens de programari: zum source --help."
+
+#: cli/main.cpp
+msgid "Updates the sources' catalogs: zum update --help."
+msgstr "Actualitza els catàlegs dels orígens: zum update --help."
 
 #: cli/main.cpp
 msgid "Usage: zum [options] <command>"
@@ -127,7 +131,7 @@ msgstr "Ús: zum source [opcions] <ordre>"
 msgid "missing source. Sources: %1"
 msgstr "falta l'origen. Orígens: %1"
 
-#: cli/source/source.cpp
+#: cli/source/source.cpp cli/update/update.cpp
 msgid "unexpected argument: %1"
 msgstr "argument inesperat: %1"
 
@@ -172,6 +176,30 @@ msgid ""
 msgstr ""
 "no hi ha cap terminal on preguntar: executa-ho amb --yes per eliminar "
 "Homebrew sense preguntar."
+
+#: cli/update/update.cpp
+msgid "Flatpak's catalog (flatpak update --appstream)."
+msgstr "El catàleg de Flatpak (flatpak update --appstream)."
+
+#: cli/update/update.cpp
+msgid "Homebrew's catalog (brew update)."
+msgstr "El catàleg de Homebrew (brew update)."
+
+#: cli/update/update.cpp
+msgid ""
+"Updates the catalogs of the sources of software, at once. Without options, "
+"every source's: Homebrew's if it's installed."
+msgstr ""
+"Actualitza els catàlegs dels orígens de programari, alhora. Sense opcions, "
+"el de cada origen: el de Homebrew si està instal·lat."
+
+#: cli/update/update.cpp
+msgid "Usage: zum update [options]"
+msgstr "Ús: zum update [opcions]"
+
+#: cli/update/update.cpp
+msgid "run it with sudo: sudo zum update"
+msgstr "executa-ho amb sudo: sudo zum update"
 
 #: lib/core/job.cpp
 msgid "cancelled."
@@ -331,8 +359,8 @@ msgstr ""
 "a provar."
 
 #: lib/sources/brew/jobs/job.cpp
-msgid "%1 isn't mounted without setuid: zum doesn't install Homebrew in it."
-msgstr "%1 no està muntada sense setuid: zum no hi instal·la Homebrew."
+msgid "%1 isn't mounted without setuid: zum doesn't run Homebrew in it."
+msgstr "%1 no està muntada sense setuid: zum no hi executa Homebrew."
 
 #: lib/sources/brew/jobs/job.cpp
 msgid "Folder mounted: %1"
@@ -424,3 +452,28 @@ msgid ""
 msgstr ""
 "l'usuari %1 està executant alguna cosa, potser brew: torna-ho a provar quan "
 "acabi."
+
+#: lib/sources/brew/jobs/update.cpp
+msgid "Homebrew's catalog couldn't be updated."
+msgstr "no s'ha pogut actualitzar el catàleg de Homebrew."
+
+#: lib/sources/brew/jobs/update.cpp
+msgid "Homebrew's catalog updated"
+msgstr "Catàleg de Homebrew actualitzat"
+
+#: lib/sources/brew/jobs/update.cpp
+msgid "Updating Homebrew's catalog (brew update)..."
+msgstr "S'està actualitzant el catàleg de Homebrew (brew update)..."
+
+#: lib/sources/flatpak/jobs/update.cpp
+msgid "Flatpak's catalog couldn't be updated."
+msgstr "no s'ha pogut actualitzar el catàleg de Flatpak."
+
+#: lib/sources/flatpak/jobs/update.cpp
+msgid "Flatpak's catalog updated"
+msgstr "Catàleg de Flatpak actualitzat"
+
+#: lib/sources/flatpak/jobs/update.cpp
+msgid "Updating Flatpak's catalog (flatpak update --appstream)..."
+msgstr ""
+"S'està actualitzant el catàleg de Flatpak (flatpak update --appstream)..."

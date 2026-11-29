@@ -65,7 +65,7 @@ void UninstallJob::checkProcesses()
     }
     // userdel would refuse, and what's running would go on with its
     // files gone.
-    run(m_paths.pgrep, {u"-u"_s, account}, [this](bool isRunning, const QString &) {
+    query(m_paths.pgrep, {u"-u"_s, account}, [this](bool isRunning, const QString &) {
         if (isRunning) {
             fail(i18n("the user %1 is running something, maybe brew: try again when it finishes.", account));
             return;
