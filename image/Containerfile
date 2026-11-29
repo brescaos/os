@@ -156,6 +156,12 @@ COPY assets/logo/kcm-about-distrorc /etc/xdg/kcm-about-distrorc
 # Plasma themes (their dark panel); these replace generic-logos' placeholder.
 COPY assets/logo/brescaos-logo-dark.svg /usr/share/icons/hicolor/scalable/apps/start-here.svg
 COPY assets/logo/brescaos-logo-dark.svg /usr/share/icons/hicolor/scalable/places/start-here.svg
+# Flatpak's only remote, Flathub, filtered to the apps BrescaOS lists, and who
+# may change what's installed: only administrators, with their password
+# (docs/security.md).
+COPY assets/flatpak/flathub.flatpakrepo /usr/share/flatpak/remotes.d/flathub.flatpakrepo
+COPY assets/flatpak/flathub.filter /usr/share/brescaos/flatpak/flathub.filter
+COPY assets/flatpak/flatpak.rules /usr/share/polkit-1/rules.d/50-brescaos-flatpak.rules
 
 # The translations of src/.
 COPY --from=translations /out/ /
@@ -199,6 +205,7 @@ RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
         qt6-qttranslations qt6-qtimageformats \
         inotify-tools \
         plasma-milou \
+        flatpak \
     && { [ "$(rpm -q kernel-core | wc -l)" -eq 1 ] \
         || dnf -y remove --oldinstallonly --limit=1 --setopt=keepcache=True; } \
     && set -- /usr/lib/modules/* \

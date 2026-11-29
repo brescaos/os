@@ -24,6 +24,8 @@ printf 'kargs = ["quiet"]\n' >/usr/lib/bootc/kargs.d/10-brescaos-quiet.toml
 # file that names a unit wins.
 disabled_units="sshd.service sssd.service mdmonitor.service raid-check.timer nfs-client.target rpm-ostree-countme.timer"
 systemctl mask bootc-fetch-apply-updates.timer
+# Flatpak's only remote is Flathub (assets/flatpak/): no Fedora remote.
+systemctl mask flatpak-add-fedora-repos.service
 # shellcheck disable=SC2086 # one unit per word
 systemctl disable $disabled_units
 printf 'disable %s\n' $disabled_units >/usr/lib/systemd/system-preset/10-brescaos-disable.preset

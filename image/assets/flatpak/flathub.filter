@@ -1,0 +1,28 @@
+# BrescaOS catalog for the "flathub" Flatpak remote (Flathub).
+#
+# Only the apps allowed here are listed and installable. Runtimes are not
+# filtered, so app dependencies keep resolving, except the extensions denied
+# below: they ship AppStream data, so a software center such as Discover would
+# list them as if they were apps, and none of the allowed apps needs them. Format (flatpak-remote-add(1),
+# --filter): one "allow" or "deny" rule per line followed by a partial ref glob
+# (app/ID[/ARCH[/BRANCH]]); a ref matching a deny rule is hidden unless it also
+# matches an allow rule. Changes take effect with the next image version.
+
+deny app/*
+
+# Extensions that Discover shows as apps.
+# SDK extensions (compilers such as GNAT) are only used to build Flatpaks.
+deny runtime/org.freedesktop.Sdk.Extension.*
+# Add-ons of The Force Engine (e.g. "Adjustable Hud Mod").
+deny runtime/io.github.theforceengine.tfe.*
+
+allow app/org.mozilla.firefox
+allow app/org.libreoffice.LibreOffice
+allow app/org.kde.kate
+allow app/org.kde.okular
+allow app/org.kde.gwenview
+allow app/org.kde.kcalc
+allow app/org.kde.elisa
+allow app/org.kde.haruna
+allow app/com.brave.Browser
+allow app/com.spotify.Client

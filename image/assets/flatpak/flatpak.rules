@@ -1,0 +1,30 @@
+// Only an administrator (group wheel) at the computer changes the system's
+// Flatpak installation, with their password: installing, removing, updating
+// and configuring remotes. Everyone else is refused. Before Fedora's
+// org.freedesktop.Flatpak.rules, which lets administrators install and
+// remove without a password, and Flatpak's policy, which lets anyone update.
+// ES5 only: polkit runs rules with Duktape.
+polkit.addRule(function (action, subject) {
+    var changeActions = [
+        "org.freedesktop.Flatpak.app-install",
+        "org.freedesktop.Flatpak.runtime-install",
+        "org.freedesktop.Flatpak.install-bundle",
+        "org.freedesktop.Flatpak.app-uninstall",
+        "org.freedesktop.Flatpak.runtime-uninstall",
+        "org.freedesktop.Flatpak.app-update",
+        "org.freedesktop.Flatpak.runtime-update",
+        "org.freedesktop.Flatpak.appstream-update",
+        "org.freedesktop.Flatpak.metadata-update",
+        "org.freedesktop.Flatpak.update-remote",
+        "org.freedesktop.Flatpak.modify-repo",
+        "org.freedesktop.Flatpak.configure-remote",
+        "org.freedesktop.Flatpak.configure"
+    ];
+    if (changeActions.indexOf(action.id) < 0) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    if (subject.local && subject.active && subject.isInGroup("wheel")) {
+        return polkit.Result.AUTH_ADMIN_KEEP;
+    }
+    return polkit.Result.NO;
+});
