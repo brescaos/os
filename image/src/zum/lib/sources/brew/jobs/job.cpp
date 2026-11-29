@@ -6,11 +6,22 @@
 #include <KLocalizedString>
 
 #include <QCoreApplication>
+#include <QFileInfo>
 
 using namespace Qt::StringLiterals;
 
 namespace Brew
 {
+
+namespace
+{
+
+QString notInstalledError()
+{
+    return i18n("Homebrew isn't installed. An administrator can install it with: sudo zum source install brew");
+}
+
+}
 
 Job::Job(const Paths &paths, const QString &unitPrefix, QObject *parent)
     : ::Job(parent)
@@ -76,6 +87,29 @@ void Job::mountHome(const std::function<void()> &next)
                 Q_EMIT stepFinished(i18n("Folder mounted: %1", home), true);
                 next();
             });
+    });
+}
+
+void Job::prepareHomebrew(const std::function<void()> &next)
+{
+    findAccount([this, next](const std::optional<Account> &linuxbrew) {
+        if (!linuxbrew) {
+            fail(notInstalledError());
+            return;
+        }
+        const QString error = checkHome(m_paths, *linuxbrew);
+        if (!error.isEmpty()) {
+            fail(error);
+            return;
+        }
+        mountHome([this, next] {
+            // Root only looks at what's inside: it's linuxbrew's.
+            if (!QFileInfo::exists(m_paths.brew())) {
+                fail(notInstalledError());
+                return;
+            }
+            next();
+        });
     });
 }
 

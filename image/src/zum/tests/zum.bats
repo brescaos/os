@@ -51,6 +51,14 @@
     done
 }
 
+@test "installing refuses root without sudo, in the user's language" {
+    run env -u SUDO_UID LANG=es_ES.UTF-8 zum install node
+    [[ $status -eq 1 && $output == "zum: ejecútalo como tu usuario, con o sin sudo." ]] || {
+        echo "unexpected ($status): $output"
+        return 1
+    }
+}
+
 @test "removing Homebrew asks first, and needs a terminal for it" {
     run zum source uninstall brew </dev/null
     [[ $status -eq 1 && $output == "zum: there's no terminal to ask on: run it with --yes to remove Homebrew without asking." ]] || {
@@ -75,7 +83,8 @@ completions() {
 }
 
 @test "bash completes every level's commands, sources and options" {
-    [[ $(completions 'zum ') == 'info search source update --help --version' ]]
+    [[ $(completions 'zum ') == 'info install search source update --help --version' ]]
+    [[ $(completions 'zum install ') == '--brew --flatpak --yes --help' ]]
     [[ $(completions 'zum info ') == '--brew --flatpak --help' ]]
     [[ $(completions 'zum so') == 'source' ]]
     [[ $(completions 'zum search ') == '--help' ]]

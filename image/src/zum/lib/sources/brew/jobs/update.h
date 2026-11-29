@@ -21,7 +21,6 @@ public:
 
 private:
     // The steps, in order.
-    void checkAccount(const std::optional<Account> &linuxbrew);
     void updateCatalog();
     void loadCatalog();
 };

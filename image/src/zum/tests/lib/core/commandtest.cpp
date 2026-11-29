@@ -117,6 +117,20 @@ private Q_SLOTS:
         QCOMPARE(printed, u"{\n}"_s);
     }
 
+    void testRunsAsTheUserOfSudoWhenRoot()
+    {
+        if (geteuid() != 0) {
+            QSKIP("only as root");
+        }
+        qputenv("SUDO_UID", "65534");
+        auto *command = Command::asUser(u"/usr/bin/id"_s, {u"-u"_s}, this);
+        QSignalSpy finished(command, &Command::finished);
+        command->start();
+        QVERIFY(finished.wait(10000));
+        qunsetenv("SUDO_UID");
+        QCOMPARE(command->printed(), u"65534\n"_s);
+    }
+
     void testStopsOneAsTheUser()
     {
         auto *command = Command::asUser(u"/usr/bin/sleep"_s, {u"30"_s}, this);

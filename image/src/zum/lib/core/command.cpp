@@ -1,5 +1,8 @@
 #include "command.h"
 
+#include <QFile>
+
+#include <pwd.h>
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
@@ -34,10 +37,22 @@ Command *Command::inUnit(const QString &systemdRun, const QStringList &systemdRu
 
 Command *Command::asUser(const QString &program, const QStringList &arguments, QObject *parent)
 {
-    auto *command = new Command(program, arguments, parent);
+    QString home = qEnvironmentVariable("HOME");
+    Command *command = nullptr;
+    // SUDO_UID comes from sudo: only root can give it to zum as root.
+    bool hasSudoUid = false;
+    const uid_t sudoUid = qEnvironmentVariable("SUDO_UID").toUInt(&hasSudoUid);
+    const passwd *sudoUser = geteuid() == 0 && hasSudoUid && sudoUid != 0 ? getpwuid(sudoUid) : nullptr;
+    if (sudoUser) {
+        home = QFile::decodeName(sudoUser->pw_dir);
+        command = new Command(u"/usr/sbin/runuser"_s,
+                              QStringList{u"-u"_s, QString::fromLocal8Bit(sudoUser->pw_name), u"--"_s, program} + arguments, parent);
+    } else {
+        command = new Command(program, arguments, parent);
+    }
     command->m_isUsers = true;
     QProcessEnvironment environment = fixedEnvironment();
-    environment.insert(u"HOME"_s, qEnvironmentVariable("HOME"));
+    environment.insert(u"HOME"_s, home);
     command->m_process.setProcessEnvironment(environment);
     command->m_process.setProcessChannelMode(QProcess::SeparateChannels);
     return command;

@@ -125,13 +125,14 @@ protected:
                   QStringLiteral("linuxbrew:x:%1:%2::%3:/usr/sbin/nologin\n").arg(getuid()).arg(getgid()).arg(m_paths.home()).toUtf8());
     }
 
-    // Runs a job of the type JobType on the fake system; returns it once it
-    // has finished, its error and errorText still there.
-    template<typename JobType>
-    std::unique_ptr<JobType> runJob(const std::function<void(JobType *)> &whileRunning = {})
+    // Runs a job of the type JobType, made with arguments and the fake
+    // system's paths, on it; returns it once it has finished, its error and
+    // errorText still there.
+    template<typename JobType, typename... Arguments>
+    std::unique_ptr<JobType> runJob(const std::function<void(JobType *)> &whileRunning = {}, const Arguments &...arguments)
     {
         using namespace Qt::StringLiterals;
-        auto job = std::make_unique<JobType>(m_paths);
+        auto job = std::make_unique<JobType>(arguments..., m_paths);
         job->setAutoDelete(false);
         connect(job.get(), &Brew::Job::stepFinished, this, [this](const QString &text, bool succeeded) {
             m_steps << (succeeded ? u"✓ "_s : u"✗ "_s) + text;

@@ -33,6 +33,11 @@ protected:
     // next; fails the job otherwise.
     void mountHome(const std::function<void()> &next);
 
+    // What running an installed Homebrew takes: finds linuxbrew, checks its
+    // home, mounts it (a step), then next if brew is there; fails the job
+    // otherwise.
+    void prepareHomebrew(const std::function<void()> &next);
+
     const Paths m_paths;
 
 private:

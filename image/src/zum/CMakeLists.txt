@@ -35,12 +35,14 @@ add_library(zum-core STATIC
     lib/sources/brew/jobs/analytics.cpp
     lib/sources/brew/jobs/info.cpp
     lib/sources/brew/jobs/install.cpp
+    lib/sources/brew/jobs/installformula.cpp
     lib/sources/brew/jobs/job.cpp
     lib/sources/brew/jobs/search.cpp
     lib/sources/brew/jobs/uninstall.cpp
     lib/sources/brew/jobs/update.cpp
     lib/sources/brew/sandbox.cpp
     lib/sources/flatpak/jobs/info.cpp
+    lib/sources/flatpak/jobs/install.cpp
     lib/sources/flatpak/jobs/search.cpp
     lib/sources/flatpak/jobs/update.cpp)
 set_target_properties(zum-core PROPERTIES AUTOMOC ON)
@@ -50,6 +52,7 @@ target_link_libraries(zum-core PUBLIC Qt6::Core KF6::CoreAddons PRIVATE KF6::I18
 add_library(zum-cli STATIC
     cli/commandline.cpp
     cli/info/info.cpp
+    cli/install/install.cpp
     cli/progress.cpp
     cli/search/search.cpp
     cli/source/install/install.cpp

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 09:23+0000\n"
+"POT-Creation-Date: 2026-11-29 10:05+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -21,7 +21,7 @@ msgstr ""
 msgid "Homebrew doesn't run as root: run brew as your user."
 msgstr "Homebrew no se ejecuta como root: ejecuta brew como tu usuario."
 
-#: brew/brew cli/info/info.cpp lib/sources/brew/jobs/update.cpp
+#: brew/brew cli/info/info.cpp lib/sources/brew/jobs/job.cpp
 msgid ""
 "Homebrew isn't installed. An administrator can install it with: sudo zum "
 "source install brew"
@@ -88,32 +88,35 @@ msgstr "Licencia"
 msgid "Name"
 msgstr "Nombre"
 
-#: cli/info/info.cpp
+#: cli/info/info.cpp cli/install/install.cpp
 msgid "Only Flatpak's apps."
 msgstr "Solo las apps de Flatpak."
 
-#: cli/info/info.cpp
+#: cli/info/info.cpp cli/install/install.cpp
 msgid "Only Homebrew's formulae."
 msgstr "Solo las fórmulas de Homebrew."
 
 #: cli/info/info.cpp
 msgid ""
-"Several are called \"%1\": run zum info with one of their ids, or with --"
-"brew or --flatpak."
-msgstr "Hay varios que se llaman «%1»: ejecuta zum info con uno de sus ids, o con --brew o --flatpak."
+"Several are called \"%1\": run %2 with one of their ids, or with --brew or --"
+"flatpak."
+msgstr "Hay varios que se llaman «%1»: ejecuta %2 con uno de sus ids, o con --brew o --flatpak."
 
 #: cli/info/info.cpp
 msgid ""
 "Shows what a package is, found by its id or its name; for Flatpak, also by "
 "its id's last part (firefox, of org.mozilla.firefox). If several are called "
 "so, lists them."
-msgstr "Muestra qué es un paquete, encontrado por su id o su nombre; en Flatpak, también por la última parte de su id (firefox, de org.mozilla.firefox). Si varios se llaman así, los lista."
+msgstr ""
+"Muestra qué es un paquete, encontrado por su id o su nombre; en Flatpak, "
+"también por la última parte de su id (firefox, de org.mozilla.firefox). Si "
+"varios se llaman así, los lista."
 
 #: cli/info/info.cpp cli/search/search.cpp
 msgid "Source"
 msgstr "Origen"
 
-#: cli/info/info.cpp
+#: cli/info/info.cpp cli/install/install.cpp
 msgid "The package's id or name."
 msgstr "El id o el nombre del paquete."
 
@@ -137,8 +140,8 @@ msgstr "no"
 msgid "nothing is called \"%1\": search for it with zum search %1"
 msgstr "nada se llama «%1»: búscalo con zum search %1"
 
-#: cli/info/info.cpp cli/search/search.cpp cli/source/source.cpp
-#: cli/update/update.cpp
+#: cli/info/info.cpp cli/install/install.cpp cli/search/search.cpp
+#: cli/source/source.cpp cli/update/update.cpp
 msgid "unexpected argument: %1"
 msgstr "argumento inesperado: %1"
 
@@ -154,9 +157,53 @@ msgstr "sí (%1)"
 msgid "zum info doesn't need sudo: run it as your user."
 msgstr "zum info no necesita sudo: ejecútalo como tu usuario."
 
+#: cli/install/install.cpp
+msgid "%1 (%2) is already installed."
+msgstr "%1 (%2) ya está instalado."
+
+#: cli/install/install.cpp
+msgid "Install %1 (%2) with %3? [y/N]"
+msgstr "¿Instalar %1 (%2) con %3? [s/N]"
+
+#: cli/install/install.cpp
+msgid ""
+"Installs a package, found as zum info finds it, with its source. It installs "
+"as root: without sudo, it asks for your password first."
+msgstr "Instala un paquete, encontrado como lo encuentra zum info, con su origen. Instala como root: sin sudo, antes pide tu contraseña."
+
+#: cli/install/install.cpp
+msgid "Installs it without showing what it is or asking first."
+msgstr "Lo instala sin mostrar qué es ni preguntar antes."
+
+#: cli/install/install.cpp
+msgid "Usage: zum install [options] <name>"
+msgstr "Uso: zum install [opciones] <nombre>"
+
+#: cli/install/install.cpp
+msgid "missing name: what to install."
+msgstr "falta el nombre: qué instalar."
+
+#: cli/install/install.cpp
+msgid "run it as your user, with or without sudo."
+msgstr "ejecútalo como tu usuario, con o sin sudo."
+
+#: cli/install/install.cpp
+msgid "sudo couldn't be run: %1"
+msgstr "no se ha podido ejecutar sudo: %1"
+
+#: cli/install/install.cpp
+msgid ""
+"there's no terminal to ask on: run it with --yes to install it without "
+"asking."
+msgstr "no hay ningún terminal en el que preguntar: ejecútalo con --yes para instalarlo sin preguntar."
+
 #: cli/main.cpp
 msgid "BrescaOS's software manager."
 msgstr "El gestor de software de BrescaOS."
+
+#: cli/main.cpp
+msgid "Installs a package: zum install --help."
+msgstr "Instala un paquete: zum install --help."
 
 #: cli/main.cpp
 msgid "Manages the sources of software: zum source --help."
@@ -508,6 +555,20 @@ msgstr ""
 "no se ha podido eliminar lo instalado: elimina %1 antes de volver a "
 "intentarlo."
 
+#: lib/sources/brew/jobs/installformula.cpp
+#: lib/sources/flatpak/jobs/install.cpp
+msgid "%1 couldn't be installed."
+msgstr "no se ha podido instalar %1."
+
+#: lib/sources/brew/jobs/installformula.cpp
+#: lib/sources/flatpak/jobs/install.cpp
+msgid "%1 installed"
+msgstr "%1 instalado"
+
+#: lib/sources/brew/jobs/installformula.cpp
+msgid "Installing %1 with Homebrew..."
+msgstr "Instalando %1 con Homebrew..."
+
 #: lib/sources/brew/jobs/job.cpp
 msgid "%1 isn't mounted without setuid: zum doesn't run Homebrew in it."
 msgstr "%1 no está montada sin setuid: zum no ejecuta Homebrew en ella."
@@ -638,6 +699,10 @@ msgstr "Flatpak no ha podido decir qué es %1."
 #: lib/sources/flatpak/jobs/info.cpp
 msgid "Looking %1 up in Flatpak..."
 msgstr "Consultando %1 en Flatpak..."
+
+#: lib/sources/flatpak/jobs/install.cpp
+msgid "Installing %1 (%2) with Flatpak..."
+msgstr "Instalando %1 (%2) con Flatpak..."
 
 #: lib/sources/flatpak/jobs/search.cpp
 msgid "Flatpak couldn't be searched."

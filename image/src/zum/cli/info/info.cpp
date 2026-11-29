@@ -15,6 +15,7 @@
 #include <QFileInfo>
 
 #include <cstdio>
+#include <cstdlib>
 #include <memory>
 #include <unistd.h>
 
@@ -42,9 +43,16 @@ int runInfo(const QStringList &arguments)
         exitWithError(i18n("zum info doesn't need sudo: run it as your user."));
     }
     const QString &term = positionalArguments.first();
-    const bool isEverySource = !parser.isSet(brewOption) && !parser.isSet(flatpakOption);
+    const SearchResult package = findPackageOrExit(term, u"zum info"_s, parser.isSet(brewOption), parser.isSet(flatpakOption));
+    std::fputs(qPrintable(formatInfo(findInfoOrExit(package))), stdout);
+    return 0;
+}
+
+SearchResult findPackageOrExit(const QString &term, const QString &command, bool isBrewAsked, bool isFlatpakAsked)
+{
+    const bool isEverySource = !isBrewAsked && !isFlatpakAsked;
     const bool isBrewInstalled = QFileInfo::exists(Brew::Paths().brew());
-    if (parser.isSet(brewOption) && !isBrewInstalled) {
+    if (isBrewAsked && !isBrewInstalled) {
         exitWithError(i18n("Homebrew isn't installed. An administrator can install it with: sudo zum source install brew"));
     }
 
@@ -52,12 +60,12 @@ int runInfo(const QStringList &arguments)
     Progress progress(stderr, writeToJournal, Progress::FinishedSteps::Hidden);
     QList<SearchJob *> searchJobs;
     Brew::SearchJob brewJob(term);
-    if (parser.isSet(brewOption) || (isEverySource && isBrewInstalled)) {
+    if (isBrewAsked || (isEverySource && isBrewInstalled)) {
         progress.follow(brewJob, u"brew"_s);
         searchJobs << &brewJob;
     }
     Flatpak::SearchJob flatpakJob(term);
-    if (parser.isSet(flatpakOption) || isEverySource) {
+    if (isFlatpakAsked || isEverySource) {
         progress.follow(flatpakJob, u"flatpak"_s);
         searchJobs << &flatpakJob;
     }
@@ -75,11 +83,15 @@ int runInfo(const QStringList &arguments)
         std::fputs(qPrintable(formatResults(packages, Terminal::isTerminal(stdout), Terminal::columns(stdout))), stdout);
         std::fflush(stdout);
         std::fprintf(stderr, "\n%s\n",
-                     qPrintable(i18n("Several are called \"%1\": run zum info with one of their ids, or with --brew or --flatpak.", term)));
-        return 1;
+                     qPrintable(i18n("Several are called \"%1\": run %2 with one of their ids, or with --brew or --flatpak.", term, command)));
+        std::exit(EXIT_FAILURE);
     }
+    return packages.first();
+}
 
-    const SearchResult &package = packages.first();
+PackageInfo findInfoOrExit(const SearchResult &package)
+{
+    Progress progress(stderr, writeToJournal, Progress::FinishedSteps::Hidden);
     std::unique_ptr<InfoJob> infoJob;
     if (package.source == u"brew"_s) {
         infoJob = std::make_unique<Brew::InfoJob>(package);
@@ -88,8 +100,7 @@ int runInfo(const QStringList &arguments)
     }
     progress.follow(*infoJob, package.source);
     runJobs({infoJob.get()}, progress);
-    std::fputs(qPrintable(formatInfo(infoJob->info())), stdout);
-    return 0;
+    return infoJob->info();
 }
 
 QString formatInfo(const PackageInfo &info)

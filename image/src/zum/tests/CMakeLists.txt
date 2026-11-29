@@ -25,6 +25,9 @@ target_compile_definitions(brewupdatetest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOU
 # Searching it, with a fake of its shim.
 ecm_add_test(lib/sources/brew/jobs/searchtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewsearchtest)
 target_compile_definitions(brewsearchtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+# Installing a formula, with the fakes of every program.
+ecm_add_test(lib/sources/brew/jobs/installformulatest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME installformulatest)
+target_compile_definitions(installformulatest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Finding out about a formula, with the same fake.
 ecm_add_test(lib/sources/brew/jobs/infotest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewinfotest)
 target_compile_definitions(brewinfotest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
@@ -36,6 +39,9 @@ target_compile_definitions(flatpakupdatetest PRIVATE FAKES_DIR="${CMAKE_CURRENT_
 # Searching it, with a fake of flatpak.
 ecm_add_test(lib/sources/flatpak/jobs/searchtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpaksearchtest)
 target_compile_definitions(flatpaksearchtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+# Installing an app, with fakes of systemd-run and flatpak.
+ecm_add_test(lib/sources/flatpak/jobs/installtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakinstalltest)
+target_compile_definitions(flatpakinstalltest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Finding out about an app, with the same fake.
 ecm_add_test(lib/sources/flatpak/jobs/infotest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakinfotest)
 target_compile_definitions(flatpakinfotest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
@@ -68,7 +74,9 @@ add_zum_test(version ARGUMENTS --version OUTPUT "^zum ${escaped_version}\n$")
 
 # Every level has its own help, with its usage first.
 add_zum_test(help ARGUMENTS --help
-    OUTPUT "^Usage: zum \\[options\\] <command>\nBrescaOS's software manager\\.\n.*info.*search.*source.*update")
+    OUTPUT "^Usage: zum \\[options\\] <command>\nBrescaOS's software manager\\.\n.*info.*install.*search.*source.*update")
+add_zum_test(install-help ARGUMENTS install --help
+    OUTPUT "^Usage: zum install \\[options\\] <name>\nInstalls a package, found as zum info finds it, with its source\\..*--brew.*--flatpak.*--yes.*name")
 add_zum_test(info-help ARGUMENTS info --help
     OUTPUT "^Usage: zum info \\[options\\] <id>\nShows what a package is, found by its id or its name.*--brew.*--flatpak.*id")
 add_zum_test(search-help ARGUMENTS search --help
@@ -85,7 +93,7 @@ add_zum_test(source-install-help ARGUMENTS source install --help
 # What's missing or unknown fails, saying what there is.
 add_zum_test(no-command FAILS OUTPUT "^zum: missing command: run 'zum --help' to see them\\.\n$")
 add_zum_test(unknown-command FAILS ARGUMENTS nonexistent
-    OUTPUT "^zum: unknown command: nonexistent\\. Commands: info, search, source, update\n$")
+    OUTPUT "^zum: unknown command: nonexistent\\. Commands: info, install, search, source, update\n$")
 add_zum_test(unknown-option FAILS ARGUMENTS --nonexistent OUTPUT "^zum: Unknown option 'nonexistent'\\.\n$")
 add_zum_test(source-no-command FAILS ARGUMENTS source
     OUTPUT "^zum: missing command: run 'zum source --help' to see them\\.\n$")
@@ -100,6 +108,8 @@ add_zum_test(search-no-name FAILS ARGUMENTS search OUTPUT "^zum: missing name: w
 add_zum_test(search-unexpected-argument FAILS ARGUMENTS search node extra OUTPUT "^zum: unexpected argument: extra\n$")
 add_zum_test(info-no-id FAILS ARGUMENTS info OUTPUT "^zum: missing id: what to show\\.\n$")
 add_zum_test(info-unexpected-argument FAILS ARGUMENTS info node extra OUTPUT "^zum: unexpected argument: extra\n$")
+add_zum_test(install-no-name FAILS ARGUMENTS install OUTPUT "^zum: missing name: what to install\\.\n$")
+add_zum_test(install-unexpected-argument FAILS ARGUMENTS install node extra OUTPUT "^zum: unexpected argument: extra\n$")
 add_zum_test(update-unexpected-argument FAILS ARGUMENTS update brew OUTPUT "^zum: unexpected argument: brew\n$")
 add_zum_test(update-unknown-option FAILS ARGUMENTS update --nonexistent OUTPUT "^zum: Unknown option 'nonexistent'\\.\n$")
 add_zum_test(source-uninstall-unknown-source FAILS ARGUMENTS source uninstall nonexistent
@@ -122,3 +132,9 @@ foreach(command search info)
     set_tests_properties(${command}-root PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
         PASS_REGULAR_EXPRESSION "^zum: zum ${command} doesn't need sudo: run it as your user\\.\n$")
 endforeach()
+
+# Installing searches as the user who ran sudo: root alone is refused; only
+# when the tests run as root (the CI's container), without sudo.
+add_test(NAME install-root COMMAND sh -c "[ \"$(id -u)\" -eq 0 ] || exit 77; exec env -u SUDO_UID \"$0\" install node" $<TARGET_FILE:zum>)
+set_tests_properties(install-root PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
+    PASS_REGULAR_EXPRESSION "^zum: run it as your user, with or without sudo\\.\n$")
