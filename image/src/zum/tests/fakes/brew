@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Fake brew, which the fake installer installs: fails <command> with a file
-# fail-brew-<command>, takes the seconds in slow-brew-<command> first.
+# Fake brew, which the fake installer installs: prints brew-<command>.err on
+# stderr and brew-<command>.out on stdout, if they're there; fails <command>
+# with a file fail-brew-<command>, takes the seconds in slow-brew-<command>
+# first.
 set -euo pipefail
 # shellcheck source=SCRIPTDIR/common.sh
 . "@FAKES@/common.sh"
@@ -8,8 +10,13 @@ record "$@"
 if [[ -e $fakes/slow-brew-$1 ]]; then
     sleep "$(<"$fakes/slow-brew-$1")"
 fi
+if [[ -e $fakes/brew-$1.err ]]; then
+    cat "$fakes/brew-$1.err" >&2
+fi
 if is_failing "brew-$1"; then
     echo "Warning: what brew $1 found"
     exit 1
 fi
-exit 0
+if [[ -e $fakes/brew-$1.out ]]; then
+    cat "$fakes/brew-$1.out"
+fi

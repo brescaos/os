@@ -29,13 +29,16 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION.txt)
 add_library(zum-core STATIC
     lib/core/command.cpp
     lib/core/job.cpp
+    lib/core/search.cpp
     lib/sources/brew/checks.cpp
     lib/sources/brew/jobs/analytics.cpp
     lib/sources/brew/jobs/install.cpp
     lib/sources/brew/jobs/job.cpp
+    lib/sources/brew/jobs/search.cpp
     lib/sources/brew/jobs/uninstall.cpp
     lib/sources/brew/jobs/update.cpp
     lib/sources/brew/sandbox.cpp
+    lib/sources/flatpak/jobs/search.cpp
     lib/sources/flatpak/jobs/update.cpp)
 set_target_properties(zum-core PROPERTIES AUTOMOC ON)
 target_link_libraries(zum-core PUBLIC Qt6::Core KF6::CoreAddons PRIVATE KF6::I18n)
@@ -44,6 +47,7 @@ target_link_libraries(zum-core PUBLIC Qt6::Core KF6::CoreAddons PRIVATE KF6::I18
 add_library(zum-cli STATIC
     cli/commandline.cpp
     cli/progress.cpp
+    cli/search/search.cpp
     cli/source/install/install.cpp
     cli/source/source.cpp
     cli/source/uninstall/uninstall.cpp

@@ -32,6 +32,17 @@ Command *Command::inUnit(const QString &systemdRun, const QStringList &systemdRu
     return command;
 }
 
+Command *Command::asUser(const QString &program, const QStringList &arguments, QObject *parent)
+{
+    auto *command = new Command(program, arguments, parent);
+    command->m_isUsers = true;
+    QProcessEnvironment environment = fixedEnvironment();
+    environment.insert(u"HOME"_s, qEnvironmentVariable("HOME"));
+    command->m_process.setProcessEnvironment(environment);
+    command->m_process.setProcessChannelMode(QProcess::SeparateChannels);
+    return command;
+}
+
 Command::Command(const QString &program, const QStringList &arguments, QObject *parent)
     : QObject(parent)
 {
@@ -45,7 +56,17 @@ Command::Command(const QString &program, const QStringList &arguments, QObject *
     m_process.setChildProcessModifier([] {
         setsid();
     });
-    connect(&m_process, &QProcess::readyReadStandardOutput, this, &Command::readOutput);
+    connect(&m_process, &QProcess::readyReadStandardOutput, this, [this] {
+        if (m_isUsers) {
+            m_standardOutput += m_process.readAllStandardOutput();
+        } else {
+            readLines(m_process.readAllStandardOutput());
+        }
+    });
+    // Only a user's: root's goes with its stdout.
+    connect(&m_process, &QProcess::readyReadStandardError, this, [this] {
+        readLines(m_process.readAllStandardError());
+    });
     connect(&m_process, &QProcess::finished, this, [this](int exitCode, QProcess::ExitStatus exitStatus) {
         finish(exitStatus == QProcess::NormalExit && exitCode == 0);
     });
@@ -64,6 +85,10 @@ void Command::start()
 
 void Command::stop()
 {
+    if (m_isUsers) {
+        m_process.terminate();
+        return;
+    }
     if (m_unit.isEmpty()) {
         return;
     }
@@ -81,25 +106,35 @@ QString Command::printed() const
     return m_printed;
 }
 
-void Command::readOutput()
+void Command::readLines(const QByteArray &printed)
 {
-    m_unfinishedLine += m_process.readAllStandardOutput();
+    m_unfinishedLine += printed;
     qsizetype end;
     while ((end = m_unfinishedLine.indexOf('\n')) >= 0) {
         const QString line = QString::fromUtf8(m_unfinishedLine.left(end));
         m_unfinishedLine.remove(0, end + 1);
-        m_printed += line + u'\n';
+        if (!m_isUsers) {
+            m_printed += line + u'\n';
+        }
         Q_EMIT output(line);
     }
 }
 
 void Command::finish(bool succeeded)
 {
-    readOutput();
+    if (m_isUsers) {
+        m_standardOutput += m_process.readAllStandardOutput();
+        m_printed = QString::fromUtf8(m_standardOutput);
+        readLines(m_process.readAllStandardError());
+    } else {
+        readLines(m_process.readAllStandardOutput());
+    }
     if (!m_unfinishedLine.isEmpty()) {
         const QString line = QString::fromUtf8(m_unfinishedLine);
         m_unfinishedLine.clear();
-        m_printed += line;
+        if (!m_isUsers) {
+            m_printed += line;
+        }
         Q_EMIT output(line);
     }
     Q_EMIT finished(succeeded);

@@ -40,6 +40,14 @@
     done
 }
 
+@test "searching refuses root, in the user's language" {
+    run env LANG=es_ES.UTF-8 zum search node
+    [[ $status -eq 1 && $output == "zum: zum search no necesita sudo: ejecútalo como tu usuario." ]] || {
+        echo "unexpected ($status): $output"
+        return 1
+    }
+}
+
 @test "removing Homebrew asks first, and needs a terminal for it" {
     run zum source uninstall brew </dev/null
     [[ $status -eq 1 && $output == "zum: there's no terminal to ask on: run it with --yes to remove Homebrew without asking." ]] || {
@@ -64,8 +72,10 @@ completions() {
 }
 
 @test "bash completes every level's commands, sources and options" {
-    [[ $(completions 'zum ') == 'source update --help --version' ]]
-    [[ $(completions 'zum s') == 'source' ]]
+    [[ $(completions 'zum ') == 'search source update --help --version' ]]
+    [[ $(completions 'zum so') == 'source' ]]
+    [[ $(completions 'zum search ') == '--help' ]]
+    [[ $(completions 'zum search node ') == '' ]]
     [[ $(completions 'zum source ') == 'install uninstall --help' ]]
     [[ $(completions 'zum source install ') == 'brew --help' ]]
     [[ $(completions 'zum source install brew ') == '' ]]

@@ -44,9 +44,10 @@ QString logCommand()
     return u"journalctl -b _PID=%1"_s.arg(getpid());
 }
 
-Progress::Progress(std::FILE *screen, const std::function<void(const QString &line)> &writeToLog)
+Progress::Progress(std::FILE *screen, const std::function<void(const QString &line)> &writeToLog, FinishedSteps finishedSteps)
     : m_screen(screen)
     , m_isTerminal(Terminal::isTerminal(screen))
+    , m_finishedSteps(finishedSteps)
     , m_writeToLog(writeToLog)
 {
     m_spinnerTimer.setInterval(100);
@@ -106,16 +107,18 @@ void Progress::startStep(FollowedJob &followedJob, const QString &text)
 void Progress::finishStep(FollowedJob &followedJob, const QString &text, bool succeeded)
 {
     clear();
-    const bool canShowUnicode = Terminal::canShowUnicode();
-    const char *symbol = succeeded ? (canShowUnicode ? "✓" : "[ok]") : (canShowUnicode ? "✗" : "[x]");
-    const char *color = !m_isTerminal ? "" : succeeded ? "\x1b[1;32m" : "\x1b[1;31m";
-    const char *reset = m_isTerminal ? "\x1b[0m" : "";
-    // A step that finished without starting (Homebrew already installed)
-    // took no time.
-    const QString elapsed =
-        followedJob.runningStep.isEmpty() ? QString() : u" ("_s + formatElapsed(followedJob.stepTimer.elapsed()) + u')';
-    std::fprintf(m_screen, "  %s%s%s %s%s\n", color, symbol, reset, qPrintable(text), succeeded ? qPrintable(elapsed) : "");
-    std::fflush(m_screen);
+    if (m_finishedSteps == FinishedSteps::Shown) {
+        const bool canShowUnicode = Terminal::canShowUnicode();
+        const char *symbol = succeeded ? (canShowUnicode ? "✓" : "[ok]") : (canShowUnicode ? "✗" : "[x]");
+        const char *color = !m_isTerminal ? "" : succeeded ? "\x1b[1;32m" : "\x1b[1;31m";
+        const char *reset = m_isTerminal ? "\x1b[0m" : "";
+        // A step that finished without starting (Homebrew already installed)
+        // took no time.
+        const QString elapsed =
+            followedJob.runningStep.isEmpty() ? QString() : u" ("_s + formatElapsed(followedJob.stepTimer.elapsed()) + u')';
+        std::fprintf(m_screen, "  %s%s%s %s%s\n", color, symbol, reset, qPrintable(text), succeeded ? qPrintable(elapsed) : "");
+        std::fflush(m_screen);
+    }
     followedJob.runningStep.clear();
     // The other jobs' steps go on under it.
     if (!isAnyStepRunning()) {

@@ -21,7 +21,12 @@ void parseArguments(QCommandLineParser &parser, const QStringList &arguments, co
 void lockOrExit(const QString &lockPath = QStringLiteral("/run/zum.lock"));
 
 // Runs jobs at once, shown by progress (which follows them), until every one
-// has finished; Ctrl+C (SIGINT) or SIGTERM cancels them. If one fails,
-// exits with 1, after the last lines its commands printed and its error,
-// for each that failed, and the log.
+// has finished; Ctrl+C (SIGINT) or SIGTERM cancels them.
+void waitForJobs(const QList<Job *> &jobs);
+
+// If one of jobs failed, exits with 1, after the last lines its commands
+// printed and its error, for each that failed, and the log.
+void exitIfAnyFailed(const QList<Job *> &jobs, const Progress &progress);
+
+// waitForJobs, then exitIfAnyFailed.
 void runJobs(const QList<Job *> &jobs, Progress &progress);

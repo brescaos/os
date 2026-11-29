@@ -62,4 +62,15 @@ fi
 # Not brew as-brew-user: it resets sudo's timestamp and asks for the password
 # on every command. sudo's env_reset gives brew a clean environment; its PATH
 # has the prefix, and not /usr/local/bin, where this script's link is.
-exec sudo -u "$owner" -H /usr/bin/env PATH="/usr/bin:/usr/sbin:$prefix/bin" "$brew" "$@"
+as_owner=(sudo -u "$owner" -H /usr/bin/env PATH="/usr/bin:/usr/sbin:$prefix/bin")
+
+# brew update downloads the catalog, but the first brew that loads it writes
+# what it derives from it into the cache, which the read-only commands, as
+# the user, can't: then a search loads it, without updating again (git is
+# always there: a search that finds nothing fails).
+if [[ ${1-} == update || ${1-} == up ]]; then
+    "${as_owner[@]}" "$brew" "$@"
+    exec "${as_owner[@]}" HOMEBREW_NO_AUTO_UPDATE=1 "$brew" search --formula git >/dev/null
+fi
+
+exec "${as_owner[@]}" "$brew" "$@"

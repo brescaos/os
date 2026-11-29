@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 08:07+0000\n"
+"POT-Creation-Date: 2026-11-29 08:34+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -65,6 +65,10 @@ msgid "Manages the sources of software: zum source --help."
 msgstr "Gestiona els orígens de programari: zum source --help."
 
 #: cli/main.cpp
+msgid "Searches the sources' catalogs: zum search --help."
+msgstr "Cerca als catàlegs dels orígens: zum search --help."
+
+#: cli/main.cpp
 msgid "Updates the sources' catalogs: zum update --help."
 msgstr "Actualitza els catàlegs dels orígens: zum update --help."
 
@@ -83,6 +87,56 @@ msgstr "ordre desconeguda: %1. Ordres: %2"
 #: cli/progress.cpp
 msgid "warning: %1"
 msgstr "avís: %1"
+
+#: cli/search/search.cpp
+msgid "Description"
+msgstr "Descripció"
+
+#: cli/search/search.cpp
+msgid "Id"
+msgstr "Id"
+
+#: cli/search/search.cpp
+msgid "Name"
+msgstr "Nom"
+
+#: cli/search/search.cpp
+msgid "No results for \"%1\"."
+msgstr "No hi ha resultats per a «%1»."
+
+#: cli/search/search.cpp
+msgid ""
+"Searches the catalogs of the sources of software, at once: Homebrew's if "
+"it's installed, and Flatpak's."
+msgstr "Cerca als catàlegs dels orígens de programari, alhora: al de Homebrew si està instal·lat i al de Flatpak."
+
+#: cli/search/search.cpp
+msgid "Source"
+msgstr "Origen"
+
+#: cli/search/search.cpp
+msgid "Usage: zum search [options] <name>"
+msgstr "Ús: zum search [opcions] <nom>"
+
+#: cli/search/search.cpp
+msgid "Version"
+msgstr "Versió"
+
+#: cli/search/search.cpp
+msgid "What to look for."
+msgstr "Què cercar."
+
+#: cli/search/search.cpp
+msgid "missing name: what to search for."
+msgstr "falta el nom: què cercar."
+
+#: cli/search/search.cpp cli/source/source.cpp cli/update/update.cpp
+msgid "unexpected argument: %1"
+msgstr "argument inesperat: %1"
+
+#: cli/search/search.cpp
+msgid "zum search doesn't need sudo: run it as your user."
+msgstr "zum search no necessita sudo: executa-ho com el teu usuari."
 
 #: cli/source/install/install.cpp
 msgid ""
@@ -138,10 +192,6 @@ msgstr "Ús: zum source [opcions] <ordre>"
 #: cli/source/source.cpp
 msgid "missing source. Sources: %1"
 msgstr "falta l'origen. Orígens: %1"
-
-#: cli/source/source.cpp cli/update/update.cpp
-msgid "unexpected argument: %1"
-msgstr "argument inesperat: %1"
 
 #: cli/source/source.cpp
 msgid "unknown source: %1. Sources: %2"
@@ -382,6 +432,18 @@ msgstr "S'està muntant la carpeta %1..."
 msgid "the folder %1 couldn't be mounted without setuid."
 msgstr "no s'ha pogut muntar la carpeta %1 sense setuid."
 
+#: lib/sources/brew/jobs/search.cpp
+msgid "Homebrew couldn't be searched."
+msgstr "no s'ha pogut cercar a Homebrew."
+
+#: lib/sources/brew/jobs/search.cpp
+msgid "Homebrew searched"
+msgstr "Cerca a Homebrew acabada"
+
+#: lib/sources/brew/jobs/search.cpp
+msgid "Searching Homebrew..."
+msgstr "Cercant a Homebrew..."
+
 #: lib/sources/brew/jobs/uninstall.cpp
 msgid "%1 is there, but the user %2 isn't: zum doesn't remove it."
 msgstr "%1 existeix, però l'usuari %2 no: zum no l'elimina."
@@ -472,6 +534,18 @@ msgstr "Catàleg de Homebrew actualitzat"
 #: lib/sources/brew/jobs/update.cpp
 msgid "Updating Homebrew's catalog (brew update)..."
 msgstr "S'està actualitzant el catàleg de Homebrew (brew update)..."
+
+#: lib/sources/flatpak/jobs/search.cpp
+msgid "Flatpak couldn't be searched."
+msgstr "no s'ha pogut cercar a Flatpak."
+
+#: lib/sources/flatpak/jobs/search.cpp
+msgid "Flatpak searched"
+msgstr "Cerca a Flatpak acabada"
+
+#: lib/sources/flatpak/jobs/search.cpp
+msgid "Searching Flatpak..."
+msgstr "Cercant a Flatpak..."
 
 #: lib/sources/flatpak/jobs/update.cpp
 msgid "Flatpak's catalog couldn't be updated."

@@ -22,15 +22,24 @@ target_compile_definitions(uninstalltest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOUR
 # Updating its catalog, with the same fakes.
 ecm_add_test(lib/sources/brew/jobs/updatetest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewupdatetest)
 target_compile_definitions(brewupdatetest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+# Searching it, with a fake of its shim.
+ecm_add_test(lib/sources/brew/jobs/searchtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewsearchtest)
+target_compile_definitions(brewsearchtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+# How search results rank, whatever their source.
+ecm_add_test(lib/core/searchtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME searchtest)
 # Updating Flatpak's catalog, with fakes of systemd-run and flatpak.
 ecm_add_test(lib/sources/flatpak/jobs/updatetest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakupdatetest)
 target_compile_definitions(flatpakupdatetest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+# Searching it, with a fake of flatpak.
+ecm_add_test(lib/sources/flatpak/jobs/searchtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpaksearchtest)
+target_compile_definitions(flatpaksearchtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 
 # The command line's parts.
 ecm_add_test(cli/terminaltest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME terminaltest)
 ecm_add_test(cli/commandlinetest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME commandlinetest)
 ecm_add_test(cli/progresstest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME progresstest)
 set_tests_properties(progresstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
+ecm_add_test(cli/search/searchtest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME clisearchtest)
 
 # zum's command line, run as a user would, in English whatever the
 # developer's locale.
@@ -52,7 +61,9 @@ add_zum_test(version ARGUMENTS --version OUTPUT "^zum ${escaped_version}\n$")
 
 # Every level has its own help, with its usage first.
 add_zum_test(help ARGUMENTS --help
-    OUTPUT "^Usage: zum \\[options\\] <command>\nBrescaOS's software manager\\.\n.*source.*update")
+    OUTPUT "^Usage: zum \\[options\\] <command>\nBrescaOS's software manager\\.\n.*search.*source.*update")
+add_zum_test(search-help ARGUMENTS search --help
+    OUTPUT "^Usage: zum search \\[options\\] <name>\nSearches the catalogs of the sources of software, at once: .*name")
 add_zum_test(update-help ARGUMENTS update --help
     OUTPUT "^Usage: zum update \\[options\\]\nUpdates the catalogs of the sources of software, at once\\..*--brew.*--flatpak")
 add_zum_test(source-help ARGUMENTS source --help
@@ -65,7 +76,7 @@ add_zum_test(source-install-help ARGUMENTS source install --help
 # What's missing or unknown fails, saying what there is.
 add_zum_test(no-command FAILS OUTPUT "^zum: missing command: run 'zum --help' to see them\\.\n$")
 add_zum_test(unknown-command FAILS ARGUMENTS nonexistent
-    OUTPUT "^zum: unknown command: nonexistent\\. Commands: source, update\n$")
+    OUTPUT "^zum: unknown command: nonexistent\\. Commands: search, source, update\n$")
 add_zum_test(unknown-option FAILS ARGUMENTS --nonexistent OUTPUT "^zum: Unknown option 'nonexistent'\\.\n$")
 add_zum_test(source-no-command FAILS ARGUMENTS source
     OUTPUT "^zum: missing command: run 'zum source --help' to see them\\.\n$")
@@ -76,6 +87,8 @@ add_zum_test(source-install-unknown-source FAILS ARGUMENTS source install nonexi
     OUTPUT "^zum: unknown source: nonexistent\\. Sources: brew\n$")
 add_zum_test(source-install-extra-argument FAILS ARGUMENTS source install brew extra
     OUTPUT "^zum: unexpected argument: extra\n$")
+add_zum_test(search-no-name FAILS ARGUMENTS search OUTPUT "^zum: missing name: what to search for\\.\n$")
+add_zum_test(search-unexpected-argument FAILS ARGUMENTS search node extra OUTPUT "^zum: unexpected argument: extra\n$")
 add_zum_test(update-unexpected-argument FAILS ARGUMENTS update brew OUTPUT "^zum: unexpected argument: brew\n$")
 add_zum_test(update-unknown-option FAILS ARGUMENTS update --nonexistent OUTPUT "^zum: Unknown option 'nonexistent'\\.\n$")
 add_zum_test(source-uninstall-unknown-source FAILS ARGUMENTS source uninstall nonexistent
@@ -90,3 +103,9 @@ foreach(command "source install brew" "source uninstall brew" "update")
     set_tests_properties(${name}-not-root PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
         PASS_REGULAR_EXPRESSION "^zum: run it with sudo: sudo zum ${command}\n$")
 endforeach()
+
+# Searching refuses root; only when the tests run as root (the CI's
+# container).
+add_test(NAME search-root COMMAND sh -c "[ \"$(id -u)\" -eq 0 ] || exit 77; exec \"$0\" search node" $<TARGET_FILE:zum>)
+set_tests_properties(search-root PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
+    PASS_REGULAR_EXPRESSION "^zum: zum search doesn't need sudo: run it as your user\\.\n$")

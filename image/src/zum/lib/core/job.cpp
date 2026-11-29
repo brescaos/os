@@ -16,7 +16,7 @@ void Job::cancel()
     }
     m_isCancelled = true;
     // A step as root takes no time: the job ends when it does. One in a unit
-    // ends when its unit stops.
+    // ends when its unit stops; one as the user, when it's terminated.
     if (m_runningCommand) {
         m_runningCommand->stop();
     }

@@ -1,5 +1,6 @@
 // zum, BrescaOS's software manager (README.md).
 #include "commandline.h"
+#include "search/search.h"
 #include "source/source.h"
 #include "update/update.h"
 
@@ -20,6 +21,7 @@ int main(int argc, char *argv[])
 
     QCommandLineParser parser;
     parser.setApplicationDescription(i18n("BrescaOS's software manager."));
+    parser.addPositionalArgument(u"search"_s, i18n("Searches the sources' catalogs: zum search --help."));
     parser.addPositionalArgument(u"source"_s, i18n("Manages the sources of software: zum source --help."));
     parser.addPositionalArgument(u"update"_s, i18n("Updates the sources' catalogs: zum update --help."));
     const QCommandLineOption versionOption = parser.addVersionOption();
@@ -35,11 +37,14 @@ int main(int argc, char *argv[])
         exitWithError(i18n("missing command: run '%1 --help' to see them.", u"zum"_s));
     }
     const QString &command = positionalArguments.first();
+    if (command == u"search"_s) {
+        return runSearch(positionalArguments);
+    }
     if (command == u"source"_s) {
         return runSource(positionalArguments);
     }
     if (command == u"update"_s) {
         return runUpdate(positionalArguments);
     }
-    exitWithError(i18n("unknown command: %1. Commands: %2", command, u"source, update"_s));
+    exitWithError(i18n("unknown command: %1. Commands: %2", command, u"search, source, update"_s));
 }

@@ -51,7 +51,9 @@ private Q_SLOTS:
         QCOMPARE(calls(),
                  QStringList({call(u"getent"_s, {u"passwd"_s, u"linuxbrew"_s}), call(u"getent"_s, {u"group"_s, u"wheel"_s})})
                      + protectingCalls()
-                     + QStringList({sandboxed(1, m_paths.brew(), {u"update"_s}), call(u"brew"_s, {u"update"_s})}));
+                     + QStringList({sandboxed(1, m_paths.brew(), {u"update"_s}), call(u"brew"_s, {u"update"_s}),
+                                    sandboxed(2, m_paths.brew(), {u"search"_s, u"--formula"_s, u"git"_s}, {u"HOMEBREW_NO_AUTO_UPDATE=1"_s}),
+                                    call(u"brew"_s, {u"search"_s, u"--formula"_s, u"git"_s})}));
         QCOMPARE(m_steps, (QStringList{u"✓ Folder mounted: "_s + m_paths.home(), u"✓ Homebrew's catalog updated"_s}));
         // What getent and findmnt print is only zum's to read: not in the log.
         QCOMPARE(m_output, QStringList{});
@@ -111,6 +113,16 @@ private Q_SLOTS:
         QCOMPARE(job->errorText(), u"Homebrew's catalog couldn't be updated."_s);
         QCOMPARE(m_steps.last(), u"✗ Updating Homebrew's catalog (brew update)..."_s);
         QCOMPARE(m_output.last(), u"Warning: what brew update found"_s);
+    }
+
+    void testFailsWhenLoadingTheCatalogDoes()
+    {
+        writeFile(fake(u"fail-brew-search"_s));
+
+        const auto job = runJob();
+        QCOMPARE(job->errorText(), u"Homebrew's catalog couldn't be updated."_s);
+        QCOMPARE(m_steps.last(), u"✗ Updating Homebrew's catalog (brew update)..."_s);
+        QCOMPARE(m_output.last(), u"Warning: what brew search found"_s);
     }
 
     void testCancellingStopsBrew()

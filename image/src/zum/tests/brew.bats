@@ -103,6 +103,25 @@ FAKE
     [[ $status -eq 0 && ${lines[0]} == "linuxbrew / [install][a b][c]" && ${lines[1]} == "||||/usr/bin:/usr/sbin:$prefix/bin" ]]
 }
 
+@test "after brew update, administrators' brew loads the catalog as linuxbrew, for everyone's searches" {
+    local command
+    install_fake_homebrew
+    # What the fake runs, where its output can't show.
+    echo 'echo "$(id -un) $(printf "[%s]" "$@") ${HOMEBREW_NO_AUTO_UPDATE-}" >>'"$home/calls" >>"$prefix/bin/brew"
+    for command in update up; do
+        rm -f "$home/calls"
+        run bash -c "cd / && runuser -u admin -- $shim $command"
+        [[ $status -eq 0 && ${lines[0]} == "linuxbrew / [$command]" ]] || {
+            echo "$command: $output"
+            return 1
+        }
+        [[ $(<"$home/calls") == "linuxbrew [$command] "$'\n'"linuxbrew [search][--formula][git] 1" ]] || {
+            echo "$command: $(<"$home/calls")"
+            return 1
+        }
+    done
+}
+
 @test "from a folder linuxbrew can't read, brew runs from linuxbrew's home" {
     install_fake_homebrew
     chmod 0700 /home/admin

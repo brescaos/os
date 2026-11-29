@@ -111,6 +111,20 @@ private Q_SLOTS:
                  qPrintable(shown));
     }
 
+    void testHidesTheFinishedStepsIfAsked()
+    {
+        std::FILE *screen = std::tmpfile();
+        Progress progress(screen, [](const QString &) {}, Progress::FinishedSteps::Hidden);
+        TestJob job;
+        progress.follow(job);
+        Q_EMIT job.stepStarted(u"Searching Flatpak..."_s);
+        Q_EMIT job.stepFinished(u"Flatpak searched"_s, true);
+
+        const QString shown = readScreen(screen);
+        std::fclose(screen);
+        QCOMPARE(shown, QString());
+    }
+
     void testLogsTheLinesOfJobsAtOnceAfterTheirNames()
     {
         std::FILE *screen = std::tmpfile();

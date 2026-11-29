@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 08:07+0000\n"
+"POT-Creation-Date: 2026-11-29 08:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -61,6 +61,10 @@ msgid "Manages the sources of software: zum source --help."
 msgstr ""
 
 #: cli/main.cpp
+msgid "Searches the sources' catalogs: zum search --help."
+msgstr ""
+
+#: cli/main.cpp
 msgid "Updates the sources' catalogs: zum update --help."
 msgstr ""
 
@@ -78,6 +82,56 @@ msgstr ""
 
 #: cli/progress.cpp
 msgid "warning: %1"
+msgstr ""
+
+#: cli/search/search.cpp
+msgid "Description"
+msgstr ""
+
+#: cli/search/search.cpp
+msgid "Id"
+msgstr ""
+
+#: cli/search/search.cpp
+msgid "Name"
+msgstr ""
+
+#: cli/search/search.cpp
+msgid "No results for \"%1\"."
+msgstr ""
+
+#: cli/search/search.cpp
+msgid ""
+"Searches the catalogs of the sources of software, at once: Homebrew's if "
+"it's installed, and Flatpak's."
+msgstr ""
+
+#: cli/search/search.cpp
+msgid "Source"
+msgstr ""
+
+#: cli/search/search.cpp
+msgid "Usage: zum search [options] <name>"
+msgstr ""
+
+#: cli/search/search.cpp
+msgid "Version"
+msgstr ""
+
+#: cli/search/search.cpp
+msgid "What to look for."
+msgstr ""
+
+#: cli/search/search.cpp
+msgid "missing name: what to search for."
+msgstr ""
+
+#: cli/search/search.cpp cli/source/source.cpp cli/update/update.cpp
+msgid "unexpected argument: %1"
+msgstr ""
+
+#: cli/search/search.cpp
+msgid "zum search doesn't need sudo: run it as your user."
 msgstr ""
 
 #: cli/source/install/install.cpp
@@ -131,10 +185,6 @@ msgstr ""
 
 #: cli/source/source.cpp
 msgid "missing source. Sources: %1"
-msgstr ""
-
-#: cli/source/source.cpp cli/update/update.cpp
-msgid "unexpected argument: %1"
 msgstr ""
 
 #: cli/source/source.cpp
@@ -362,6 +412,18 @@ msgstr ""
 msgid "the folder %1 couldn't be mounted without setuid."
 msgstr ""
 
+#: lib/sources/brew/jobs/search.cpp
+msgid "Homebrew couldn't be searched."
+msgstr ""
+
+#: lib/sources/brew/jobs/search.cpp
+msgid "Homebrew searched"
+msgstr ""
+
+#: lib/sources/brew/jobs/search.cpp
+msgid "Searching Homebrew..."
+msgstr ""
+
 #: lib/sources/brew/jobs/uninstall.cpp
 msgid "%1 is there, but the user %2 isn't: zum doesn't remove it."
 msgstr ""
@@ -449,6 +511,18 @@ msgstr ""
 
 #: lib/sources/brew/jobs/update.cpp
 msgid "Updating Homebrew's catalog (brew update)..."
+msgstr ""
+
+#: lib/sources/flatpak/jobs/search.cpp
+msgid "Flatpak couldn't be searched."
+msgstr ""
+
+#: lib/sources/flatpak/jobs/search.cpp
+msgid "Flatpak searched"
+msgstr ""
+
+#: lib/sources/flatpak/jobs/search.cpp
+msgid "Searching Flatpak..."
 msgstr ""
 
 #: lib/sources/flatpak/jobs/update.cpp

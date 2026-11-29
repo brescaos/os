@@ -1,8 +1,9 @@
 // How a program runs: its environment, its input, its output line by line,
-// its result, and stopping one in a unit.
+// its result, stopping one in a unit, and one as the user.
 #include "../../../lib/core/command.h"
 
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -88,6 +89,42 @@ private Q_SLOTS:
         QFETCH(QString, program);
         QFETCH(bool, succeeded);
         QCOMPARE(run(Command::asRoot(program, {}, this)).first, succeeded);
+    }
+
+    void testGivesAUsersHomeAndNothingElse()
+    {
+        qputenv("HOME", "/home/someone");
+        qputenv("LD_PRELOAD", "/tmp/evil.so");
+        auto *command = Command::asUser(u"/usr/bin/env"_s, {}, this);
+        QSignalSpy finished(command, &Command::finished);
+        command->start();
+        QVERIFY(finished.wait(10000));
+        QStringList environment = command->printed().split(u'\n', Qt::SkipEmptyParts);
+        environment.sort();
+        QCOMPARE(environment, (QStringList{u"HOME=/home/someone"_s, u"LANG=C.UTF-8"_s, u"PATH=/usr/bin:/usr/sbin"_s}));
+    }
+
+    void testKeepsAUsersStdoutAsData()
+    {
+        auto *command = Command::asUser(u"/usr/bin/bash"_s, {u"-c"_s, u"printf '{\\n}'; printf 'warning\\n' >&2"_s}, this);
+        QString printed;
+        connect(command, &Command::finished, this, [command, &printed] {
+            printed = command->printed();
+        });
+        const auto [succeeded, lines] = run(command);
+        QVERIFY(succeeded);
+        QCOMPARE(lines, QStringList{u"warning"_s});
+        QCOMPARE(printed, u"{\n}"_s);
+    }
+
+    void testStopsOneAsTheUser()
+    {
+        auto *command = Command::asUser(u"/usr/bin/sleep"_s, {u"30"_s}, this);
+        QTimer::singleShot(200, command, &Command::stop);
+        QElapsedTimer timer;
+        timer.start();
+        QVERIFY(!run(command).first);
+        QVERIFY(timer.elapsed() < 5000);
     }
 
     void testRunsInAUnitAndStopsIt()

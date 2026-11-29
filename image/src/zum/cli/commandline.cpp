@@ -78,7 +78,7 @@ void lockOrExit(const QString &lockPath)
     }
 }
 
-void runJobs(const QList<Job *> &jobs, Progress &progress)
+void waitForJobs(const QList<Job *> &jobs)
 {
     // Cancelled, not killed: each stops what runs and undoes what it must.
     if (interruptionPipe[0] == -1 && pipe(interruptionPipe) != 0) {
@@ -112,7 +112,10 @@ void runJobs(const QList<Job *> &jobs, Progress &progress)
     }
     std::signal(SIGINT, SIG_DFL);
     std::signal(SIGTERM, SIG_DFL);
+}
 
+void exitIfAnyFailed(const QList<Job *> &jobs, const Progress &progress)
+{
     QStringList shownErrors;
     for (const Job *job : jobs) {
         if (job->error() == 0) {
@@ -131,4 +134,10 @@ void runJobs(const QList<Job *> &jobs, Progress &progress)
         std::fprintf(stderr, "%s\n", qPrintable(i18n("Its whole log: %1", logCommand())));
         std::exit(EXIT_FAILURE);
     }
+}
+
+void runJobs(const QList<Job *> &jobs, Progress &progress)
+{
+    waitForJobs(jobs);
+    exitIfAnyFailed(jobs, progress);
 }

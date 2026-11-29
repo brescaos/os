@@ -1,7 +1,8 @@
-// One program zum runs: as root, with nothing of root's environment, or in a
-// unit systemd-run starts for it (Homebrew's sandbox). Never on the
-// terminal: a session of its own, stdin /dev/null, stdout and stderr through
-// one pipe, line by line.
+// One program zum runs: as root, with nothing of root's environment, in a
+// unit systemd-run starts for it (Homebrew's sandbox), or as the user, for a
+// lookup (zum search). Never on the terminal: a session of its own, stdin
+// /dev/null, stdout and stderr through one pipe, line by line; a user's
+// stdout apart, as data.
 #pragma once
 
 #include <QObject>
@@ -19,13 +20,18 @@ public:
     // (unique while it runs); systemctl stops it.
     static Command *inUnit(const QString &systemdRun, const QStringList &systemdRunArguments, const QString &systemctl,
                            const QString &unit, QObject *parent);
+    // program as the user zum runs as, with the same environment as root's
+    // and their HOME: its stdout is only data (printed()), its stderr the
+    // output.
+    static Command *asUser(const QString &program, const QStringList &arguments, QObject *parent);
 
     void start();
     // A command in a unit: the unit stops, and every process it started
-    // with it; then finished. One as root runs to its end: it takes no time.
+    // with it; then finished. One as the user is terminated. One as root
+    // runs to its end: it takes no time.
     void stop();
 
-    // What it printed so far.
+    // What it printed so far; a user's, once it has finished: its stdout.
     QString printed() const;
 
 Q_SIGNALS:
@@ -35,7 +41,7 @@ Q_SIGNALS:
 
 private:
     Command(const QString &program, const QStringList &arguments, QObject *parent);
-    void readOutput();
+    void readLines(const QByteArray &printed);
     void finish(bool succeeded);
 
     QProcess m_process;
@@ -43,4 +49,6 @@ private:
     QString m_printed;
     QString m_systemctl;
     QString m_unit;
+    bool m_isUsers = false;
+    QByteArray m_standardOutput;
 };
