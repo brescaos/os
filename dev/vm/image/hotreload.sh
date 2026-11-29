@@ -222,10 +222,23 @@ build_changed_component() {
     echo "compiling $component"
     show_notification "Hot reload: $component" "Compiling…" 0
     rm -rf "$build_dir/install"
+    local is_compiled=true
     if ! cmake -S "$SHARE/image/src/$component" -B "$build_dir/build" -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr -DTRANSLATED_METADATA_DIR="$METADATA/$component" \
         || ! cmake --build "$build_dir/build" --parallel "$(nproc)" \
         || ! DESTDIR=$build_dir/install cmake --install "$build_dir/build"; then
+        is_compiled=false
+    fi
+    # A source changed while it compiled may be in the build as it was, and
+    # older than its object for make, which wouldn't compile it again: the
+    # build goes, and the next pass (the checksum kept is the old one)
+    # compiles it all.
+    if [[ $(print_build_sources_checksum "$component") != "$checksum" ]]; then
+        echo "$component changed while compiling: compiling it again from scratch"
+        rm -rf "$build_dir/build"
+        return 0
+    fi
+    if ! $is_compiled; then
         show_notification "Hot reload: $component" "Couldn't compile: see journalctl -u bresca-dev-hotreload"
         return 0
     fi
