@@ -1,9 +1,11 @@
 // What every level of zum's command line shares (zum, zum source, zum source
-// install): its own --help and its errors.
+// install): its own --help, its errors and running its jobs.
 #pragma once
 
 #include <QStringList>
 
+class Job;
+class Progress;
 class QCommandLineParser;
 
 // Adds -h/--help to parser and parses arguments (their first one is skipped,
@@ -13,3 +15,8 @@ void parseArguments(QCommandLineParser &parser, const QStringList &arguments, co
 
 // Prints "zum: <message>" on stderr and exits with 1.
 [[noreturn]] void exitWithError(const QString &message);
+
+// Runs job, shown by progress; Ctrl+C (SIGINT) or SIGTERM cancels it. If it
+// fails, exits with its error, after the last lines its commands printed
+// and its log.
+void runJob(Job &job, Progress &progress);

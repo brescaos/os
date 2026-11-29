@@ -1,4 +1,4 @@
-// How a job of Homebrew's shows on the terminal, and its log. On a
+// How a job of zum's shows on the terminal, and its log. On a
 // terminal, one line per step: while it runs, a spinner, its time and the
 // last lines its commands printed, in gray; then ✓ or ✗ and how long it took.
 // Elsewhere, only the finished steps. Everything the commands print goes to
@@ -14,10 +14,7 @@
 #include <cstdio>
 #include <functional>
 
-namespace Brew
-{
 class Job;
-}
 
 // line in the system journal, as zum's (syslog).
 void writeToJournal(const QString &line);
@@ -34,7 +31,7 @@ public:
     explicit Progress(std::FILE *screen = stdout, const std::function<void(const QString &line)> &writeToLog = writeToJournal);
 
     // Shows job's steps and logs what its commands print, until it finishes.
-    void follow(Brew::Job &job);
+    void follow(Job &job);
 
     // The last lines the commands printed, cleaned, on stderr.
     void showLastLines() const;

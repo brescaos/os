@@ -27,7 +27,6 @@ private:
     void prepareAccount(const std::optional<Account> &linuxbrew);
     void createAccount();
     void prepareHome(const Account &linuxbrew);
-    void mountHome();
     void installOrEnable();
     void removeUnfinishedInstallation();
     void downloadInstaller();

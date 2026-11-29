@@ -1,7 +1,7 @@
 #include "progress.h"
 
 #include "terminal.h"
-#include "../lib/sources/brew/jobs/job.h"
+#include "../lib/core/job.h"
 
 #include <KLocalizedString>
 
@@ -52,12 +52,12 @@ Progress::Progress(std::FILE *screen, const std::function<void(const QString &li
     connect(&m_spinnerTimer, &QTimer::timeout, this, &Progress::draw);
 }
 
-void Progress::follow(Brew::Job &job)
+void Progress::follow(Job &job)
 {
-    connect(&job, &Brew::Job::stepStarted, this, &Progress::startStep);
-    connect(&job, &Brew::Job::stepFinished, this, &Progress::finishStep);
-    connect(&job, &Brew::Job::warning, this, &Progress::showWarning);
-    connect(&job, &Brew::Job::output, this, &Progress::addLine);
+    connect(&job, &Job::stepStarted, this, &Progress::startStep);
+    connect(&job, &Job::stepFinished, this, &Progress::finishStep);
+    connect(&job, &Job::warning, this, &Progress::showWarning);
+    connect(&job, &Job::output, this, &Progress::addLine);
 }
 
 void Progress::showLastLines() const

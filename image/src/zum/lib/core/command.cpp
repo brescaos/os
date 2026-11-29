@@ -1,13 +1,8 @@
 #include "command.h"
 
-#include "sandbox.h"
-
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
-
-namespace Brew
-{
 
 namespace
 {
@@ -28,11 +23,11 @@ Command *Command::asRoot(const QString &program, const QStringList &arguments, Q
     return new Command(program, arguments, parent);
 }
 
-Command *Command::sandboxed(const Paths &paths, const QString &unit, const QString &program, const QStringList &arguments,
-                            const QStringList &environment, QObject *parent)
+Command *Command::inUnit(const QString &systemdRun, const QStringList &systemdRunArguments, const QString &systemctl,
+                         const QString &unit, QObject *parent)
 {
-    auto *command = new Command(paths.systemdRun, sandboxArguments(paths, unit, program, arguments, environment), parent);
-    command->m_systemctl = paths.systemctl;
+    auto *command = new Command(systemdRun, systemdRunArguments, parent);
+    command->m_systemctl = systemctl;
     command->m_unit = unit;
     return command;
 }
@@ -109,6 +104,4 @@ void Command::finish(bool succeeded)
     }
     Q_EMIT finished(succeeded);
     deleteLater();
-}
-
 }

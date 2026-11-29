@@ -1,7 +1,6 @@
-// How a program runs for Homebrew: its environment, its input, its output
-// line by line, its result, and stopping a sandboxed one.
-#include "../../../../lib/sources/brew/command.h"
-#include "../../../../lib/sources/brew/sandbox.h"
+// How a program runs: its environment, its input, its output line by line,
+// its result, and stopping one in a unit.
+#include "../../../lib/core/command.h"
 
 #include <QDir>
 #include <QFile>
@@ -20,13 +19,13 @@ class CommandTest : public QObject
 
 private:
     // Runs command; returns whether it succeeded and the lines it printed.
-    std::pair<bool, QStringList> run(Brew::Command *command)
+    std::pair<bool, QStringList> run(Command *command)
     {
         QStringList lines;
-        connect(command, &Brew::Command::output, this, [&lines](const QString &line) {
+        connect(command, &Command::output, this, [&lines](const QString &line) {
             lines << line;
         });
-        QSignalSpy finished(command, &Brew::Command::finished);
+        QSignalSpy finished(command, &Command::finished);
         command->start();
         if (!finished.wait(10000)) {
             qWarning("the command didn't finish");
@@ -37,7 +36,7 @@ private:
 
     std::pair<bool, QStringList> runAsRoot(const QString &script)
     {
-        return run(Brew::Command::asRoot(u"/usr/bin/bash"_s, {u"-c"_s, script}, this));
+        return run(Command::asRoot(u"/usr/bin/bash"_s, {u"-c"_s, script}, this));
     }
 
 private Q_SLOTS:
@@ -45,7 +44,7 @@ private Q_SLOTS:
     {
         qputenv("BASH_ENV", "/tmp/evil");
         qputenv("LD_PRELOAD", "/tmp/evil.so");
-        const auto [succeeded, lines] = run(Brew::Command::asRoot(u"/usr/bin/env"_s, {}, this));
+        const auto [succeeded, lines] = run(Command::asRoot(u"/usr/bin/env"_s, {}, this));
         QVERIFY(succeeded);
         QStringList environment = lines;
         environment.sort();
@@ -88,39 +87,34 @@ private Q_SLOTS:
     {
         QFETCH(QString, program);
         QFETCH(bool, succeeded);
-        QCOMPARE(run(Brew::Command::asRoot(program, {}, this)).first, succeeded);
+        QCOMPARE(run(Command::asRoot(program, {}, this)).first, succeeded);
     }
 
-    void testRunsSandboxedAndStopsItsUnit()
+    void testRunsInAUnitAndStopsIt()
     {
         // The fakes keep their state in their own folder: a copy of them.
         QTemporaryDir root;
-        const QString fakes = root.filePath(u"fakes"_s);
-        QVERIFY(QDir().mkdir(fakes));
         const QDir sources(QStringLiteral(FAKES_DIR));
         for (const QString &name : sources.entryList(QDir::Files)) {
-            QVERIFY(QFile::copy(sources.filePath(name), fakes + u'/' + name));
+            QVERIFY(QFile::copy(sources.filePath(name), root.filePath(name)));
         }
-        const Brew::Paths paths{
-            .optFolder = root.path(),
-            .systemdRun = fakes + u"/systemd-run"_s,
-            .systemctl = fakes + u"/systemctl"_s,
-        };
-        QVERIFY(QDir().mkdir(paths.home()));
+        const QStringList systemdRunArguments{u"--unit=zum-test-1"_s, u"--property=WorkingDirectory="_s + root.path(), u"--"_s,
+                                              u"/usr/bin/sleep"_s, u"30"_s};
 
-        auto *command = Brew::Command::sandboxed(paths, u"zum-brew-test-1"_s, u"/usr/bin/sleep"_s, {u"30"_s}, {u"A=1"_s}, this);
+        auto *command = Command::inUnit(root.filePath(u"systemd-run"_s), systemdRunArguments, root.filePath(u"systemctl"_s),
+                                        u"zum-test-1"_s, this);
         // Once the fake systemd-run has written its pid.
-        QTimer::singleShot(500, command, &Brew::Command::stop);
+        QTimer::singleShot(500, command, &Command::stop);
         QVERIFY(!run(command).first);
 
-        QFile calls(fakes + u"/calls.log"_s);
+        QFile calls(root.filePath(u"calls.log"_s));
         QVERIFY(calls.open(QIODevice::ReadOnly));
         QString expected = u"systemd-run"_s;
-        for (const QString &argument : Brew::sandboxArguments(paths, u"zum-brew-test-1"_s, u"/usr/bin/sleep"_s, {u"30"_s}, {u"A=1"_s})) {
+        for (const QString &argument : systemdRunArguments) {
             expected += u'[' + argument + u']';
         }
         QCOMPARE(QString::fromUtf8(calls.readAll()).split(u'\n', Qt::SkipEmptyParts),
-                 (QStringList{expected, u"systemctl[stop][zum-brew-test-1]"_s}));
+                 (QStringList{expected, u"systemctl[stop][zum-test-1]"_s}));
     }
 };
 

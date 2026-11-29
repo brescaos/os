@@ -1,17 +1,12 @@
-// One program zum runs for Homebrew: as root, with nothing of root's
-// environment, or as linuxbrew in its sandbox (sandbox.h). Never on the
+// One program zum runs: as root, with nothing of root's environment, or in a
+// unit systemd-run starts for it (Homebrew's sandbox). Never on the
 // terminal: a session of its own, stdin /dev/null, stdout and stderr through
 // one pipe, line by line.
 #pragma once
 
-#include "paths.h"
-
 #include <QObject>
 #include <QProcess>
 #include <QStringList>
-
-namespace Brew
-{
 
 class Command : public QObject
 {
@@ -20,14 +15,14 @@ class Command : public QObject
 public:
     // program, a system one, as root.
     static Command *asRoot(const QString &program, const QStringList &arguments, QObject *parent);
-    // program as linuxbrew, sandboxed, in the unit unit (unique while it
-    // runs), with environment's KEY=VALUE besides the sandbox's own.
-    static Command *sandboxed(const Paths &paths, const QString &unit, const QString &program, const QStringList &arguments,
-                              const QStringList &environment, QObject *parent);
+    // systemdRun with systemdRunArguments, which start the unit unit
+    // (unique while it runs); systemctl stops it.
+    static Command *inUnit(const QString &systemdRun, const QStringList &systemdRunArguments, const QString &systemctl,
+                           const QString &unit, QObject *parent);
 
     void start();
-    // A sandboxed command's unit stops, and every process it started with
-    // it; then finished. One as root runs to its end: it takes no time.
+    // A command in a unit: the unit stops, and every process it started
+    // with it; then finished. One as root runs to its end: it takes no time.
     void stop();
 
     // What it printed so far.
@@ -49,5 +44,3 @@ private:
     QString m_systemctl;
     QString m_unit;
 };
-
-}

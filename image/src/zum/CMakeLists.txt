@@ -27,8 +27,9 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION.txt)
 
 # The library: what zum does, for its command line and, later, its app.
 add_library(zum-core STATIC
+    lib/core/command.cpp
+    lib/core/job.cpp
     lib/sources/brew/checks.cpp
-    lib/sources/brew/command.cpp
     lib/sources/brew/jobs/analytics.cpp
     lib/sources/brew/jobs/install.cpp
     lib/sources/brew/jobs/job.cpp

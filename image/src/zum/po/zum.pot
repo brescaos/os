@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:38+0000\n"
+"POT-Creation-Date: 2026-11-29 07:48+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,7 +33,15 @@ msgid ""
 msgstr ""
 
 #: cli/commandline.cpp
+msgid "Ctrl+C can't be handled: %1"
+msgstr ""
+
+#: cli/commandline.cpp
 msgid "Displays this help."
+msgstr ""
+
+#: cli/commandline.cpp
+msgid "Its whole log: %1"
 msgstr ""
 
 #: cli/main.cpp
@@ -94,15 +102,7 @@ msgid "run it with sudo: sudo zum source install brew"
 msgstr ""
 
 #: cli/source/source.cpp
-msgid "Ctrl+C can't be handled: %1"
-msgstr ""
-
-#: cli/source/source.cpp
 msgid "Installs a source: zum source install --help."
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "Its whole log: %1"
 msgstr ""
 
 #: cli/source/source.cpp
@@ -161,6 +161,10 @@ msgid ""
 "asking."
 msgstr ""
 
+#: lib/core/job.cpp
+msgid "cancelled."
+msgstr ""
+
 #: lib/sources/brew/checks.cpp
 msgid "%1 can't be read: %2"
 msgstr ""
@@ -213,10 +217,6 @@ msgid "%1 is already there, and isn't zum's: remove it, then run this again."
 msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
-msgid "%1 isn't mounted without setuid: zum doesn't install Homebrew in it."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
 msgid "Checking Homebrew (brew doctor)..."
 msgstr ""
 
@@ -238,10 +238,6 @@ msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "Folder created: %1"
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Folder mounted: %1"
 msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
@@ -269,10 +265,6 @@ msgid "Installing Homebrew..."
 msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
-msgid "Mounting the folder %1..."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
 msgid "Removing an unfinished installation..."
 msgstr ""
 
@@ -294,10 +286,6 @@ msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
 msgid "the folder %1 couldn't be created."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the folder %1 couldn't be mounted without setuid."
 msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
@@ -325,7 +313,19 @@ msgid "what was installed couldn't be removed: remove %1 before trying again."
 msgstr ""
 
 #: lib/sources/brew/jobs/job.cpp
-msgid "cancelled."
+msgid "%1 isn't mounted without setuid: zum doesn't install Homebrew in it."
+msgstr ""
+
+#: lib/sources/brew/jobs/job.cpp
+msgid "Folder mounted: %1"
+msgstr ""
+
+#: lib/sources/brew/jobs/job.cpp
+msgid "Mounting the folder %1..."
+msgstr ""
+
+#: lib/sources/brew/jobs/job.cpp
+msgid "the folder %1 couldn't be mounted without setuid."
 msgstr ""
 
 #: lib/sources/brew/jobs/uninstall.cpp

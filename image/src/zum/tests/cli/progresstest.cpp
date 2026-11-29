@@ -1,7 +1,7 @@
 // How a job shows when it isn't on a terminal, and its log: what the
 // commands printed, cleaned.
 #include "../../cli/progress.h"
-#include "../../lib/sources/brew/jobs/job.h"
+#include "../../lib/core/job.h"
 
 #include <QFile>
 #include <QTest>
@@ -14,11 +14,11 @@ namespace
 {
 
 // A job the test drives: it emits what it's told.
-class TestJob : public Brew::Job
+class TestJob : public Job
 {
 public:
     TestJob()
-        : Brew::Job({}, u"zum-test"_s, nullptr)
+        : Job(nullptr)
     {
     }
 

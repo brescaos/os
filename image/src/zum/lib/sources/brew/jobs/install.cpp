@@ -103,7 +103,9 @@ void InstallJob::prepareHome(const Account &linuxbrew)
             [this, runningText, home](bool succeeded, const QString &) {
                 Q_EMIT stepFinished(succeeded ? i18n("Folder created: %1", home) : runningText, succeeded);
                 if (succeeded) {
-                    mountHome();
+                    mountHome([this] {
+                        installOrEnable();
+                    });
                 } else {
                     fail(i18n("the folder %1 couldn't be created.", home));
                 }
@@ -115,32 +117,8 @@ void InstallJob::prepareHome(const Account &linuxbrew)
         fail(error);
         return;
     }
-    mountHome();
-}
-
-void InstallJob::mountHome()
-{
-    const QString home = m_paths.home();
-    const QString runningText = i18n("Mounting the folder %1...", home);
-    Q_EMIT stepStarted(runningText);
-    // Already mounted from the second boot on: then it does nothing.
-    run(m_paths.systemctl, {u"start"_s, m_paths.mountUnit}, [this, runningText, home](bool succeeded, const QString &) {
-        if (!succeeded) {
-            Q_EMIT stepFinished(runningText, false);
-            fail(i18n("the folder %1 couldn't be mounted without setuid.", home));
-            return;
-        }
-        // A mount on the folder itself, nosuid: not one it would only be in.
-        run(m_paths.findmnt, {u"--noheadings"_s, u"--output"_s, u"OPTIONS"_s, u"--mountpoint"_s, home},
-            [this, runningText, home](bool succeeded, const QString &printed) {
-                if (!succeeded || !printed.trimmed().split(u',').contains(u"nosuid"_s)) {
-                    Q_EMIT stepFinished(runningText, false);
-                    fail(i18n("%1 isn't mounted without setuid: zum doesn't install Homebrew in it.", home));
-                    return;
-                }
-                Q_EMIT stepFinished(i18n("Folder mounted: %1", home), true);
-                installOrEnable();
-            });
+    mountHome([this] {
+        installOrEnable();
     });
 }
 
