@@ -96,9 +96,7 @@ void runJob(Brew::Job &job, Progress &progress)
         progress.showLastLines();
         std::fputs("\n", stderr);
         std::fprintf(stderr, "zum: %s\n", qPrintable(job.errorText()));
-        if (!progress.logPath().isEmpty()) {
-            std::fprintf(stderr, "%s\n", qPrintable(i18n("Its whole log: %1", progress.logPath())));
-        }
+        std::fprintf(stderr, "%s\n", qPrintable(i18n("Its whole log: %1", logCommand())));
         std::exit(EXIT_FAILURE);
     }
 }

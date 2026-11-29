@@ -2,37 +2,39 @@
 // terminal, one line per step: while it runs, a spinner, its time and the
 // last lines its commands printed, in gray; then ✓ or ✗ and how long it took.
 // Elsewhere, only the finished steps. Everything the commands print goes to
-// the log, as they print it; what shows on the terminal is cleaned first
-// (Terminal::cleanLine): it comes from the network.
+// the log, the system journal, cleaned first (Terminal::cleanLine), as what
+// shows on the terminal: it comes from the network.
 #pragma once
 
 #include <QElapsedTimer>
 #include <QObject>
 #include <QStringList>
-#include <QTemporaryFile>
 #include <QTimer>
 
 #include <cstdio>
+#include <functional>
 
 namespace Brew
 {
 class Job;
 }
 
+// line in the system journal, as zum's (syslog).
+void writeToJournal(const QString &line);
+
+// The command that shows this run's log: what zum wrote to the journal.
+QString logCommand();
+
 class Progress : public QObject
 {
     Q_OBJECT
 
 public:
-    // The log is <logFolder>/zum-<name>-<random>.log, the administrator's who
-    // ran sudo (SUDO_UID and SUDO_GID), only they can read it. screen is
-    // where it shows.
-    explicit Progress(const QString &name, std::FILE *screen = stdout, const QString &logFolder = QStringLiteral("/tmp"));
+    // screen is where it shows; writeToLog, where the log goes.
+    explicit Progress(std::FILE *screen = stdout, const std::function<void(const QString &line)> &writeToLog = writeToJournal);
 
     // Shows job's steps and logs what its commands print, until it finishes.
     void follow(Brew::Job &job);
-
-    QString logPath() const;
 
     // The last lines the commands printed, cleaned, on stderr.
     void showLastLines() const;
@@ -49,7 +51,7 @@ private:
 
     std::FILE *const m_screen;
     const bool m_isTerminal;
-    QTemporaryFile m_log;
+    const std::function<void(const QString &line)> m_writeToLog;
     QStringList m_lastLines;
     QString m_runningStep;
     QElapsedTimer m_stepTimer;

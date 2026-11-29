@@ -27,7 +27,7 @@ int runSourceInstall(const QStringList &arguments)
         exitWithError(i18n("run it with sudo: sudo zum source install brew"));
     }
 
-    Progress progress(u"brew"_s);
+    Progress progress;
     Brew::InstallJob job;
     runJob(job, progress);
 
@@ -44,9 +44,7 @@ int runSourceInstall(const QStringList &arguments)
         }
     }
     std::puts(qPrintable(i18n("Run 'brew help' to get started. Its documentation: %1", u"https://docs.brew.sh"_s)));
-    if (!progress.logPath().isEmpty()) {
-        std::puts(qPrintable(i18n("Installation log: %1", progress.logPath())));
-    }
+    std::puts(qPrintable(i18n("Installation log: %1", logCommand())));
     std::puts("");
     // The color ends before the newline: a line the newline scrolls in would
     // take it.

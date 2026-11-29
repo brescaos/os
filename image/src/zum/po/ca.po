@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 12:12+0000\n"
+"POT-Creation-Date: 2026-11-29 07:38+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -59,10 +59,6 @@ msgstr "falta l'ordre: executa '%1 --help' per veure-les."
 #: cli/main.cpp cli/source/source.cpp
 msgid "unknown command: %1. Commands: %2"
 msgstr "ordre desconeguda: %1. Ordres: %2"
-
-#: cli/progress.cpp
-msgid "the log is root's only: %1"
-msgstr "el registre només és de root: %1"
 
 #: cli/progress.cpp
 msgid "warning: %1"

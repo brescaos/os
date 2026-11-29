@@ -5,6 +5,7 @@
 
 #include <KLocalizedString>
 
+#include <syslog.h>
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
@@ -29,30 +30,24 @@ QString fit(const QString &text, int width)
     return text.size() <= width ? text : text.left(qMax(width - 3, 1)) + u"..."_s;
 }
 
-// SUDO_UID or SUDO_GID, if sudo set it to a number.
-std::optional<uint> sudoId(const char *variable)
+}
+
+void writeToJournal(const QString &line)
 {
-    bool isNumber = false;
-    const uint id = qEnvironmentVariable(variable).toUInt(&isNumber);
-    return isNumber ? std::optional(id) : std::nullopt;
+    syslog(LOG_INFO, "%s", line.toUtf8().constData());
 }
 
+// journald marks each line with the process that wrote it.
+QString logCommand()
+{
+    return u"journalctl -b _PID=%1"_s.arg(getpid());
 }
 
-Progress::Progress(const QString &name, std::FILE *screen, const QString &logFolder)
+Progress::Progress(std::FILE *screen, const std::function<void(const QString &line)> &writeToLog)
     : m_screen(screen)
     , m_isTerminal(Terminal::isTerminal(screen))
-    , m_log(u"%1/zum-%2-XXXXXX.log"_s.arg(logFolder, name))
+    , m_writeToLog(writeToLog)
 {
-    m_log.setAutoRemove(false);
-    // Created exclusively, 0600; given to the administrator on what's open,
-    // never by its path, which someone could replace in /tmp.
-    if (m_log.open()) {
-        const std::optional<uint> uid = sudoId("SUDO_UID");
-        if (uid && fchown(m_log.handle(), *uid, sudoId("SUDO_GID").value_or(gid_t(-1))) != 0) {
-            std::fprintf(stderr, "zum: %s\n", qPrintable(i18n("warning: %1", i18n("the log is root's only: %1", m_log.fileName()))));
-        }
-    }
     m_spinnerTimer.setInterval(100);
     connect(&m_spinnerTimer, &QTimer::timeout, this, &Progress::draw);
 }
@@ -63,11 +58,6 @@ void Progress::follow(Brew::Job &job)
     connect(&job, &Brew::Job::stepFinished, this, &Progress::finishStep);
     connect(&job, &Brew::Job::warning, this, &Progress::showWarning);
     connect(&job, &Brew::Job::output, this, &Progress::addLine);
-}
-
-QString Progress::logPath() const
-{
-    return m_log.isOpen() ? m_log.fileName() : QString();
 }
 
 void Progress::showLastLines() const
@@ -111,11 +101,9 @@ void Progress::finishStep(const QString &text, bool succeeded)
 
 void Progress::addLine(const QString &line)
 {
-    if (m_log.isOpen()) {
-        m_log.write(line.toUtf8() + '\n');
-        m_log.flush();
-    }
-    m_lastLines << Terminal::cleanLine(line);
+    const QString cleanLine = Terminal::cleanLine(line);
+    m_writeToLog(cleanLine);
+    m_lastLines << cleanLine;
     if (m_lastLines.size() > keptLineCount) {
         m_lastLines.removeFirst();
     }

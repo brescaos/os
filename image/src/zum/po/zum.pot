@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 12:12+0000\n"
+"POT-Creation-Date: 2026-11-29 07:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -54,10 +54,6 @@ msgstr ""
 
 #: cli/main.cpp cli/source/source.cpp
 msgid "unknown command: %1. Commands: %2"
-msgstr ""
-
-#: cli/progress.cpp
-msgid "the log is root's only: %1"
 msgstr ""
 
 #: cli/progress.cpp
