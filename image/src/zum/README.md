@@ -18,6 +18,9 @@ or remove packages. `brew info` doesn't show how many install a package:
 (`brew update`, as `linuxbrew` in its sandbox, only if Homebrew is
 installed) and Flatpak's (`flatpak update --appstream`, as root, in a unit
 of its own). `--brew` or `--flatpak` picks one. Ctrl+C stops both.
+`zum-update.timer` runs it a minute after boot and every 6 hours
+(`journalctl -u zum-update.service`). One zum at a time installs, removes
+or updates (`/run/zum.lock`): another one says so and exits.
 
 zum logs what the commands it runs print to the system journal, each line
 of `zum update` after its source (`brew: …`, `flatpak: …`). On a failure,

@@ -35,6 +35,8 @@ int runSourceUninstall(const QStringList &arguments)
         }
     }
 
+    // After asking: a question left open doesn't keep zum's timer waiting.
+    lockOrExit();
     Progress progress;
     Brew::UninstallJob job;
     progress.follow(job);

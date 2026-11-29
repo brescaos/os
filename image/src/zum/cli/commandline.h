@@ -16,6 +16,10 @@ void parseArguments(QCommandLineParser &parser, const QStringList &arguments, co
 // Prints "zum: <message>" on stderr and exits with 1.
 [[noreturn]] void exitWithError(const QString &message);
 
+// Takes lockPath, held until zum exits, so that one zum at a time changes or
+// updates the sources: exits with an error if another one holds it.
+void lockOrExit(const QString &lockPath = QStringLiteral("/run/zum.lock"));
+
 // Runs jobs at once, shown by progress (which follows them), until every one
 // has finished; Ctrl+C (SIGINT) or SIGTERM cancels them. If one fails,
 // exits with 1, after the last lines its commands printed and its error,

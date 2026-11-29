@@ -26,6 +26,7 @@ int runSourceInstall(const QStringList &arguments)
     if (geteuid() != 0) {
         exitWithError(i18n("run it with sudo: sudo zum source install brew"));
     }
+    lockOrExit();
 
     Progress progress;
     Brew::InstallJob job;

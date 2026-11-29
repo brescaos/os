@@ -239,6 +239,6 @@ LABEL org.opencontainers.image.title="BrescaOS" \
 RUN --mount=type=bind,source=build/identity.sh,target=/tmp/brescaos-build-identity.sh \
     { [ -n "${BRESCAOS_VERSION}" ] || { echo "error: build argument BRESCAOS_VERSION is required" >&2; exit 1; }; } \
     && bash /tmp/brescaos-build-identity.sh "${BRESCAOS_VERSION}" "${FEDORA_VERSION}" \
-    && systemctl enable bresca-updates-check.timer var-opt-linuxbrew.mount
+    && systemctl enable bresca-updates-check.timer var-opt-linuxbrew.mount zum-update.timer
 
 RUN bootc container lint

@@ -56,7 +56,7 @@ add_executable(zum cli/main.cpp)
 target_compile_definitions(zum PRIVATE ZUM_VERSION="${ZUM_VERSION}")
 target_link_libraries(zum PRIVATE zum-cli KF6::I18n)
 install(TARGETS zum RUNTIME DESTINATION ${KDE_INSTALL_BINDIR})
-install(FILES systemd/var-opt-linuxbrew.mount DESTINATION lib/systemd/system)
+install(FILES systemd/var-opt-linuxbrew.mount systemd/zum-update.service systemd/zum-update.timer DESTINATION lib/systemd/system)
 # brew, the shim the installation links in /usr/local/bin, and Homebrew's
 # profile, which does nothing without it.
 install(PROGRAMS brew/brew DESTINATION libexec/zum)

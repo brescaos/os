@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:54+0000\n"
+"POT-Creation-Date: 2026-11-29 08:07+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -37,6 +37,10 @@ msgstr ""
 "eliminar paquetes."
 
 #: cli/commandline.cpp
+msgid "%1 can't be opened: %2"
+msgstr "no se puede abrir %1: %2"
+
+#: cli/commandline.cpp
 msgid "Ctrl+C can't be handled: %1"
 msgstr "no se puede atender Ctrl+C: %1"
 
@@ -47,6 +51,10 @@ msgstr "Muestra esta ayuda."
 #: cli/commandline.cpp
 msgid "Its whole log: %1"
 msgstr "Su registro completo: %1"
+
+#: cli/commandline.cpp
+msgid "zum is already running: try again when it finishes."
+msgstr "zum ya se está ejecutando: vuelve a intentarlo cuando termine."
 
 #: cli/main.cpp
 msgid "BrescaOS's software manager."

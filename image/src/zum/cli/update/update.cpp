@@ -29,6 +29,7 @@ int runUpdate(const QStringList &arguments)
     if (geteuid() != 0) {
         exitWithError(i18n("run it with sudo: sudo zum update"));
     }
+    lockOrExit();
     const bool isEverySource = !parser.isSet(brewOption) && !parser.isSet(flatpakOption);
 
     Progress progress;

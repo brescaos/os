@@ -80,3 +80,16 @@ completions() {
     grep -qx 'ConditionPathIsDirectory=/var/opt/linuxbrew' "$unit"
     [[ -e /etc/systemd/system/local-fs.target.wants/var-opt-linuxbrew.mount ]]
 }
+
+@test "zum's timer updates the catalogs a minute after boot and every 6 hours" {
+    local folder=/usr/lib/systemd/system
+    grep -qx 'ExecStart=/usr/bin/zum update' "$folder/zum-update.service"
+    grep -qx 'OnBootSec=1min' "$folder/zum-update.timer"
+    grep -qx 'OnUnitActiveSec=6h' "$folder/zum-update.timer"
+    run systemd-analyze verify "$folder/zum-update.service" "$folder/zum-update.timer"
+    [[ $status -eq 0 ]] || {
+        echo "systemd-analyze: $output"
+        return 1
+    }
+    [[ -e /etc/systemd/system/timers.target.wants/zum-update.timer ]]
+}

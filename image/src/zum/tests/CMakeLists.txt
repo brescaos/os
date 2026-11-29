@@ -28,6 +28,7 @@ target_compile_definitions(flatpakupdatetest PRIVATE FAKES_DIR="${CMAKE_CURRENT_
 
 # The command line's parts.
 ecm_add_test(cli/terminaltest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME terminaltest)
+ecm_add_test(cli/commandlinetest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME commandlinetest)
 ecm_add_test(cli/progresstest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME progresstest)
 set_tests_properties(progresstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 
