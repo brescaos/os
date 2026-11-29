@@ -2,7 +2,7 @@
 # Bash completion for zum. Keep the commands, sources and options in sync
 # with each level's parser (main.cpp, info/info.cpp, install/install.cpp,
 # search/search.cpp, source/source.cpp, source/install/install.cpp,
-# source/uninstall/uninstall.cpp, update/update.cpp).
+# source/uninstall/uninstall.cpp, uninstall/uninstall.cpp, update/update.cpp).
 # bash-completion loads this file the first time "zum" is completed.
 
 _comp_cmd_zum() {
@@ -11,10 +11,10 @@ _comp_cmd_zum() {
     _comp_initialize -- "$@" || return
 
     if ((cword == 1)); then
-        _comp_compgen -- -W 'info install search source update --help --version'
+        _comp_compgen -- -W 'info install search source uninstall update --help --version'
     elif [[ ${words[1]} == info ]] && ((cword >= 2)); then
         _comp_compgen -- -W '--brew --flatpak --help'
-    elif [[ ${words[1]} == install ]] && ((cword >= 2)); then
+    elif [[ ${words[1]} == install || ${words[1]} == uninstall ]] && ((cword >= 2)); then
         _comp_compgen -- -W '--brew --flatpak --yes --help'
     elif [[ ${words[1]} == search ]] && ((cword == 2)); then
         _comp_compgen -- -W '--help'

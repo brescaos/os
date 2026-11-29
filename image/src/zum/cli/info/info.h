@@ -16,6 +16,12 @@ int runInfo(const QStringList &arguments);
 // saying to run command (zum info) with one of their ids.
 SearchResult findPackageOrExit(const QString &term, const QString &command, bool isBrewAsked, bool isFlatpakAsked);
 
+// Of packages, the one called term (resultsCalled()): exits with noneError if
+// there's none; with several, lists them and exits with 1, saying to run
+// command with one of their ids.
+SearchResult choosePackageOrExit(const QString &term, const QString &command, const QList<SearchResult> &packages,
+                                 const QString &noneError);
+
 // What package's source says of it; exits with the error if it can't.
 PackageInfo findInfoOrExit(const SearchResult &package);
 

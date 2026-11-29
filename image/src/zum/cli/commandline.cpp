@@ -6,6 +6,7 @@
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
+#include <QCoreApplication>
 #include <QEventLoop>
 #include <QFile>
 #include <QSocketNotifier>
@@ -140,4 +141,19 @@ void runJobs(const QList<Job *> &jobs, Progress &progress)
 {
     waitForJobs(jobs);
     exitIfAnyFailed(jobs, progress);
+}
+
+void runWithSudo(const QStringList &arguments)
+{
+    QList<QByteArray> encodedArguments{"/usr/bin/sudo", "--", QFile::encodeName(QCoreApplication::applicationFilePath())};
+    for (const QString &argument : arguments) {
+        encodedArguments << argument.toLocal8Bit();
+    }
+    QList<char *> argv;
+    for (QByteArray &argument : encodedArguments) {
+        argv << argument.data();
+    }
+    argv << nullptr;
+    execv(argv.first(), argv.data());
+    exitWithError(i18n("sudo couldn't be run: %1", QString::fromLocal8Bit(std::strerror(errno))));
 }

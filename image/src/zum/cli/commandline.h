@@ -30,3 +30,7 @@ void exitIfAnyFailed(const QList<Job *> &jobs, const Progress &progress);
 
 // waitForJobs, then exitIfAnyFailed.
 void runJobs(const QList<Job *> &jobs, Progress &progress);
+
+// Runs zum again as root, with arguments (install --yes …), through sudo,
+// which asks for the user's password; exits with an error if sudo can't run.
+[[noreturn]] void runWithSudo(const QStringList &arguments);

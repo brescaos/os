@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:33+0000\n"
+"POT-Creation-Date: 2026-11-29 10:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,7 +21,8 @@ msgstr ""
 msgid "Homebrew doesn't run as root: run brew as your user."
 msgstr ""
 
-#: brew/brew cli/info/info.cpp lib/sources/brew/jobs/job.cpp
+#: brew/brew cli/info/info.cpp cli/uninstall/uninstall.cpp
+#: lib/sources/brew/jobs/job.cpp
 msgid ""
 "Homebrew isn't installed. An administrator can install it with: sudo zum "
 "source install brew"
@@ -46,6 +47,10 @@ msgstr ""
 
 #: cli/commandline.cpp
 msgid "Its whole log: %1"
+msgstr ""
+
+#: cli/commandline.cpp
+msgid "sudo couldn't be run: %1"
 msgstr ""
 
 #: cli/commandline.cpp
@@ -92,11 +97,11 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: cli/info/info.cpp cli/install/install.cpp
+#: cli/info/info.cpp cli/install/install.cpp cli/uninstall/uninstall.cpp
 msgid "Only Flatpak's apps."
 msgstr ""
 
-#: cli/info/info.cpp cli/install/install.cpp
+#: cli/info/info.cpp cli/install/install.cpp cli/uninstall/uninstall.cpp
 msgid "Only Homebrew's formulae."
 msgstr ""
 
@@ -117,7 +122,7 @@ msgstr ""
 msgid "Source"
 msgstr ""
 
-#: cli/info/info.cpp cli/install/install.cpp
+#: cli/info/info.cpp cli/install/install.cpp cli/uninstall/uninstall.cpp
 msgid "The package's id or name."
 msgstr ""
 
@@ -142,7 +147,7 @@ msgid "nothing is called \"%1\": search for it with zum search %1"
 msgstr ""
 
 #: cli/info/info.cpp cli/install/install.cpp cli/search/search.cpp
-#: cli/source/source.cpp cli/update/update.cpp
+#: cli/source/source.cpp cli/uninstall/uninstall.cpp cli/update/update.cpp
 msgid "unexpected argument: %1"
 msgstr ""
 
@@ -188,12 +193,8 @@ msgstr ""
 msgid "missing name: what to install."
 msgstr ""
 
-#: cli/install/install.cpp
+#: cli/install/install.cpp cli/uninstall/uninstall.cpp
 msgid "run it as your user, with or without sudo."
-msgstr ""
-
-#: cli/install/install.cpp
-msgid "sudo couldn't be run: %1"
 msgstr ""
 
 #: cli/install/install.cpp
@@ -212,6 +213,10 @@ msgstr ""
 
 #: cli/main.cpp
 msgid "Manages the sources of software: zum source --help."
+msgstr ""
+
+#: cli/main.cpp
+msgid "Removes an installed package: zum uninstall --help."
 msgstr ""
 
 #: cli/main.cpp
@@ -335,7 +340,7 @@ msgid ""
 "user."
 msgstr ""
 
-#: cli/source/uninstall/uninstall.cpp
+#: cli/source/uninstall/uninstall.cpp cli/uninstall/uninstall.cpp
 msgid "Removes it without asking first."
 msgstr ""
 
@@ -355,6 +360,34 @@ msgstr ""
 msgid ""
 "there's no terminal to ask on: run it with --yes to remove Homebrew without "
 "asking."
+msgstr ""
+
+#: cli/uninstall/uninstall.cpp
+msgid "Remove %1 (%2) with %3? [y/N]"
+msgstr ""
+
+#: cli/uninstall/uninstall.cpp
+msgid ""
+"Removes an installed package, found by its id or its name as zum info finds "
+"it, with its source, then what nothing uses any more. It removes as root: "
+"without sudo, it asks for your password first."
+msgstr ""
+
+#: cli/uninstall/uninstall.cpp
+msgid "Usage: zum uninstall [options] <name>"
+msgstr ""
+
+#: cli/uninstall/uninstall.cpp
+msgid "missing name: what to remove."
+msgstr ""
+
+#: cli/uninstall/uninstall.cpp
+msgid "nothing installed is called \"%1\"."
+msgstr ""
+
+#: cli/uninstall/uninstall.cpp
+msgid ""
+"there's no terminal to ask on: run it with --yes to remove it without asking."
 msgstr ""
 
 #: cli/update/update.cpp
@@ -572,6 +605,18 @@ msgstr ""
 msgid "the folder %1 couldn't be mounted without setuid."
 msgstr ""
 
+#: lib/sources/brew/jobs/listinstalled.cpp
+msgid "Homebrew couldn't list what it has installed."
+msgstr ""
+
+#: lib/sources/brew/jobs/listinstalled.cpp
+msgid "Homebrew's installed formulae listed"
+msgstr ""
+
+#: lib/sources/brew/jobs/listinstalled.cpp
+msgid "Listing what Homebrew has installed..."
+msgstr ""
+
 #: lib/sources/brew/jobs/search.cpp
 msgid "Homebrew couldn't be searched."
 msgstr ""
@@ -661,6 +706,32 @@ msgid ""
 "the user %1 is running something, maybe brew: try again when it finishes."
 msgstr ""
 
+#: lib/sources/brew/jobs/uninstallformula.cpp
+#: lib/sources/flatpak/jobs/uninstall.cpp
+msgid "%1 couldn't be removed."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstallformula.cpp
+#: lib/sources/flatpak/jobs/uninstall.cpp
+msgid "%1 removed"
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstallformula.cpp
+msgid "Formulae nothing needs removed"
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstallformula.cpp
+msgid "Removing %1 with Homebrew..."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstallformula.cpp
+msgid "Removing the formulae nothing needs (brew autoremove)..."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstallformula.cpp
+msgid "the formulae nothing needs couldn't be removed."
+msgstr ""
+
 #: lib/sources/brew/jobs/update.cpp
 msgid "Homebrew's catalog couldn't be updated."
 msgstr ""
@@ -689,6 +760,18 @@ msgstr ""
 msgid "Installing %1 (%2) with Flatpak..."
 msgstr ""
 
+#: lib/sources/flatpak/jobs/listinstalled.cpp
+msgid "Flatpak couldn't list what it has installed."
+msgstr ""
+
+#: lib/sources/flatpak/jobs/listinstalled.cpp
+msgid "Flatpak's installed apps listed"
+msgstr ""
+
+#: lib/sources/flatpak/jobs/listinstalled.cpp
+msgid "Listing what Flatpak has installed..."
+msgstr ""
+
 #: lib/sources/flatpak/jobs/search.cpp
 msgid "Flatpak couldn't be searched."
 msgstr ""
@@ -699,6 +782,22 @@ msgstr ""
 
 #: lib/sources/flatpak/jobs/search.cpp
 msgid "Searching Flatpak..."
+msgstr ""
+
+#: lib/sources/flatpak/jobs/uninstall.cpp
+msgid "Removing %1 (%2) with Flatpak..."
+msgstr ""
+
+#: lib/sources/flatpak/jobs/uninstall.cpp
+msgid "Removing the runtimes nothing uses (flatpak uninstall --unused)..."
+msgstr ""
+
+#: lib/sources/flatpak/jobs/uninstall.cpp
+msgid "Runtimes nothing uses removed"
+msgstr ""
+
+#: lib/sources/flatpak/jobs/uninstall.cpp
+msgid "the runtimes nothing uses couldn't be removed."
 msgstr ""
 
 #: lib/sources/flatpak/jobs/update.cpp

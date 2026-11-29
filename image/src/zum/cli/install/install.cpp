@@ -10,42 +10,12 @@
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
-#include <QCoreApplication>
-#include <QFile>
 
-#include <cerrno>
 #include <cstdio>
-#include <cstring>
 #include <memory>
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
-
-namespace
-{
-
-// Runs zum install again, with sudo, which asks for the user's password, for
-// package (its source and id, which find it alone) and without asking again.
-[[noreturn]] void installWithSudo(const SearchResult &package)
-{
-    const QList<QByteArray> arguments{"/usr/bin/sudo",
-                                      "--",
-                                      QFile::encodeName(QCoreApplication::applicationFilePath()),
-                                      "install",
-                                      "--yes",
-                                      "--" + package.source.toUtf8(),
-                                      "--",
-                                      package.id.toUtf8()};
-    QList<char *> argv;
-    for (const QByteArray &argument : arguments) {
-        argv << const_cast<char *>(argument.constData());
-    }
-    argv << nullptr;
-    execv(argv.first(), argv.data());
-    exitWithError(i18n("sudo couldn't be run: %1", QString::fromLocal8Bit(std::strerror(errno))));
-}
-
-}
 
 int runInstall(const QStringList &arguments)
 {
@@ -89,7 +59,9 @@ int runInstall(const QStringList &arguments)
         }
     }
     if (geteuid() != 0) {
-        installWithSudo(package);
+        // sudo asks for the password; the zum it runs finds the package
+        // again by its source and id, and doesn't ask again.
+        runWithSudo({u"install"_s, u"--yes"_s, u"--"_s + package.source, u"--"_s, package.id});
     }
 
     // After asking: a question left open doesn't keep zum's timer waiting.

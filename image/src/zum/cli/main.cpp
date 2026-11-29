@@ -4,6 +4,7 @@
 #include "install/install.h"
 #include "search/search.h"
 #include "source/source.h"
+#include "uninstall/uninstall.h"
 #include "update/update.h"
 
 #include <KLocalizedString>
@@ -27,6 +28,7 @@ int main(int argc, char *argv[])
     parser.addPositionalArgument(u"install"_s, i18n("Installs a package: zum install --help."));
     parser.addPositionalArgument(u"search"_s, i18n("Searches the sources' catalogs: zum search --help."));
     parser.addPositionalArgument(u"source"_s, i18n("Manages the sources of software: zum source --help."));
+    parser.addPositionalArgument(u"uninstall"_s, i18n("Removes an installed package: zum uninstall --help."));
     parser.addPositionalArgument(u"update"_s, i18n("Updates the sources' catalogs: zum update --help."));
     const QCommandLineOption versionOption = parser.addVersionOption();
     // What follows the command is the command's, its options too.
@@ -53,8 +55,11 @@ int main(int argc, char *argv[])
     if (command == u"source"_s) {
         return runSource(positionalArguments);
     }
+    if (command == u"uninstall"_s) {
+        return runUninstall(positionalArguments);
+    }
     if (command == u"update"_s) {
         return runUpdate(positionalArguments);
     }
-    exitWithError(i18n("unknown command: %1. Commands: %2", command, u"info, install, search, source, update"_s));
+    exitWithError(i18n("unknown command: %1. Commands: %2", command, u"info, install, search, source, uninstall, update"_s));
 }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:33+0000\n"
+"POT-Creation-Date: 2026-11-29 10:46+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -21,7 +21,8 @@ msgstr ""
 msgid "Homebrew doesn't run as root: run brew as your user."
 msgstr "Homebrew no s'executa com a root: executa brew com el teu usuari."
 
-#: brew/brew cli/info/info.cpp lib/sources/brew/jobs/job.cpp
+#: brew/brew cli/info/info.cpp cli/uninstall/uninstall.cpp
+#: lib/sources/brew/jobs/job.cpp
 msgid ""
 "Homebrew isn't installed. An administrator can install it with: sudo zum "
 "source install brew"
@@ -51,6 +52,10 @@ msgstr "Mostra aquesta ajuda."
 #: cli/commandline.cpp
 msgid "Its whole log: %1"
 msgstr "El seu registre complet: %1"
+
+#: cli/commandline.cpp
+msgid "sudo couldn't be run: %1"
+msgstr "no s'ha pogut executar sudo: %1"
 
 #: cli/commandline.cpp
 msgid "zum is already running: try again when it finishes."
@@ -96,11 +101,11 @@ msgstr "Llicència"
 msgid "Name"
 msgstr "Nom"
 
-#: cli/info/info.cpp cli/install/install.cpp
+#: cli/info/info.cpp cli/install/install.cpp cli/uninstall/uninstall.cpp
 msgid "Only Flatpak's apps."
 msgstr "Només les aplicacions de Flatpak."
 
-#: cli/info/info.cpp cli/install/install.cpp
+#: cli/info/info.cpp cli/install/install.cpp cli/uninstall/uninstall.cpp
 msgid "Only Homebrew's formulae."
 msgstr "Només les fórmules de Homebrew."
 
@@ -126,7 +131,7 @@ msgstr ""
 msgid "Source"
 msgstr "Origen"
 
-#: cli/info/info.cpp cli/install/install.cpp
+#: cli/info/info.cpp cli/install/install.cpp cli/uninstall/uninstall.cpp
 msgid "The package's id or name."
 msgstr "L'id o el nom del paquet."
 
@@ -151,7 +156,7 @@ msgid "nothing is called \"%1\": search for it with zum search %1"
 msgstr "res no es diu «%1»: cerca-ho amb zum search %1"
 
 #: cli/info/info.cpp cli/install/install.cpp cli/search/search.cpp
-#: cli/source/source.cpp cli/update/update.cpp
+#: cli/source/source.cpp cli/uninstall/uninstall.cpp cli/update/update.cpp
 msgid "unexpected argument: %1"
 msgstr "argument inesperat: %1"
 
@@ -199,13 +204,9 @@ msgstr "Ús: zum install [opcions] <nom>"
 msgid "missing name: what to install."
 msgstr "falta el nom: què instal·lar."
 
-#: cli/install/install.cpp
+#: cli/install/install.cpp cli/uninstall/uninstall.cpp
 msgid "run it as your user, with or without sudo."
 msgstr "executa-ho com el teu usuari, amb sudo o sense."
-
-#: cli/install/install.cpp
-msgid "sudo couldn't be run: %1"
-msgstr "no s'ha pogut executar sudo: %1"
 
 #: cli/install/install.cpp
 msgid ""
@@ -226,6 +227,10 @@ msgstr "Instal·la un paquet: zum install --help."
 #: cli/main.cpp
 msgid "Manages the sources of software: zum source --help."
 msgstr "Gestiona els orígens de programari: zum source --help."
+
+#: cli/main.cpp
+msgid "Removes an installed package: zum uninstall --help."
+msgstr "Elimina un paquet instal·lat: zum uninstall --help."
 
 #: cli/main.cpp
 msgid "Searches the sources' catalogs: zum search --help."
@@ -356,7 +361,7 @@ msgstr ""
 "Elimina un origen de programari i tot el que s'hi ha instal·lat, per a tots "
 "els usuaris."
 
-#: cli/source/uninstall/uninstall.cpp
+#: cli/source/uninstall/uninstall.cpp cli/uninstall/uninstall.cpp
 msgid "Removes it without asking first."
 msgstr "L'elimina sense preguntar abans."
 
@@ -379,6 +384,34 @@ msgid ""
 msgstr ""
 "no hi ha cap terminal on preguntar: executa-ho amb --yes per eliminar "
 "Homebrew sense preguntar."
+
+#: cli/uninstall/uninstall.cpp
+msgid "Remove %1 (%2) with %3? [y/N]"
+msgstr "Vols eliminar %1 (%2) amb %3? [s/N]"
+
+#: cli/uninstall/uninstall.cpp
+msgid ""
+"Removes an installed package, found by its id or its name as zum info finds "
+"it, with its source, then what nothing uses any more. It removes as root: "
+"without sudo, it asks for your password first."
+msgstr "Elimina un paquet instal·lat, trobat pel seu id o el seu nom com el troba zum info, amb el seu origen, i després el que ja res no fa servir. Elimina com a root: sense sudo, abans demana la teva contrasenya."
+
+#: cli/uninstall/uninstall.cpp
+msgid "Usage: zum uninstall [options] <name>"
+msgstr "Ús: zum uninstall [opcions] <nom>"
+
+#: cli/uninstall/uninstall.cpp
+msgid "missing name: what to remove."
+msgstr "falta el nom: què eliminar."
+
+#: cli/uninstall/uninstall.cpp
+msgid "nothing installed is called \"%1\"."
+msgstr "res instal·lat no es diu «%1»."
+
+#: cli/uninstall/uninstall.cpp
+msgid ""
+"there's no terminal to ask on: run it with --yes to remove it without asking."
+msgstr "no hi ha cap terminal on preguntar: executa-ho amb --yes per eliminar-lo sense preguntar."
 
 #: cli/update/update.cpp
 msgid "Flatpak's catalog (flatpak update --appstream)."
@@ -603,6 +636,18 @@ msgstr "S'està muntant la carpeta %1..."
 msgid "the folder %1 couldn't be mounted without setuid."
 msgstr "no s'ha pogut muntar la carpeta %1 sense setuid."
 
+#: lib/sources/brew/jobs/listinstalled.cpp
+msgid "Homebrew couldn't list what it has installed."
+msgstr "Homebrew no ha pogut llistar el que té instal·lat."
+
+#: lib/sources/brew/jobs/listinstalled.cpp
+msgid "Homebrew's installed formulae listed"
+msgstr "Fórmules instal·lades de Homebrew llistades"
+
+#: lib/sources/brew/jobs/listinstalled.cpp
+msgid "Listing what Homebrew has installed..."
+msgstr "Llistant el que Homebrew té instal·lat..."
+
 #: lib/sources/brew/jobs/search.cpp
 msgid "Homebrew couldn't be searched."
 msgstr "no s'ha pogut cercar a Homebrew."
@@ -694,6 +739,32 @@ msgstr ""
 "l'usuari %1 està executant alguna cosa, potser brew: torna-ho a provar quan "
 "acabi."
 
+#: lib/sources/brew/jobs/uninstallformula.cpp
+#: lib/sources/flatpak/jobs/uninstall.cpp
+msgid "%1 couldn't be removed."
+msgstr "no s'ha pogut eliminar %1."
+
+#: lib/sources/brew/jobs/uninstallformula.cpp
+#: lib/sources/flatpak/jobs/uninstall.cpp
+msgid "%1 removed"
+msgstr "%1 eliminat"
+
+#: lib/sources/brew/jobs/uninstallformula.cpp
+msgid "Formulae nothing needs removed"
+msgstr "Fórmules que res no necessita eliminades"
+
+#: lib/sources/brew/jobs/uninstallformula.cpp
+msgid "Removing %1 with Homebrew..."
+msgstr "Eliminant %1 amb Homebrew..."
+
+#: lib/sources/brew/jobs/uninstallformula.cpp
+msgid "Removing the formulae nothing needs (brew autoremove)..."
+msgstr "Eliminant les fórmules que res no necessita (brew autoremove)..."
+
+#: lib/sources/brew/jobs/uninstallformula.cpp
+msgid "the formulae nothing needs couldn't be removed."
+msgstr "no s'han pogut eliminar les fórmules que res no necessita."
+
 #: lib/sources/brew/jobs/update.cpp
 msgid "Homebrew's catalog couldn't be updated."
 msgstr "no s'ha pogut actualitzar el catàleg de Homebrew."
@@ -722,6 +793,18 @@ msgstr "Consultant %1 a Flatpak..."
 msgid "Installing %1 (%2) with Flatpak..."
 msgstr "Instal·lant %1 (%2) amb Flatpak..."
 
+#: lib/sources/flatpak/jobs/listinstalled.cpp
+msgid "Flatpak couldn't list what it has installed."
+msgstr "Flatpak no ha pogut llistar el que té instal·lat."
+
+#: lib/sources/flatpak/jobs/listinstalled.cpp
+msgid "Flatpak's installed apps listed"
+msgstr "Aplicacions instal·lades de Flatpak llistades"
+
+#: lib/sources/flatpak/jobs/listinstalled.cpp
+msgid "Listing what Flatpak has installed..."
+msgstr "Llistant el que Flatpak té instal·lat..."
+
 #: lib/sources/flatpak/jobs/search.cpp
 msgid "Flatpak couldn't be searched."
 msgstr "no s'ha pogut cercar a Flatpak."
@@ -733,6 +816,22 @@ msgstr "Cerca a Flatpak acabada"
 #: lib/sources/flatpak/jobs/search.cpp
 msgid "Searching Flatpak..."
 msgstr "Cercant a Flatpak..."
+
+#: lib/sources/flatpak/jobs/uninstall.cpp
+msgid "Removing %1 (%2) with Flatpak..."
+msgstr "Eliminant %1 (%2) amb Flatpak..."
+
+#: lib/sources/flatpak/jobs/uninstall.cpp
+msgid "Removing the runtimes nothing uses (flatpak uninstall --unused)..."
+msgstr "Eliminant els runtimes que res no fa servir (flatpak uninstall --unused)..."
+
+#: lib/sources/flatpak/jobs/uninstall.cpp
+msgid "Runtimes nothing uses removed"
+msgstr "Runtimes que res no fa servir eliminats"
+
+#: lib/sources/flatpak/jobs/uninstall.cpp
+msgid "the runtimes nothing uses couldn't be removed."
+msgstr "no s'han pogut eliminar els runtimes que res no fa servir."
 
 #: lib/sources/flatpak/jobs/update.cpp
 msgid "Flatpak's catalog couldn't be updated."

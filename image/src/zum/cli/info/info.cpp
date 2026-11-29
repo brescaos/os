@@ -75,18 +75,24 @@ SearchResult findPackageOrExit(const QString &term, const QString &command, bool
     for (const SearchJob *job : std::as_const(searchJobs)) {
         results << job->results();
     }
-    const QList<SearchResult> packages = rankResults(term, resultsCalled(term, results));
-    if (packages.isEmpty()) {
-        exitWithError(i18n("nothing is called \"%1\": search for it with zum search %1", term));
+    return choosePackageOrExit(term, command, results, i18n("nothing is called \"%1\": search for it with zum search %1", term));
+}
+
+SearchResult choosePackageOrExit(const QString &term, const QString &command, const QList<SearchResult> &packages,
+                                 const QString &noneError)
+{
+    const QList<SearchResult> called = rankResults(term, resultsCalled(term, packages));
+    if (called.isEmpty()) {
+        exitWithError(noneError);
     }
-    if (packages.size() > 1) {
-        std::fputs(qPrintable(formatResults(packages, Terminal::isTerminal(stdout), Terminal::columns(stdout))), stdout);
+    if (called.size() > 1) {
+        std::fputs(qPrintable(formatResults(called, Terminal::isTerminal(stdout), Terminal::columns(stdout))), stdout);
         std::fflush(stdout);
         std::fprintf(stderr, "\n%s\n",
                      qPrintable(i18n("Several are called \"%1\": run %2 with one of their ids, or with --brew or --flatpak.", term, command)));
         std::exit(EXIT_FAILURE);
     }
-    return packages.first();
+    return called.first();
 }
 
 PackageInfo findInfoOrExit(const SearchResult &package)

@@ -1,46 +1,16 @@
 #include "search.h"
 
 #include "../../../core/command.h"
+#include "../apps.h"
 
 #include <KLocalizedString>
 
-#include <QSet>
 #include <QTimer>
 
 using namespace Qt::StringLiterals;
 
 namespace Flatpak
 {
-
-namespace
-{
-
-// What flatpak search printed: off a terminal, a line per app and branch,
-// its columns separated by tabs; once per app. Finding nothing, it says so,
-// in a line without them.
-QList<SearchResult> parseResults(const QString &printed)
-{
-    QList<SearchResult> results;
-    QSet<QString> ids;
-    for (const QString &line : printed.split(u'\n', Qt::SkipEmptyParts)) {
-        const QStringList columns = line.split(u'\t');
-        if (columns.size() < 4 || ids.contains(columns.at(0))) {
-            continue;
-        }
-        ids.insert(columns.at(0));
-        results << SearchResult{
-            .source = u"flatpak"_s,
-            .id = columns.at(0),
-            .name = columns.at(1),
-            .version = columns.at(2),
-            .description = columns.mid(3).join(u' '),
-            .shortId = columns.at(0).section(u'.', -1),
-        };
-    }
-    return results;
-}
-
-}
 
 SearchJob::SearchJob(const QString &term, const Paths &paths, QObject *parent)
     : ::SearchJob(term, parent)
@@ -57,7 +27,7 @@ void SearchJob::start()
         run(Command::asUser(m_paths.flatpak, arguments, this), [this, runningText](bool succeeded, const QString &printed) {
             Q_EMIT stepFinished(succeeded ? i18n("Flatpak searched") : runningText, succeeded);
             if (succeeded) {
-                m_results = parseResults(printed);
+                m_results = parseApps(printed);
                 succeed();
             } else {
                 fail(i18n("Flatpak couldn't be searched."));
