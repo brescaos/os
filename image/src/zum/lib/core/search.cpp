@@ -45,3 +45,17 @@ QList<SearchResult> rankResults(const QString &term, QList<SearchResult> results
     });
     return results;
 }
+
+QList<SearchResult> resultsCalled(const QString &term, const QList<SearchResult> &results)
+{
+    QList<SearchResult> called;
+    for (const SearchResult &result : results) {
+        for (const QString &text : {result.id, result.name, result.shortId}) {
+            if (text.compare(term, Qt::CaseInsensitive) == 0) {
+                called << result;
+                break;
+            }
+        }
+    }
+    return called;
+}

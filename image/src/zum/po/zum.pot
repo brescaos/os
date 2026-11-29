@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 08:34+0000\n"
+"POT-Creation-Date: 2026-11-29 09:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,7 +21,7 @@ msgstr ""
 msgid "Homebrew doesn't run as root: run brew as your user."
 msgstr ""
 
-#: brew/brew lib/sources/brew/jobs/update.cpp
+#: brew/brew cli/info/info.cpp lib/sources/brew/jobs/update.cpp
 msgid ""
 "Homebrew isn't installed. An administrator can install it with: sudo zum "
 "source install brew"
@@ -52,6 +52,104 @@ msgstr ""
 msgid "zum is already running: try again when it finishes."
 msgstr ""
 
+#: cli/info/info.cpp
+msgid "Dependencies"
+msgstr ""
+
+#: cli/info/info.cpp cli/search/search.cpp
+msgid "Description"
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "Download"
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "Homepage"
+msgstr ""
+
+#: cli/info/info.cpp cli/search/search.cpp
+msgid "Id"
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "Installed"
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "License"
+msgstr ""
+
+#: cli/info/info.cpp cli/search/search.cpp
+msgid "Name"
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "Only Flatpak's apps."
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "Only Homebrew's formulae."
+msgstr ""
+
+#: cli/info/info.cpp
+msgid ""
+"Several are called \"%1\": run zum info with one of their ids, or with --"
+"brew or --flatpak."
+msgstr ""
+
+#: cli/info/info.cpp
+msgid ""
+"Shows what a package is, found by its id or its name; for Flatpak, also by "
+"its id's last part (firefox, of org.mozilla.firefox). If several are called "
+"so, lists them."
+msgstr ""
+
+#: cli/info/info.cpp cli/search/search.cpp
+msgid "Source"
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "The package's id or name."
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "Usage: zum info [options] <id>"
+msgstr ""
+
+#: cli/info/info.cpp cli/search/search.cpp
+msgid "Version"
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "missing id: what to show."
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "no"
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "nothing is called \"%1\": search for it with zum search %1"
+msgstr ""
+
+#: cli/info/info.cpp cli/search/search.cpp cli/source/source.cpp
+#: cli/update/update.cpp
+msgid "unexpected argument: %1"
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "yes"
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "yes (%1)"
+msgstr ""
+
+#: cli/info/info.cpp
+msgid "zum info doesn't need sudo: run it as your user."
+msgstr ""
+
 #: cli/main.cpp
 msgid "BrescaOS's software manager."
 msgstr ""
@@ -62,6 +160,10 @@ msgstr ""
 
 #: cli/main.cpp
 msgid "Searches the sources' catalogs: zum search --help."
+msgstr ""
+
+#: cli/main.cpp
+msgid "Shows what a package is: zum info --help."
 msgstr ""
 
 #: cli/main.cpp
@@ -85,18 +187,6 @@ msgid "warning: %1"
 msgstr ""
 
 #: cli/search/search.cpp
-msgid "Description"
-msgstr ""
-
-#: cli/search/search.cpp
-msgid "Id"
-msgstr ""
-
-#: cli/search/search.cpp
-msgid "Name"
-msgstr ""
-
-#: cli/search/search.cpp
 msgid "No results for \"%1\"."
 msgstr ""
 
@@ -107,15 +197,7 @@ msgid ""
 msgstr ""
 
 #: cli/search/search.cpp
-msgid "Source"
-msgstr ""
-
-#: cli/search/search.cpp
 msgid "Usage: zum search [options] <name>"
-msgstr ""
-
-#: cli/search/search.cpp
-msgid "Version"
 msgstr ""
 
 #: cli/search/search.cpp
@@ -124,10 +206,6 @@ msgstr ""
 
 #: cli/search/search.cpp
 msgid "missing name: what to search for."
-msgstr ""
-
-#: cli/search/search.cpp cli/source/source.cpp cli/update/update.cpp
-msgid "unexpected argument: %1"
 msgstr ""
 
 #: cli/search/search.cpp
@@ -294,6 +372,18 @@ msgstr ""
 
 #: lib/sources/brew/jobs/analytics.cpp
 msgid "Homebrew's analytics couldn't be turned on."
+msgstr ""
+
+#: lib/sources/brew/jobs/info.cpp
+msgid "%1 looked up in Homebrew"
+msgstr ""
+
+#: lib/sources/brew/jobs/info.cpp
+msgid "Homebrew couldn't say what %1 is."
+msgstr ""
+
+#: lib/sources/brew/jobs/info.cpp
+msgid "Looking %1 up in Homebrew..."
 msgstr ""
 
 #: lib/sources/brew/jobs/install.cpp
@@ -511,6 +601,18 @@ msgstr ""
 
 #: lib/sources/brew/jobs/update.cpp
 msgid "Updating Homebrew's catalog (brew update)..."
+msgstr ""
+
+#: lib/sources/flatpak/jobs/info.cpp
+msgid "%1 looked up in Flatpak"
+msgstr ""
+
+#: lib/sources/flatpak/jobs/info.cpp
+msgid "Flatpak couldn't say what %1 is."
+msgstr ""
+
+#: lib/sources/flatpak/jobs/info.cpp
+msgid "Looking %1 up in Flatpak..."
 msgstr ""
 
 #: lib/sources/flatpak/jobs/search.cpp

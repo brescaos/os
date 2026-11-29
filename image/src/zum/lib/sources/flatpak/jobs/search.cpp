@@ -34,6 +34,7 @@ QList<SearchResult> parseResults(const QString &printed)
             .name = columns.at(1),
             .version = columns.at(2),
             .description = columns.mid(3).join(u' '),
+            .shortId = columns.at(0).section(u'.', -1),
         };
     }
     return results;

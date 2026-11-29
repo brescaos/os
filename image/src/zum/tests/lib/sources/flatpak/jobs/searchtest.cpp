@@ -87,6 +87,7 @@ private Q_SLOTS:
         QCOMPARE(results.at(0).name, u"GIMP"_s);
         QCOMPARE(results.at(0).version, u"3.0.2"_s);
         QCOMPARE(results.at(0).description, u"Create images"_s);
+        QCOMPARE(results.at(0).shortId, u"GIMP"_s);
         QCOMPARE(results.at(1).version, QString());
         QCOMPARE(results.at(1).description, u"Edit photos"_s);
     }

@@ -15,6 +15,9 @@ struct SearchResult {
     QString name;
     QString version;
     QString description;
+    // The id's last part, where the source's ids have parts (Flatpak's:
+    // firefox, of org.mozilla.firefox); else empty.
+    QString shortId;
 };
 
 // Looks for term in its source's catalog, as the user: never as root.
@@ -37,3 +40,7 @@ protected:
 // description), without case; within each, the shorter name first, then by
 // name, then as they came.
 QList<SearchResult> rankResults(const QString &term, QList<SearchResult> results);
+
+// Of results, those called term, without case: their id, name or short id is
+// term.
+QList<SearchResult> resultsCalled(const QString &term, const QList<SearchResult> &results);

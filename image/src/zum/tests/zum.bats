@@ -40,12 +40,15 @@
     done
 }
 
-@test "searching refuses root, in the user's language" {
-    run env LANG=es_ES.UTF-8 zum search node
-    [[ $status -eq 1 && $output == "zum: zum search no necesita sudo: ejecútalo como tu usuario." ]] || {
-        echo "unexpected ($status): $output"
-        return 1
-    }
+@test "searching and showing a package refuse root, in the user's language" {
+    local command
+    for command in search info; do
+        run env LANG=es_ES.UTF-8 zum "$command" node
+        [[ $status -eq 1 && $output == "zum: zum $command no necesita sudo: ejecútalo como tu usuario." ]] || {
+            echo "unexpected ($status): $output"
+            return 1
+        }
+    done
 }
 
 @test "removing Homebrew asks first, and needs a terminal for it" {
@@ -72,7 +75,8 @@ completions() {
 }
 
 @test "bash completes every level's commands, sources and options" {
-    [[ $(completions 'zum ') == 'search source update --help --version' ]]
+    [[ $(completions 'zum ') == 'info search source update --help --version' ]]
+    [[ $(completions 'zum info ') == '--brew --flatpak --help' ]]
     [[ $(completions 'zum so') == 'source' ]]
     [[ $(completions 'zum search ') == '--help' ]]
     [[ $(completions 'zum search node ') == '' ]]
