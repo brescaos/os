@@ -6,15 +6,20 @@
 
 #include <QStringList>
 
+#include <optional>
+
 struct PackageInfo {
     // What searching found of it.
     SearchResult package;
     bool isInstalled = false;
-    // If the source says it.
+    // If the source says them: the installed one's version, and whether a
+    // newer one is there to update to.
     QString installedVersion;
+    std::optional<bool> isUpdateAvailable;
     QString license;
-    // What each source knows, else empty: how much installing downloads
-    // (Flatpak), its website and what it needs (Homebrew).
+    // What its source knows, else empty: how much installing downloads (not
+    // Homebrew), its website, and what installs with it for it to run
+    // (Homebrew: its formulae; Flatpak: its runtime and version).
     QString downloadSize;
     QString homepage;
     QStringList dependencies;

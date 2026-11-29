@@ -78,7 +78,7 @@ int runInstall(const QStringList &arguments)
         return 0;
     }
     if (!parser.isSet(yesOption)) {
-        std::fputs(qPrintable(formatInfo(info)), stdout);
+        std::fputs(qPrintable(formatInfo(info, Terminal::isTerminal(stdout))), stdout);
         std::fputs("\n", stdout);
         if (!Terminal::isTerminal(stdin)) {
             exitWithError(i18n("there's no terminal to ask on: run it with --yes to install it without asking."));

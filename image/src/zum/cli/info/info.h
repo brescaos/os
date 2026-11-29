@@ -19,6 +19,8 @@ SearchResult findPackageOrExit(const QString &term, const QString &command, bool
 // What package's source says of it; exits with the error if it can't.
 PackageInfo findInfoOrExit(const SearchResult &package);
 
-// info as a line per field it has, "Label: value", the values aligned and
-// cleaned (Terminal::cleanLine: they come from the network).
-QString formatInfo(const PackageInfo &info);
+// info, the same fields for every source, the values aligned and cleaned
+// (Terminal::cleanLine: they come from the network), one its source doesn't
+// say "unknown". On a terminal, the labels in gray and the name in bold;
+// elsewhere "Label: value" each.
+QString formatInfo(const PackageInfo &info, bool isTerminal);

@@ -79,7 +79,7 @@ private Q_SLOTS:
         // Not a raw string: moc takes the // of a URL in one for a comment.
         writeFile(fake(u"brew-info.out"_s), "{\"formulae\": [{\"name\": \"node\", \"full_name\": \"node\", \"desc\": \"JavaScript runtime\", "
                                             "\"homepage\": \"https://nodejs.org/\", \"license\": \"MIT\", \"versions\": {\"stable\": \"23.3.0\"}, "
-                                            "\"dependencies\": [\"c-ares\", \"icu4c@76\"], \"installed\": [{\"version\": \"23.1.0\"}]}], \"casks\": []}");
+                                            "\"dependencies\": [\"c-ares\", \"icu4c@76\"], \"installed\": [{\"version\": \"23.1.0\"}], \"outdated\": true}], \"casks\": []}");
 
         const auto job = runJob();
         QCOMPARE(job->error(), 0);
@@ -90,6 +90,7 @@ private Q_SLOTS:
         QCOMPARE(info.package.description, u"JavaScript runtime"_s);
         QVERIFY(info.isInstalled);
         QCOMPARE(info.installedVersion, u"23.1.0"_s);
+        QCOMPARE(info.isUpdateAvailable, std::optional<bool>(true));
         QCOMPARE(info.license, u"MIT"_s);
         QCOMPARE(info.homepage, u"https://nodejs.org/"_s);
         QCOMPARE(info.dependencies, (QStringList{u"c-ares"_s, u"icu4c@76"_s}));
@@ -99,7 +100,9 @@ private Q_SLOTS:
     {
         writeFile(fake(u"brew-info.out"_s), R"({"formulae": [{"name": "node", "installed": []}], "casks": []})");
 
-        QVERIFY(!runJob()->info().isInstalled);
+        const PackageInfo info = runJob()->info();
+        QVERIFY(!info.isInstalled);
+        QCOMPARE(info.isUpdateAvailable, std::nullopt);
     }
 
     void testFailsWhenBrewDoes_data()

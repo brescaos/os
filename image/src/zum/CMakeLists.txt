@@ -16,7 +16,7 @@ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 
 include(KDEInstallDirs)
 
-find_package(Qt6 6.6 REQUIRED COMPONENTS Core)
+find_package(Qt6 6.6 REQUIRED COMPONENTS Core Concurrent)
 find_package(KF6 6.0 REQUIRED COMPONENTS CoreAddons I18n)
 
 add_compile_definitions(TRANSLATION_DOMAIN="zum")
@@ -46,7 +46,7 @@ add_library(zum-core STATIC
     lib/sources/flatpak/jobs/search.cpp
     lib/sources/flatpak/jobs/update.cpp)
 set_target_properties(zum-core PROPERTIES AUTOMOC ON)
-target_link_libraries(zum-core PUBLIC Qt6::Core KF6::CoreAddons PRIVATE KF6::I18n)
+target_link_libraries(zum-core PUBLIC Qt6::Core KF6::CoreAddons PRIVATE Qt6::Concurrent KF6::I18n)
 
 # The command line but its main(), for its tests too.
 add_library(zum-cli STATIC

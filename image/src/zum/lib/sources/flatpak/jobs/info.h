@@ -1,10 +1,15 @@
 // Finds out about an app of the system's Flatpak remote, as the user: what
-// it is (flatpak remote-info), then whether it's installed (flatpak info).
-// Run as the user.
+// it is and the runtime it needs, its dependency (flatpak remote-info),
+// whether it's installed, and an update there if its commit isn't the
+// remote's (flatpak info), then
+// its website, from the remote's AppStream catalog, read in a thread of its
+// own. Run as the user.
 #pragma once
 
 #include "../../../core/info.h"
 #include "../paths.h"
+
+#include <QFutureWatcher>
 
 namespace Flatpak
 {
@@ -21,10 +26,12 @@ public:
 
 private:
     // The steps, in order.
-    void findInstalledVersion();
+    void findInstalledVersion(const QString &remoteCommit);
+    void findHomepage();
 
     const Paths m_paths;
     PackageInfo m_info;
+    QFutureWatcher<QString> m_homepageWatcher;
 };
 
 }

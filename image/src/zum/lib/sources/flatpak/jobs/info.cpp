@@ -4,8 +4,12 @@
 
 #include <KLocalizedString>
 
+#include <QFile>
 #include <QMap>
+#include <QSysInfo>
 #include <QTimer>
+#include <QXmlStreamReader>
+#include <QtConcurrentRun>
 
 using namespace Qt::StringLiterals;
 
@@ -27,6 +31,48 @@ QMap<QString, QString> parseFields(const QString &printed)
         }
     }
     return fields;
+}
+
+// Flatpak's name of this computer's architecture: Qt says arm64 for aarch64.
+QString flatpakArchitecture()
+{
+    const QString architecture = QSysInfo::currentCpuArchitecture();
+    return architecture == u"arm64"_s ? u"aarch64"_s : architecture;
+}
+
+// The website (<url type="homepage">) of the component id in the AppStream
+// catalog path; empty if it isn't there. Some ids end in .desktop there.
+QString readHomepage(const QString &path, const QString &id)
+{
+    QFile catalog(path);
+    if (!catalog.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    QXmlStreamReader reader(&catalog);
+    if (!reader.readNextStartElement() || reader.name() != u"components"_s) {
+        return {};
+    }
+    while (reader.readNextStartElement()) {
+        if (reader.name() != u"component"_s) {
+            reader.skipCurrentElement();
+            continue;
+        }
+        QString componentId;
+        QString homepage;
+        while (reader.readNextStartElement()) {
+            if (reader.name() == u"id"_s) {
+                componentId = reader.readElementText();
+            } else if (reader.name() == u"url"_s && reader.attributes().value(u"type"_s) == u"homepage"_s) {
+                homepage = reader.readElementText();
+            } else {
+                reader.skipCurrentElement();
+            }
+        }
+        if (componentId == id || componentId == id + u".desktop"_s) {
+            return homepage;
+        }
+    }
+    return {};
 }
 
 }
@@ -54,7 +100,13 @@ void InfoJob::start()
             m_info.package.version = fields.value(u"Version"_s, m_package.version);
             m_info.license = fields.value(u"License"_s);
             m_info.downloadSize = fields.value(u"Download"_s);
-            findInstalledVersion();
+            // What it needs is its runtime: <id>/<arch>/<version>, shown
+            // without the arch.
+            const QStringList runtime = fields.value(u"Runtime"_s).split(u'/');
+            if (runtime.size() == 3) {
+                m_info.dependencies = {runtime.at(0) + u' ' + runtime.at(2)};
+            }
+            findInstalledVersion(fields.value(u"Commit"_s));
         });
     });
 }
@@ -64,17 +116,33 @@ PackageInfo InfoJob::info() const
     return m_info;
 }
 
-void InfoJob::findInstalledVersion()
+void InfoJob::findInstalledVersion(const QString &remoteCommit)
 {
     // It fails if it isn't installed.
-    run(Command::asUser(m_paths.flatpak, {u"info"_s, u"--system"_s, m_package.id}, this), [this](bool succeeded, const QString &printed) {
+    run(Command::asUser(m_paths.flatpak, {u"info"_s, u"--system"_s, m_package.id}, this),
+        [this, remoteCommit](bool succeeded, const QString &printed) {
         m_info.isInstalled = succeeded;
         if (succeeded) {
-            m_info.installedVersion = parseFields(printed).value(u"Version"_s);
+            const QMap<QString, QString> fields = parseFields(printed);
+            m_info.installedVersion = fields.value(u"Version"_s);
+            const QString installedCommit = fields.value(u"Commit"_s);
+            if (!installedCommit.isEmpty() && !remoteCommit.isEmpty()) {
+                m_info.isUpdateAvailable = installedCommit != remoteCommit;
+            }
         }
+        findHomepage();
+    });
+}
+
+void InfoJob::findHomepage()
+{
+    connect(&m_homepageWatcher, &QFutureWatcher<QString>::finished, this, [this] {
+        m_info.homepage = m_homepageWatcher.result();
         Q_EMIT stepFinished(i18n("%1 looked up in Flatpak", m_package.id), true);
         succeed();
     });
+    const QString catalog = u"%1/%2/%3/active/appstream.xml"_s.arg(m_paths.appstreamFolder, remote, flatpakArchitecture());
+    m_homepageWatcher.setFuture(QtConcurrent::run(readHomepage, catalog, m_package.id));
 }
 
 }

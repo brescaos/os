@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:05+0000\n"
+"POT-Creation-Date: 2026-11-29 10:33+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -57,6 +57,14 @@ msgid "zum is already running: try again when it finishes."
 msgstr "zum ya se está ejecutando: vuelve a intentarlo cuando termine."
 
 #: cli/info/info.cpp
+msgid "%1, up to date"
+msgstr "%1, al día"
+
+#: cli/info/info.cpp
+msgid "%1, update available"
+msgstr "%1, actualización disponible"
+
+#: cli/info/info.cpp
 msgid "Dependencies"
 msgstr "Dependencias"
 
@@ -65,8 +73,8 @@ msgid "Description"
 msgstr "Descripción"
 
 #: cli/info/info.cpp
-msgid "Download"
-msgstr "Descarga"
+msgid "Download size"
+msgstr "Tamaño de descarga"
 
 #: cli/info/info.cpp
 msgid "Homepage"
@@ -100,7 +108,9 @@ msgstr "Solo las fórmulas de Homebrew."
 msgid ""
 "Several are called \"%1\": run %2 with one of their ids, or with --brew or --"
 "flatpak."
-msgstr "Hay varios que se llaman «%1»: ejecuta %2 con uno de sus ids, o con --brew o --flatpak."
+msgstr ""
+"Hay varios que se llaman «%1»: ejecuta %2 con uno de sus ids, o con --brew o "
+"--flatpak."
 
 #: cli/info/info.cpp
 msgid ""
@@ -146,6 +156,10 @@ msgid "unexpected argument: %1"
 msgstr "argumento inesperado: %1"
 
 #: cli/info/info.cpp
+msgid "unknown"
+msgstr "desconocido"
+
+#: cli/info/info.cpp
 msgid "yes"
 msgstr "sí"
 
@@ -169,7 +183,9 @@ msgstr "¿Instalar %1 (%2) con %3? [s/N]"
 msgid ""
 "Installs a package, found as zum info finds it, with its source. It installs "
 "as root: without sudo, it asks for your password first."
-msgstr "Instala un paquete, encontrado como lo encuentra zum info, con su origen. Instala como root: sin sudo, antes pide tu contraseña."
+msgstr ""
+"Instala un paquete, encontrado como lo encuentra zum info, con su origen. "
+"Instala como root: sin sudo, antes pide tu contraseña."
 
 #: cli/install/install.cpp
 msgid "Installs it without showing what it is or asking first."
@@ -195,7 +211,9 @@ msgstr "no se ha podido ejecutar sudo: %1"
 msgid ""
 "there's no terminal to ask on: run it with --yes to install it without "
 "asking."
-msgstr "no hay ningún terminal en el que preguntar: ejecútalo con --yes para instalarlo sin preguntar."
+msgstr ""
+"no hay ningún terminal en el que preguntar: ejecútalo con --yes para "
+"instalarlo sin preguntar."
 
 #: cli/main.cpp
 msgid "BrescaOS's software manager."

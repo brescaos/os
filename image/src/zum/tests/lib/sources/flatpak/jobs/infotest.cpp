@@ -1,10 +1,12 @@
 // Finding out about an app: flatpak remote-info, then flatpak info, as the
-// user, with a fake of flatpak.
+// user, with a fake of flatpak, then its website, from an AppStream catalog
+// of the test's.
 #include "../../../../../lib/sources/flatpak/jobs/info.h"
 
 #include <QDir>
 #include <QFile>
 #include <QSignalSpy>
+#include <QSysInfo>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -68,17 +70,20 @@ private Q_SLOTS:
         }
         m_paths = Flatpak::Paths{};
         m_paths.flatpak = fake(u"flatpak"_s);
+        m_paths.appstreamFolder = fake(u"appstream"_s);
         writeFile(fake(u"flatpak-remote-info.out"_s), "\nFirefox - Fast, Private & Safe Web Browser\n\n"
                                                       "        ID: org.mozilla.firefox\n"
                                                       "   Version: 133.0\n"
                                                       "   License: MPL-2.0\n"
                                                       "  Download: 105.2 MB\n"
-                                                      " Installed: 250.1 MB\n");
+                                                      " Installed: 250.1 MB\n"
+                                                      "   Runtime: org.freedesktop.Platform/aarch64/25.08\n"
+                                                      "    Commit: 2222\n");
     }
 
     void testTellsWhatTheAppIsAndWhetherItsInstalled()
     {
-        writeFile(fake(u"flatpak-info.out"_s), "   Version: 132.0\n");
+        writeFile(fake(u"flatpak-info.out"_s), "   Version: 132.0\n    Commit: 1111\n");
 
         const auto job = runJob();
         QCOMPARE(job->error(), 0);
@@ -90,8 +95,50 @@ private Q_SLOTS:
         QCOMPARE(info.package.description, u"Fast, Private & Safe Web Browser"_s);
         QCOMPARE(info.license, u"MPL-2.0"_s);
         QCOMPARE(info.downloadSize, u"105.2 MB"_s);
+        QCOMPARE(info.dependencies, QStringList{u"org.freedesktop.Platform 25.08"_s});
         QVERIFY(info.isInstalled);
         QCOMPARE(info.installedVersion, u"132.0"_s);
+        // Its commit isn't the remote's.
+        QCOMPARE(info.isUpdateAvailable, std::optional<bool>(true));
+        // Without a catalog, no website: no error either.
+        QCOMPARE(info.homepage, QString());
+    }
+
+    void testFindsItsWebsiteInTheCatalog_data()
+    {
+        QTest::addColumn<QString>("id");
+        QTest::newRow("its id") << u"org.mozilla.firefox"_s;
+        QTest::newRow("its id with .desktop") << u"org.mozilla.firefox.desktop"_s;
+    }
+
+    void testFindsItsWebsiteInTheCatalog()
+    {
+        QFETCH(QString, id);
+        const QString folder = fake(u"appstream/flathub/%1/active"_s.arg(QSysInfo::currentCpuArchitecture() == u"arm64"_s
+                                                                             ? u"aarch64"_s
+                                                                             : QSysInfo::currentCpuArchitecture()));
+        QVERIFY(QDir().mkpath(folder));
+        writeFile(folder + u"/appstream.xml"_s, (u"<?xml version=\"1.0\"?>\n<components origin=\"flathub\">\n"
+                                                 "  <component type=\"desktop-application\">\n"
+                                                 "    <id>org.kde.kate</id>\n"
+                                                 "    <url type=\"homepage\">https://kate-editor.org/</url>\n"
+                                                 "  </component>\n"
+                                                 "  <component type=\"desktop-application\">\n"
+                                                 "    <id>"_s + id + u"</id>\n"
+                                                 "    <provides><id>org.mozilla.Firefox</id></provides>\n"
+                                                 "    <url type=\"bugtracker\">https://bugzilla.mozilla.org/</url>\n"
+                                                 "    <url type=\"homepage\">https://www.mozilla.org/firefox/</url>\n"
+                                                 "  </component>\n"
+                                                 "</components>\n"_s).toUtf8());
+
+        QCOMPARE(runJob()->info().homepage, u"https://www.mozilla.org/firefox/"_s);
+    }
+
+    void testSaysWhenItsUpToDate()
+    {
+        writeFile(fake(u"flatpak-info.out"_s), "   Version: 133.0\n    Commit: 2222\n");
+
+        QCOMPARE(runJob()->info().isUpdateAvailable, std::optional<bool>(false));
     }
 
     void testSaysWhenItIsntInstalled()

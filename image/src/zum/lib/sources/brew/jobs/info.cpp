@@ -38,6 +38,9 @@ void InfoJob::start()
             m_info.package.description = formula[u"desc"_s].toString();
             m_info.isInstalled = !formula[u"installed"_s].toArray().isEmpty();
             m_info.installedVersion = formula[u"installed"_s][0][u"version"_s].toString();
+            if (m_info.isInstalled && formula[u"outdated"_s].isBool()) {
+                m_info.isUpdateAvailable = formula[u"outdated"_s].toBool();
+            }
             m_info.license = formula[u"license"_s].toString();
             m_info.homepage = formula[u"homepage"_s].toString();
             for (const QJsonValue &dependency : formula[u"dependencies"_s].toArray()) {
