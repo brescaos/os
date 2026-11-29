@@ -3,6 +3,7 @@
 #include "../../commandline.h"
 #include "../../progress.h"
 #include "../../terminal.h"
+#include "../../../lib/core/settings.h"
 #include "../../../lib/sources/brew/jobs/uninstall.h"
 #include "../source.h"
 
@@ -41,5 +42,9 @@ int runSourceUninstall(const QStringList &arguments)
     Brew::UninstallJob job;
     progress.follow(job);
     runJobs({&job}, progress);
+    // Removed, it's disabled: enabling it waits for installing it again.
+    if (!Settings::setSourceEnabled(u"brew"_s, false)) {
+        progress.showWarning(i18n("%1 couldn't be written.", Settings::systemPath));
+    }
     return 0;
 }

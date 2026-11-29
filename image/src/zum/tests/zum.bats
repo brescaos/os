@@ -62,6 +62,31 @@
     done
 }
 
+@test "a disabled source is neither searched nor updated, and enabling it again brings it back" {
+    run zum source disable flatpak
+    [[ $status -eq 0 && $output == "Flatpak disabled." ]]
+    [[ $(stat -c %a /etc/zum/zum.conf) == 644 ]]
+    # nobody: the tests run as root. Without Homebrew, nothing's left.
+    run setpriv --reuid=nobody --regid=nobody --clear-groups env HOME=/ zum search firefox
+    [[ $status -eq 1 && $output == "zum: every source is disabled. An administrator can enable one with: sudo zum source enable <source>" ]] || {
+        echo "unexpected ($status): $output"
+        return 1
+    }
+    run setpriv --reuid=nobody --regid=nobody --clear-groups env HOME=/ zum info --flatpak firefox
+    [[ $status -eq 1 && $output == "zum: Flatpak is disabled. An administrator can enable it with: sudo zum source enable flatpak" ]]
+    run zum update
+    [[ $status -eq 0 && $output == "Every source is disabled: nothing to update." ]]
+    run zum source enable flatpak
+    [[ $status -eq 0 && $output == "Flatpak enabled." ]]
+    rm -rf /etc/zum
+}
+
+@test "Homebrew is enabled or disabled only once it's installed" {
+    run zum source enable brew
+    [[ $status -eq 1 && $output == *"Homebrew isn't installed."* ]]
+    [[ ! -e /etc/zum ]]
+}
+
 @test "removing Homebrew asks first, and needs a terminal for it" {
     run zum source uninstall brew </dev/null
     [[ $status -eq 1 && $output == "zum: there's no terminal to ask on: run it with --yes to remove Homebrew without asking." ]] || {
@@ -93,7 +118,9 @@ completions() {
     [[ $(completions 'zum so') == 'source' ]]
     [[ $(completions 'zum search ') == '--help' ]]
     [[ $(completions 'zum search node ') == '' ]]
-    [[ $(completions 'zum source ') == 'install uninstall --help' ]]
+    [[ $(completions 'zum source ') == 'install uninstall enable disable --help' ]]
+    [[ $(completions 'zum source enable ') == 'brew flatpak --help' ]]
+    [[ $(completions 'zum source disable ') == 'brew flatpak --help' ]]
     [[ $(completions 'zum source install ') == 'brew --help' ]]
     [[ $(completions 'zum source install brew ') == '' ]]
     [[ $(completions 'zum source uninstall ') == 'brew --yes --help' ]]

@@ -3,6 +3,7 @@
 #include "../commandline.h"
 #include "../progress.h"
 #include "../search/search.h"
+#include "../sources.h"
 #include "../terminal.h"
 #include "../../lib/sources/brew/jobs/info.h"
 #include "../../lib/sources/brew/jobs/search.h"
@@ -12,7 +13,6 @@
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
-#include <QFileInfo>
 
 #include <cstdio>
 #include <cstdlib>
@@ -50,22 +50,21 @@ int runInfo(const QStringList &arguments)
 
 SearchResult findPackageOrExit(const QString &term, const QString &command, bool isBrewAsked, bool isFlatpakAsked)
 {
-    const bool isEverySource = !isBrewAsked && !isFlatpakAsked;
-    const bool isBrewInstalled = QFileInfo::exists(Brew::Paths().brew());
-    if (isBrewAsked && !isBrewInstalled) {
-        exitWithError(i18n("Homebrew isn't installed. An administrator can install it with: sudo zum source install brew"));
+    const UsedSources sources = usedSourcesOrExit(isBrewAsked, isFlatpakAsked);
+    if (!sources.isBrewUsed && !sources.isFlatpakUsed) {
+        exitWithError(noSourceEnabledError());
     }
 
     // Only what it finds stays, on stdout: the steps go to stderr, and go.
     Progress progress(stderr, writeToJournal, Progress::FinishedSteps::Hidden);
     QList<SearchJob *> searchJobs;
     Brew::SearchJob brewJob(term);
-    if (isBrewAsked || (isEverySource && isBrewInstalled)) {
+    if (sources.isBrewUsed) {
         progress.follow(brewJob, u"brew"_s);
         searchJobs << &brewJob;
     }
     Flatpak::SearchJob flatpakJob(term);
-    if (isFlatpakAsked || isEverySource) {
+    if (sources.isFlatpakUsed) {
         progress.follow(flatpakJob, u"flatpak"_s);
         searchJobs << &flatpakJob;
     }

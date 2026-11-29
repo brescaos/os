@@ -3,6 +3,7 @@
 #include "../commandline.h"
 #include "../info/info.h"
 #include "../progress.h"
+#include "../sources.h"
 #include "../terminal.h"
 #include "../../lib/sources/brew/jobs/installformula.h"
 #include "../../lib/sources/flatpak/jobs/install.h"
@@ -53,8 +54,7 @@ int runInstall(const QStringList &arguments)
         if (!Terminal::isTerminal(stdin)) {
             exitWithError(i18n("there's no terminal to ask on: run it with --yes to install it without asking."));
         }
-        const QString sourceName = package.source == u"brew"_s ? u"Homebrew"_s : u"Flatpak"_s;
-        if (!Terminal::confirm(i18n("Install %1 (%2) with %3? [y/N]", package.name, package.id, sourceName))) {
+        if (!Terminal::confirm(i18n("Install %1 (%2) with %3? [y/N]", package.name, package.id, sourceName(package.source)))) {
             return 1;
         }
     }

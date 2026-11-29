@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:46+0000\n"
+"POT-Creation-Date: 2026-11-29 10:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,7 +21,7 @@ msgstr ""
 msgid "Homebrew doesn't run as root: run brew as your user."
 msgstr ""
 
-#: brew/brew cli/info/info.cpp cli/uninstall/uninstall.cpp
+#: brew/brew cli/source/source.cpp cli/sources.cpp cli/uninstall/uninstall.cpp
 #: lib/sources/brew/jobs/job.cpp
 msgid ""
 "Homebrew isn't installed. An administrator can install it with: sudo zum "
@@ -254,7 +254,7 @@ msgstr ""
 #: cli/search/search.cpp
 msgid ""
 "Searches the catalogs of the sources of software, at once: Homebrew's if "
-"it's installed, and Flatpak's."
+"it's installed, and Flatpak's; only the enabled ones."
 msgstr ""
 
 #: cli/search/search.cpp
@@ -271,6 +271,32 @@ msgstr ""
 
 #: cli/search/search.cpp
 msgid "zum search doesn't need sudo: run it as your user."
+msgstr ""
+
+#: cli/source/disable/disable.cpp
+msgid ""
+"Disables a source of software: zum no longer searches it, shows or installs "
+"what it has, nor updates its catalog, but still removes what's installed "
+"from it."
+msgstr ""
+
+#: cli/source/disable/disable.cpp
+msgid "Usage: zum source disable [options] <source>"
+msgstr ""
+
+#: cli/source/enable/enable.cpp
+msgid ""
+"Enables a source of software: zum searches it, shows and installs what it "
+"has, and updates its catalog."
+msgstr ""
+
+#: cli/source/enable/enable.cpp
+msgid "Usage: zum source enable [options] <source>"
+msgstr ""
+
+#: cli/source/install/install.cpp cli/source/source.cpp
+#: cli/source/uninstall/uninstall.cpp
+msgid "%1 couldn't be written."
 msgstr ""
 
 #: cli/source/install/install.cpp
@@ -307,6 +333,22 @@ msgid "run it with sudo: sudo zum source install brew"
 msgstr ""
 
 #: cli/source/source.cpp
+msgid "%1 disabled."
+msgstr ""
+
+#: cli/source/source.cpp
+msgid "%1 enabled."
+msgstr ""
+
+#: cli/source/source.cpp
+msgid "Disables a source: zum source disable --help."
+msgstr ""
+
+#: cli/source/source.cpp
+msgid "Enables a source: zum source enable --help."
+msgstr ""
+
+#: cli/source/source.cpp
 msgid "Installs a source: zum source install --help."
 msgstr ""
 
@@ -319,11 +361,19 @@ msgid "Removes a source: zum source uninstall --help."
 msgstr ""
 
 #: cli/source/source.cpp
+msgid "The source: brew (Homebrew) or flatpak (Flatpak)."
+msgstr ""
+
+#: cli/source/source.cpp
 msgid "Usage: zum source [options] <command>"
 msgstr ""
 
 #: cli/source/source.cpp
 msgid "missing source. Sources: %1"
+msgstr ""
+
+#: cli/source/source.cpp
+msgid "run it with sudo: %1"
 msgstr ""
 
 #: cli/source/source.cpp
@@ -362,6 +412,18 @@ msgid ""
 "asking."
 msgstr ""
 
+#: cli/sources.cpp
+msgid ""
+"%1 is disabled. An administrator can enable it with: sudo zum source enable "
+"%2"
+msgstr ""
+
+#: cli/sources.cpp
+msgid ""
+"every source is disabled. An administrator can enable one with: sudo zum "
+"source enable <source>"
+msgstr ""
+
 #: cli/uninstall/uninstall.cpp
 msgid "Remove %1 (%2) with %3? [y/N]"
 msgstr ""
@@ -391,6 +453,10 @@ msgid ""
 msgstr ""
 
 #: cli/update/update.cpp
+msgid "Every source is disabled: nothing to update."
+msgstr ""
+
+#: cli/update/update.cpp
 msgid "Flatpak's catalog (flatpak update --appstream)."
 msgstr ""
 
@@ -401,7 +467,7 @@ msgstr ""
 #: cli/update/update.cpp
 msgid ""
 "Updates the catalogs of the sources of software, at once. Without options, "
-"every source's: Homebrew's if it's installed."
+"every enabled source's: Homebrew's if it's installed."
 msgstr ""
 
 #: cli/update/update.cpp

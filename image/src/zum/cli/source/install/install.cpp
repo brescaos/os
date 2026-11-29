@@ -4,6 +4,7 @@
 #include "../../progress.h"
 #include "../../terminal.h"
 #include "../../../lib/sources/brew/jobs/analytics.h"
+#include "../../../lib/core/settings.h"
 #include "../../../lib/sources/brew/jobs/install.h"
 #include "../source.h"
 
@@ -32,6 +33,10 @@ int runSourceInstall(const QStringList &arguments)
     Brew::InstallJob job;
     progress.follow(job);
     runJobs({&job}, progress);
+    // Installed, it's enabled (zum source enable brew).
+    if (!Settings::setSourceEnabled(u"brew"_s, true)) {
+        progress.showWarning(i18n("%1 couldn't be written.", Settings::systemPath));
+    }
 
     // Off until someone says yes: without a terminal to ask on, they stay off.
     if (job.hasInstalledHomebrew() && Terminal::isTerminal(stdin)) {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:46+0000\n"
+"POT-Creation-Date: 2026-11-29 10:55+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -21,7 +21,7 @@ msgstr ""
 msgid "Homebrew doesn't run as root: run brew as your user."
 msgstr "Homebrew no se ejecuta como root: ejecuta brew como tu usuario."
 
-#: brew/brew cli/info/info.cpp cli/uninstall/uninstall.cpp
+#: brew/brew cli/source/source.cpp cli/sources.cpp cli/uninstall/uninstall.cpp
 #: lib/sources/brew/jobs/job.cpp
 msgid ""
 "Homebrew isn't installed. An administrator can install it with: sudo zum "
@@ -267,10 +267,8 @@ msgstr "No hay resultados para «%1»."
 #: cli/search/search.cpp
 msgid ""
 "Searches the catalogs of the sources of software, at once: Homebrew's if "
-"it's installed, and Flatpak's."
-msgstr ""
-"Busca en los catálogos de los orígenes de software, a la vez: en el de "
-"Homebrew si está instalado y en el de Flatpak."
+"it's installed, and Flatpak's; only the enabled ones."
+msgstr "Busca en los catálogos de los orígenes de software, a la vez: en el de Homebrew si está instalado y en el de Flatpak; solo en los activados."
 
 #: cli/search/search.cpp
 msgid "Usage: zum search [options] <name>"
@@ -287,6 +285,32 @@ msgstr "falta el nombre: qué buscar."
 #: cli/search/search.cpp
 msgid "zum search doesn't need sudo: run it as your user."
 msgstr "zum search no necesita sudo: ejecútalo como tu usuario."
+
+#: cli/source/disable/disable.cpp
+msgid ""
+"Disables a source of software: zum no longer searches it, shows or installs "
+"what it has, nor updates its catalog, but still removes what's installed "
+"from it."
+msgstr "Desactiva un origen de software: zum deja de buscar en él, de mostrar e instalar lo que tiene y de actualizar su catálogo, pero sigue eliminando lo instalado desde él."
+
+#: cli/source/disable/disable.cpp
+msgid "Usage: zum source disable [options] <source>"
+msgstr "Uso: zum source disable [opciones] <origen>"
+
+#: cli/source/enable/enable.cpp
+msgid ""
+"Enables a source of software: zum searches it, shows and installs what it "
+"has, and updates its catalog."
+msgstr "Activa un origen de software: zum busca en él, muestra e instala lo que tiene y actualiza su catálogo."
+
+#: cli/source/enable/enable.cpp
+msgid "Usage: zum source enable [options] <source>"
+msgstr "Uso: zum source enable [opciones] <origen>"
+
+#: cli/source/install/install.cpp cli/source/source.cpp
+#: cli/source/uninstall/uninstall.cpp
+msgid "%1 couldn't be written."
+msgstr "no se ha podido escribir %1."
 
 #: cli/source/install/install.cpp
 msgid ""
@@ -324,6 +348,22 @@ msgid "run it with sudo: sudo zum source install brew"
 msgstr "ejecútalo con sudo: sudo zum source install brew"
 
 #: cli/source/source.cpp
+msgid "%1 disabled."
+msgstr "%1 desactivado."
+
+#: cli/source/source.cpp
+msgid "%1 enabled."
+msgstr "%1 activado."
+
+#: cli/source/source.cpp
+msgid "Disables a source: zum source disable --help."
+msgstr "Desactiva un origen: zum source disable --help."
+
+#: cli/source/source.cpp
+msgid "Enables a source: zum source enable --help."
+msgstr "Activa un origen: zum source enable --help."
+
+#: cli/source/source.cpp
 msgid "Installs a source: zum source install --help."
 msgstr "Instala un origen: zum source install --help."
 
@@ -336,12 +376,20 @@ msgid "Removes a source: zum source uninstall --help."
 msgstr "Elimina un origen: zum source uninstall --help."
 
 #: cli/source/source.cpp
+msgid "The source: brew (Homebrew) or flatpak (Flatpak)."
+msgstr "El origen: brew (Homebrew) o flatpak (Flatpak)."
+
+#: cli/source/source.cpp
 msgid "Usage: zum source [options] <command>"
 msgstr "Uso: zum source [opciones] <comando>"
 
 #: cli/source/source.cpp
 msgid "missing source. Sources: %1"
 msgstr "falta el origen. Orígenes: %1"
+
+#: cli/source/source.cpp
+msgid "run it with sudo: %1"
+msgstr "ejecútalo con sudo: %1"
 
 #: cli/source/source.cpp
 msgid "unknown source: %1. Sources: %2"
@@ -384,6 +432,18 @@ msgstr ""
 "no hay ningún terminal en el que preguntar: ejecútalo con --yes para "
 "eliminar Homebrew sin preguntar."
 
+#: cli/sources.cpp
+msgid ""
+"%1 is disabled. An administrator can enable it with: sudo zum source enable "
+"%2"
+msgstr "%1 está desactivado. Un administrador puede activarlo con: sudo zum source enable %2"
+
+#: cli/sources.cpp
+msgid ""
+"every source is disabled. An administrator can enable one with: sudo zum "
+"source enable <source>"
+msgstr "todos los orígenes están desactivados. Un administrador puede activar uno con: sudo zum source enable <origen>"
+
 #: cli/uninstall/uninstall.cpp
 msgid "Remove %1 (%2) with %3? [y/N]"
 msgstr "¿Eliminar %1 (%2) con %3? [s/N]"
@@ -393,7 +453,10 @@ msgid ""
 "Removes an installed package, found by its id or its name as zum info finds "
 "it, with its source, then what nothing uses any more. It removes as root: "
 "without sudo, it asks for your password first."
-msgstr "Elimina un paquete instalado, encontrado por su id o su nombre como lo encuentra zum info, con su origen, y después lo que ya nada usa. Elimina como root: sin sudo, antes pide tu contraseña."
+msgstr ""
+"Elimina un paquete instalado, encontrado por su id o su nombre como lo "
+"encuentra zum info, con su origen, y después lo que ya nada usa. Elimina "
+"como root: sin sudo, antes pide tu contraseña."
 
 #: cli/uninstall/uninstall.cpp
 msgid "Usage: zum uninstall [options] <name>"
@@ -410,7 +473,13 @@ msgstr "nada instalado se llama «%1»."
 #: cli/uninstall/uninstall.cpp
 msgid ""
 "there's no terminal to ask on: run it with --yes to remove it without asking."
-msgstr "no hay ningún terminal en el que preguntar: ejecútalo con --yes para eliminarlo sin preguntar."
+msgstr ""
+"no hay ningún terminal en el que preguntar: ejecútalo con --yes para "
+"eliminarlo sin preguntar."
+
+#: cli/update/update.cpp
+msgid "Every source is disabled: nothing to update."
+msgstr "Todos los orígenes están desactivados: no hay nada que actualizar."
 
 #: cli/update/update.cpp
 msgid "Flatpak's catalog (flatpak update --appstream)."
@@ -423,10 +492,8 @@ msgstr "El catálogo de Homebrew (brew update)."
 #: cli/update/update.cpp
 msgid ""
 "Updates the catalogs of the sources of software, at once. Without options, "
-"every source's: Homebrew's if it's installed."
-msgstr ""
-"Actualiza los catálogos de los orígenes de software, a la vez. Sin opciones, "
-"el de cada origen: el de Homebrew si está instalado."
+"every enabled source's: Homebrew's if it's installed."
+msgstr "Actualiza los catálogos de los orígenes de software, a la vez. Sin opciones, el de cada origen activado: el de Homebrew si está instalado."
 
 #: cli/update/update.cpp
 msgid "Usage: zum update [options]"

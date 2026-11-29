@@ -32,6 +32,7 @@ add_library(zum-core STATIC
     lib/core/installed.cpp
     lib/core/job.cpp
     lib/core/search.cpp
+    lib/core/settings.cpp
     lib/sources/brew/checks.cpp
     lib/sources/brew/jobs/analytics.cpp
     lib/sources/brew/jobs/info.cpp
@@ -62,6 +63,9 @@ add_library(zum-cli STATIC
     cli/install/install.cpp
     cli/progress.cpp
     cli/search/search.cpp
+    cli/sources.cpp
+    cli/source/disable/disable.cpp
+    cli/source/enable/enable.cpp
     cli/source/install/install.cpp
     cli/source/source.cpp
     cli/source/uninstall/uninstall.cpp

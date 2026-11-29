@@ -3,6 +3,7 @@
 #include "../commandline.h"
 #include "../info/info.h"
 #include "../progress.h"
+#include "../sources.h"
 #include "../terminal.h"
 #include "../../lib/sources/brew/jobs/listinstalled.h"
 #include "../../lib/sources/brew/jobs/uninstallformula.h"
@@ -12,7 +13,6 @@
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
-#include <QFileInfo>
 
 #include <memory>
 #include <unistd.h>
@@ -28,8 +28,9 @@ namespace
 SearchResult findInstalledPackageOrExit(const QString &term, bool isBrewAsked, bool isFlatpakAsked)
 {
     const bool isEverySource = !isBrewAsked && !isFlatpakAsked;
-    const bool isBrewInstalled = QFileInfo::exists(Brew::Paths().brew());
-    if (isBrewAsked && !isBrewInstalled) {
+    // Disabled sources too: what's installed from one is still removed.
+    const bool isBrewThere = isBrewInstalled();
+    if (isBrewAsked && !isBrewThere) {
         exitWithError(i18n("Homebrew isn't installed. An administrator can install it with: sudo zum source install brew"));
     }
 
@@ -37,7 +38,7 @@ SearchResult findInstalledPackageOrExit(const QString &term, bool isBrewAsked, b
     Progress progress(stderr, writeToJournal, Progress::FinishedSteps::Hidden);
     QList<ListInstalledJob *> listJobs;
     Brew::ListInstalledJob brewJob;
-    if (isBrewAsked || (isEverySource && isBrewInstalled)) {
+    if (isBrewAsked || (isEverySource && isBrewThere)) {
         progress.follow(brewJob, u"brew"_s);
         listJobs << &brewJob;
     }
@@ -86,8 +87,7 @@ int runUninstall(const QStringList &arguments)
         if (!Terminal::isTerminal(stdin)) {
             exitWithError(i18n("there's no terminal to ask on: run it with --yes to remove it without asking."));
         }
-        const QString sourceName = package.source == u"brew"_s ? u"Homebrew"_s : u"Flatpak"_s;
-        if (!Terminal::confirm(i18n("Remove %1 (%2) with %3? [y/N]", package.name, package.id, sourceName))) {
+        if (!Terminal::confirm(i18n("Remove %1 (%2) with %3? [y/N]", package.name, package.id, sourceName(package.source)))) {
             return 1;
         }
     }

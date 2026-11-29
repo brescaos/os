@@ -37,6 +37,8 @@ target_compile_definitions(brewlistinstalledtest PRIVATE FAKES_DIR="${CMAKE_CURR
 # Finding out about a formula, with the same fake.
 ecm_add_test(lib/sources/brew/jobs/infotest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewinfotest)
 target_compile_definitions(brewinfotest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+# Which sources are enabled, in settings of the test's.
+ecm_add_test(lib/core/settingstest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME settingstest)
 # How search results rank and which are called a name, whatever their source.
 ecm_add_test(lib/core/searchtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME searchtest)
 # Updating Flatpak's catalog, with fakes of systemd-run and flatpak.
@@ -98,7 +100,14 @@ add_zum_test(search-help ARGUMENTS search --help
 add_zum_test(update-help ARGUMENTS update --help
     OUTPUT "^Usage: zum update \\[options\\]\nUpdates the catalogs of the sources of software, at once\\..*--brew.*--flatpak")
 add_zum_test(source-help ARGUMENTS source --help
-    OUTPUT "^Usage: zum source \\[options\\] <command>\nManages the sources of software\\.\n.*install.*uninstall")
+    OUTPUT "^Usage: zum source \\[options\\] <command>\nManages the sources of software\\.\n.*install.*uninstall.*enable.*disable")
+add_zum_test(source-enable-help ARGUMENTS source enable --help
+    OUTPUT "^Usage: zum source enable \\[options\\] <source>\nEnables a source of software.*brew.*flatpak")
+add_zum_test(source-disable-help ARGUMENTS source disable --help
+    OUTPUT "^Usage: zum source disable \\[options\\] <source>\nDisables a source of software.*brew.*flatpak")
+add_zum_test(source-enable-no-source FAILS ARGUMENTS source enable OUTPUT "^zum: missing source\\. Sources: brew, flatpak\n$")
+add_zum_test(source-disable-unknown-source FAILS ARGUMENTS source disable nonexistent
+    OUTPUT "^zum: unknown source: nonexistent\\. Sources: brew, flatpak\n$")
 add_zum_test(source-uninstall-help ARGUMENTS source uninstall --help
     OUTPUT "^Usage: zum source uninstall \\[options\\] <source>\nRemoves a source of software and everything installed from it, for every user\\.\n.*--yes.*brew")
 add_zum_test(source-install-help ARGUMENTS source install --help
@@ -112,7 +121,7 @@ add_zum_test(unknown-option FAILS ARGUMENTS --nonexistent OUTPUT "^zum: Unknown 
 add_zum_test(source-no-command FAILS ARGUMENTS source
     OUTPUT "^zum: missing command: run 'zum source --help' to see them\\.\n$")
 add_zum_test(source-unknown-command FAILS ARGUMENTS source nonexistent
-    OUTPUT "^zum: unknown command: nonexistent\\. Commands: install, uninstall\n$")
+    OUTPUT "^zum: unknown command: nonexistent\\. Commands: install, uninstall, enable, disable\n$")
 add_zum_test(source-install-no-source FAILS ARGUMENTS source install OUTPUT "^zum: missing source\\. Sources: brew\n$")
 add_zum_test(source-install-unknown-source FAILS ARGUMENTS source install nonexistent
     OUTPUT "^zum: unknown source: nonexistent\\. Sources: brew\n$")
@@ -133,7 +142,7 @@ add_zum_test(source-uninstall-unknown-source FAILS ARGUMENTS source uninstall no
 
 # Installing, removing and updating need root; skipped when the tests run as
 # root (the CI's container).
-foreach(command "source install brew" "source uninstall brew" "update")
+foreach(command "source install brew" "source uninstall brew" "update" "source enable flatpak" "source disable flatpak")
     string(REPLACE " " "-" name "${command}")
     add_test(NAME ${name}-not-root
         COMMAND sh -c "[ \"$(id -u)\" -ne 0 ] || exit 77; exec \"$0\" ${command}" $<TARGET_FILE:zum>)

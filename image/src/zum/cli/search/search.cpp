@@ -2,6 +2,7 @@
 
 #include "../commandline.h"
 #include "../progress.h"
+#include "../sources.h"
 #include "../terminal.h"
 #include "../../lib/sources/brew/jobs/search.h"
 #include "../../lib/sources/flatpak/jobs/search.h"
@@ -9,7 +10,6 @@
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
-#include <QFileInfo>
 
 #include <cstdio>
 #include <unistd.h>
@@ -20,7 +20,8 @@ int runSearch(const QStringList &arguments)
 {
     QCommandLineParser parser;
     parser.setApplicationDescription(
-        i18n("Searches the catalogs of the sources of software, at once: Homebrew's if it's installed, and Flatpak's."));
+        i18n("Searches the catalogs of the sources of software, at once: Homebrew's if it's installed, and Flatpak's; only the "
+             "enabled ones."));
     parser.addPositionalArgument(u"name"_s, i18n("What to look for."));
     parseArguments(parser, arguments, i18n("Usage: zum search [options] <name>"));
     const QStringList positionalArguments = parser.positionalArguments();
@@ -38,14 +39,20 @@ int runSearch(const QStringList &arguments)
     // Only its results stay, on stdout: the steps go to stderr, and go.
     Progress progress(stderr, writeToJournal, Progress::FinishedSteps::Hidden);
     QList<SearchJob *> searchJobs;
+    const UsedSources sources = usedSourcesOrExit(false, false);
+    if (!sources.isBrewUsed && !sources.isFlatpakUsed) {
+        exitWithError(noSourceEnabledError());
+    }
     Brew::SearchJob brewJob(term);
-    if (QFileInfo::exists(Brew::Paths().brew())) {
+    if (sources.isBrewUsed) {
         progress.follow(brewJob, u"brew"_s);
         searchJobs << &brewJob;
     }
     Flatpak::SearchJob flatpakJob(term);
-    progress.follow(flatpakJob, u"flatpak"_s);
-    searchJobs << &flatpakJob;
+    if (sources.isFlatpakUsed) {
+        progress.follow(flatpakJob, u"flatpak"_s);
+        searchJobs << &flatpakJob;
+    }
     const QList<Job *> jobs(searchJobs.cbegin(), searchJobs.cend());
     waitForJobs(jobs);
 
