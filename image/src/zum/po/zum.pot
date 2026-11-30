@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:55+0000\n"
+"POT-Creation-Date: 2026-11-30 18:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -476,6 +476,99 @@ msgstr ""
 
 #: cli/update/update.cpp
 msgid "run it with sudo: sudo zum update"
+msgstr ""
+
+#: desktop/com.brescaos.zum.desktop.in
+msgid "Zum"
+msgstr ""
+
+#: desktop/com.brescaos.zum.desktop.in
+msgid "Software Manager"
+msgstr ""
+
+#: desktop/com.brescaos.zum.desktop.in
+msgid "Find, install and update apps and terminal tools"
+msgstr ""
+
+#: desktop/com.brescaos.zum.desktop.in
+msgid "software;apps;install;update;flatpak;homebrew;"
+msgstr ""
+
+#: desktop/main.cpp
+msgid "Find, install and update apps and terminal tools."
+msgstr ""
+
+#: desktop/main.cpp
+msgid "run it as your user, not as root."
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@title:window, %1 is the page's title"
+msgid "%1 — Zum"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@title:group"
+msgid "Categories"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Development"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Explore"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Games"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Graphics"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Installed"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Internet"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Multimedia"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Office"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgid "Search apps and tools…"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Terminal Tools"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Updates"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Utilities"
 msgstr ""
 
 #: lib/core/job.cpp

@@ -16,8 +16,11 @@ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 
 include(KDEInstallDirs)
 
-find_package(Qt6 6.6 REQUIRED COMPONENTS Core Concurrent)
+find_package(Qt6 6.6 REQUIRED COMPONENTS Core Concurrent Quick QuickControls2 Widgets)
 find_package(KF6 6.0 REQUIRED COMPONENTS CoreAddons I18n)
+
+qt_policy(SET QTP0001 NEW)
+qt_policy(SET QTP0004 NEW)
 
 add_compile_definitions(TRANSLATION_DOMAIN="zum")
 
@@ -85,6 +88,29 @@ install(FILES systemd/var-opt-linuxbrew.mount systemd/zum-update.service systemd
 install(PROGRAMS brew/brew DESTINATION libexec/zum)
 install(FILES brew/homebrew.sh DESTINATION ${KDE_INSTALL_SYSCONFDIR}/profile.d)
 install(FILES cli/completion.bash DESTINATION ${KDE_INSTALL_DATADIR}/bash-completion/completions RENAME zum)
+
+# The app, zum-desktop, but its main(): its QML module, compiled in, for its
+# tests too. Its .desktop comes translated from image/build/compile_translations.sh.
+qt_add_library(zum-desktop-ui STATIC)
+set_target_properties(zum-desktop-ui PROPERTIES AUTOMOC ON)
+qt_add_qml_module(zum-desktop-ui
+    URI com.brescaos.zum
+    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/com/brescaos/zum
+    VERSION 1.0
+    QML_FILES
+        desktop/qml/Main.qml
+        desktop/qml/ExplorePage.qml
+        desktop/qml/InstalledPage.qml
+        desktop/qml/UpdatesPage.qml
+        desktop/qml/CategoryPage.qml
+)
+target_link_libraries(zum-desktop-ui PUBLIC Qt6::Quick KF6::I18n KF6::I18nQml)
+
+add_executable(zum-desktop desktop/main.cpp)
+target_compile_definitions(zum-desktop PRIVATE ZUM_VERSION="${ZUM_VERSION}")
+target_link_libraries(zum-desktop PRIVATE zum-desktop-ui zum-desktop-uiplugin Qt6::QuickControls2 Qt6::Widgets)
+install(TARGETS zum-desktop RUNTIME DESTINATION ${KDE_INSTALL_BINDIR})
+install(FILES desktop/com.brescaos.zum.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
 
 if(BUILD_TESTING)
     enable_testing()

@@ -1,0 +1,120 @@
+// zum-desktop's window: the sidebar (the search field, the sections and the
+// categories) and the page of the entry chosen, which gives the window its title.
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.kde.ki18n
+
+Kirigami.ApplicationWindow {
+    id: root
+
+    // The sidebar's entries: name (also the delegate's objectName), text,
+    // icon and page, a file of this module.
+    readonly property list<var> sections: [
+        { name: "explore", text: KI18n.i18nc("@action:inmenu", "Explore"), icon: "compass", page: "ExplorePage.qml" },
+        { name: "installed", text: KI18n.i18nc("@action:inmenu", "Installed"), icon: "view-list-icons", page: "InstalledPage.qml" },
+        { name: "updates", text: KI18n.i18nc("@action:inmenu", "Updates"), icon: "download", page: "UpdatesPage.qml" },
+    ]
+    readonly property list<var> categories: [
+        { name: "development", text: KI18n.i18nc("@action:inmenu", "Development"), icon: "applications-development-symbolic", page: "CategoryPage.qml" },
+        { name: "graphics", text: KI18n.i18nc("@action:inmenu", "Graphics"), icon: "applications-graphics-symbolic", page: "CategoryPage.qml" },
+        { name: "internet", text: KI18n.i18nc("@action:inmenu", "Internet"), icon: "applications-internet-symbolic", page: "CategoryPage.qml" },
+        { name: "office", text: KI18n.i18nc("@action:inmenu", "Office"), icon: "applications-office-symbolic", page: "CategoryPage.qml" },
+        { name: "multimedia", text: KI18n.i18nc("@action:inmenu", "Multimedia"), icon: "applications-multimedia-symbolic", page: "CategoryPage.qml" },
+        { name: "games", text: KI18n.i18nc("@action:inmenu", "Games"), icon: "applications-games-symbolic", page: "CategoryPage.qml" },
+        { name: "utilities", text: KI18n.i18nc("@action:inmenu", "Utilities"), icon: "applications-utilities-symbolic", page: "CategoryPage.qml" },
+        { name: "terminal-tools", text: KI18n.i18nc("@action:inmenu", "Terminal Tools"), icon: "utilities-terminal-symbolic", page: "CategoryPage.qml" },
+    ]
+    property var currentEntry: sections[0]
+
+    // Shows the page of entry, titled as it, in place of the current one.
+    function open(entry) {
+        currentEntry = entry;
+        pageStack.clear();
+        pageStack.push(Qt.resolvedUrl(entry.page), { title: entry.text });
+        if (globalDrawer.modal) {
+            globalDrawer.close();
+        }
+    }
+
+    // One entry of the sidebar, highlighted in the accent color while it's shown.
+    component SidebarEntry: QQC2.ItemDelegate {
+        required property var modelData
+
+        Layout.fillWidth: true
+        objectName: modelData.name
+        text: modelData.text
+        icon.name: modelData.icon
+        // As System Settings' sidebar, which makes the entries as tall as its.
+        icon.width: Kirigami.Units.iconSizes.smallMedium
+        icon.height: Kirigami.Units.iconSizes.smallMedium
+        checked: root.currentEntry.name === modelData.name
+        highlighted: checked
+        font.weight: checked ? Font.DemiBold : Font.Normal
+        onClicked: root.open(modelData)
+    }
+
+    title: KI18n.i18nc("@title:window, %1 is the page's title", "%1 — Zum", currentEntry.text)
+    width: Kirigami.Units.gridUnit * 60
+    height: Kirigami.Units.gridUnit * 40
+    minimumWidth: Kirigami.Units.gridUnit * 22
+    minimumHeight: Kirigami.Units.gridUnit * 20
+
+    Component.onCompleted: open(currentEntry)
+
+    // Its entries drawn here, not as actions: Kirigami's sections give their
+    // title an icon's room and their entries another indent and height.
+    globalDrawer: Kirigami.GlobalDrawer {
+        width: Kirigami.Units.gridUnit * 13
+        // Fixed beside the pages; over them, from a handle, when the window is narrow.
+        modal: !root.wideScreen
+        // Gray beside the pages' white, as Kirigami draws it when it's over them.
+        Kirigami.Theme.colorSet: Kirigami.Theme.Window
+        Kirigami.Theme.inherit: false
+
+        // Everything in the drawer's content, which takes the height left only
+        // if something in it fills it (the spacer at the end): otherwise the
+        // drawer centers it. topContent would share that height, leaving a gap.
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.margins: Kirigami.Units.smallSpacing
+            spacing: 0
+
+            // No function yet.
+            Kirigami.SearchField {
+                Layout.fillWidth: true
+                Layout.bottomMargin: Kirigami.Units.largeSpacing
+                placeholderText: KI18n.i18n("Search apps and tools…")
+            }
+
+            Repeater {
+                model: root.sections
+                delegate: SidebarEntry {}
+            }
+
+            QQC2.Label {
+                Layout.fillWidth: true
+                Layout.topMargin: Kirigami.Units.largeSpacing * 2
+                Layout.bottomMargin: Kirigami.Units.smallSpacing
+                leftPadding: Kirigami.Units.largeSpacing
+                text: KI18n.i18nc("@title:group", "Categories")
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                font.weight: Font.DemiBold
+                opacity: 0.7
+            }
+
+            Repeater {
+                model: root.categories
+                delegate: SidebarEntry {}
+            }
+
+            Item {
+                Layout.fillHeight: true
+            }
+        }
+    }
+}

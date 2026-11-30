@@ -9,6 +9,7 @@
 #   - the welcome's .desktop files (menu and autostart), with Name[<lang>]=...;
 #   - the autotiling KWin script's and tray applet's metadata.json;
 #   - the KRunner plugin's .desktop file (its shortcut);
+#   - zum's app's .desktop file;
 #   - Hexa's Global Themes', Plasma style's, top bar's, panel template's and
 #     clock's metadata.json;
 # - into <metadata dir>, what a build compiles in: the KCMs'
@@ -98,6 +99,9 @@ translate_metadata "$src_dir/bresca-krunner/krunner_brescaos.json.in" "$src_dir/
     "$metadata_dir/bresca-krunner/krunner_brescaos.json"
 translate_desktop_file "$src_dir/bresca-krunner/com.brescaos.bresca-krunner.desktop.in" "$src_dir/bresca-krunner/po" \
     "$out_dir/usr/share/applications/com.brescaos.bresca-krunner.desktop"
+
+translate_desktop_file "$src_dir/zum/desktop/com.brescaos.zum.desktop.in" "$src_dir/zum/po" \
+    "$out_dir/usr/share/applications/com.brescaos.zum.desktop"
 
 for theme in com.brescaos.hexa.light.desktop com.brescaos.hexa.dark.desktop; do
     translate_metadata "$src_dir/hexa/look-and-feel/$theme/metadata.json.in" "$src_dir/hexa/po" \

@@ -165,3 +165,19 @@ foreach(command install uninstall)
     set_tests_properties(${command}-root PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
         PASS_REGULAR_EXPRESSION "^zum: run it as your user, with or without sudo\\.\n$")
 endforeach()
+
+# zum-desktop: its window, loaded and driven (Qt Quick Test, desktop/qml/tst_*.qml).
+find_package(Qt6 REQUIRED COMPONENTS QuickTest)
+add_executable(desktopqmltest desktop/qmltest.cpp)
+set_target_properties(desktopqmltest PROPERTIES AUTOMOC ON)
+target_link_libraries(desktopqmltest PRIVATE zum-desktop-ui zum-desktop-uiplugin Qt6::QuickTest)
+target_compile_definitions(desktopqmltest PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/desktop/qml")
+add_test(NAME desktopqmltest COMMAND desktopqmltest)
+# No display or session bus needed, and English whatever the developer's locale.
+set_tests_properties(desktopqmltest PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DBUS_SESSION_BUS_ADDRESS=disabled:;LANGUAGE=en")
+
+# zum-desktop refuses root; only when the tests run as root (the CI's container).
+add_test(NAME desktop-root COMMAND sh -c "[ \"$(id -u)\" -eq 0 ] || exit 77; exec \"$0\"" $<TARGET_FILE:zum-desktop>)
+set_tests_properties(desktop-root PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
+    PASS_REGULAR_EXPRESSION "^zum-desktop: run it as your user, not as root\\.\n$")

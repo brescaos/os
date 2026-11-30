@@ -32,18 +32,29 @@ THEMES="com.brescaos.hexa.light.desktop com.brescaos.hexa.dark.desktop"
             }
         done
         for icon in media-playback-{start,stop}{,-symbolic} edit-{delete,copy,paste,find}{,-symbolic} window-pin{,-symbolic} \
-            tab-new{,-symbolic} view-split-{left-right,top-bottom}{,-symbolic} view-refresh{,-symbolic}; do
+            tab-new{,-symbolic} view-split-{left-right,top-bottom}{,-symbolic} view-refresh{,-symbolic} \
+            compass{,-symbolic} view-list-icons{,-symbolic} download{,-symbolic} search; do
             [[ -f /usr/share/icons/hexa-$variant/actions/$icon.svg ]] || {
                 echo "missing the icon: hexa-$variant, $icon"
                 return 1
             }
         done
-        for icon in view-refresh{,-symbolic}; do
+        for icon in view-refresh{,-symbolic} compass{,-symbolic} view-list-icons{,-symbolic} download{,-symbolic}; do
             [[ -f /usr/share/icons/hexa-$variant/actions/16/$icon.svg ]] || {
                 echo "missing the icon: hexa-$variant, 16 px $icon"
                 return 1
             }
         done
+        for icon in applications-{development,graphics,internet,office,multimedia,games,utilities}-symbolic; do
+            [[ -f /usr/share/icons/hexa-$variant/categories/$icon.svg ]] || {
+                echo "missing the icon: hexa-$variant, $icon"
+                return 1
+            }
+        done
+        [[ -f /usr/share/icons/hexa-$variant/apps/utilities-terminal-symbolic.svg ]] || {
+            echo "missing the icon: hexa-$variant, utilities-terminal-symbolic"
+            return 1
+        }
         grep -qx "Theme=hexa-$variant" \
             "/usr/share/plasma/look-and-feel/com.brescaos.hexa.$variant.desktop/contents/defaults"
     done

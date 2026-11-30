@@ -104,11 +104,16 @@ extract_strings() {
                 com.brescaos.welcome-autostart.desktop.in
             ;;
         zum)
-            find cli lib -name '*.cpp' | sort \
+            find cli lib desktop -name '*.cpp' | sort \
                 | xargs xgettext $XGETTEXT_OPTIONS -L C++ --keyword= --keyword=i18n:1 -o "$pot"
             # The same warning as bresca-cli's.
             xgettext $XGETTEXT_OPTIONS -L Shell -j -o "$pot" brew/brew 2>&1 \
                 | { grep -v 'the syntax \$"\.\.\." is deprecated' || true; } >&2
+            find desktop -name '*.qml' | sort \
+                | xargs xgettext $XGETTEXT_OPTIONS -L JavaScript -j --keyword= \
+                    --keyword=i18n:1 --keyword=i18nc:1c,2 --keyword=i18np:1,2 --keyword=i18ncp:1c,2,3 \
+                    -o "$pot"
+            xgettext $XGETTEXT_OPTIONS -L Desktop -j -o "$pot" desktop/com.brescaos.zum.desktop.in
             ;;
         *) fail "no rule to extract the strings of ${PWD##*/} (scripts/translations.sh)" ;;
     esac

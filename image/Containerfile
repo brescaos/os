@@ -106,7 +106,7 @@ COPY src/autotile/src/applet/package/ /usr/share/plasma/plasmoids/com.brescaos.a
 COPY --from=welcome-build /out/ /
 # KRunner plugin for BrescaOS (src/bresca-krunner/README.md).
 COPY --from=bresca-krunner-build /out/ /
-# zum, the software manager (src/zum/README.md): its command, the brew it
+# zum, the software manager (src/zum/README.md)
 # enables and Homebrew's profile.
 COPY --from=zum-build /out/ /
 # Hexa, the desktop theme (src/hexa/README.md); its metadata.json come
@@ -126,6 +126,10 @@ COPY src/hexa/icons/actions/ /usr/share/icons/hexa-light/actions/
 COPY src/hexa/icons/actions/ /usr/share/icons/hexa-dark/actions/
 COPY src/hexa/icons/status/ /usr/share/icons/hexa-light/status/
 COPY src/hexa/icons/status/ /usr/share/icons/hexa-dark/status/
+COPY src/hexa/icons/categories/ /usr/share/icons/hexa-light/categories/
+COPY src/hexa/icons/categories/ /usr/share/icons/hexa-dark/categories/
+COPY src/hexa/icons/apps/ /usr/share/icons/hexa-light/apps/
+COPY src/hexa/icons/apps/ /usr/share/icons/hexa-dark/apps/
 COPY src/hexa/plasmoids/com.brescaos.hexa.topbar/contents/ /usr/share/plasma/plasmoids/com.brescaos.hexa.topbar/contents/
 COPY src/hexa/plasmoids/com.brescaos.hexa.clock/contents/ /usr/share/plasma/plasmoids/com.brescaos.hexa.clock/contents/
 COPY src/hexa/layout-templates/com.brescaos.hexa.topbar/contents/ /usr/share/plasma/layout-templates/com.brescaos.hexa.topbar/contents/

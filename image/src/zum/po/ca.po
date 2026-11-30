@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:55+0000\n"
+"POT-Creation-Date: 2026-11-30 18:46+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -268,7 +268,9 @@ msgstr "No hi ha resultats per a «%1»."
 msgid ""
 "Searches the catalogs of the sources of software, at once: Homebrew's if "
 "it's installed, and Flatpak's; only the enabled ones."
-msgstr "Cerca als catàlegs dels orígens de programari, alhora: al de Homebrew si està instal·lat i al de Flatpak; només als activats."
+msgstr ""
+"Cerca als catàlegs dels orígens de programari, alhora: al de Homebrew si "
+"està instal·lat i al de Flatpak; només als activats."
 
 #: cli/search/search.cpp
 msgid "Usage: zum search [options] <name>"
@@ -291,7 +293,10 @@ msgid ""
 "Disables a source of software: zum no longer searches it, shows or installs "
 "what it has, nor updates its catalog, but still removes what's installed "
 "from it."
-msgstr "Desactiva un origen de programari: zum deixa de cercar-hi, de mostrar i instal·lar el que té i d'actualitzar-ne el catàleg, però continua eliminant el que s'hi ha instal·lat."
+msgstr ""
+"Desactiva un origen de programari: zum deixa de cercar-hi, de mostrar i "
+"instal·lar el que té i d'actualitzar-ne el catàleg, però continua eliminant "
+"el que s'hi ha instal·lat."
 
 #: cli/source/disable/disable.cpp
 msgid "Usage: zum source disable [options] <source>"
@@ -301,7 +306,9 @@ msgstr "Ús: zum source disable [opcions] <origen>"
 msgid ""
 "Enables a source of software: zum searches it, shows and installs what it "
 "has, and updates its catalog."
-msgstr "Activa un origen de programari: zum hi cerca, mostra i instal·la el que té i n'actualitza el catàleg."
+msgstr ""
+"Activa un origen de programari: zum hi cerca, mostra i instal·la el que té i "
+"n'actualitza el catàleg."
 
 #: cli/source/enable/enable.cpp
 msgid "Usage: zum source enable [options] <source>"
@@ -437,13 +444,17 @@ msgstr ""
 msgid ""
 "%1 is disabled. An administrator can enable it with: sudo zum source enable "
 "%2"
-msgstr "%1 està desactivat. Un administrador el pot activar amb: sudo zum source enable %2"
+msgstr ""
+"%1 està desactivat. Un administrador el pot activar amb: sudo zum source "
+"enable %2"
 
 #: cli/sources.cpp
 msgid ""
 "every source is disabled. An administrator can enable one with: sudo zum "
 "source enable <source>"
-msgstr "tots els orígens estan desactivats. Un administrador en pot activar un amb: sudo zum source enable <origen>"
+msgstr ""
+"tots els orígens estan desactivats. Un administrador en pot activar un amb: "
+"sudo zum source enable <origen>"
 
 #: cli/uninstall/uninstall.cpp
 msgid "Remove %1 (%2) with %3? [y/N]"
@@ -494,7 +505,9 @@ msgstr "El catàleg de Homebrew (brew update)."
 msgid ""
 "Updates the catalogs of the sources of software, at once. Without options, "
 "every enabled source's: Homebrew's if it's installed."
-msgstr "Actualitza els catàlegs dels orígens de programari, alhora. Sense opcions, el de cada origen activat: el de Homebrew si està instal·lat."
+msgstr ""
+"Actualitza els catàlegs dels orígens de programari, alhora. Sense opcions, "
+"el de cada origen activat: el de Homebrew si està instal·lat."
 
 #: cli/update/update.cpp
 msgid "Usage: zum update [options]"
@@ -503,6 +516,99 @@ msgstr "Ús: zum update [opcions]"
 #: cli/update/update.cpp
 msgid "run it with sudo: sudo zum update"
 msgstr "executa-ho amb sudo: sudo zum update"
+
+#: desktop/com.brescaos.zum.desktop.in
+msgid "Zum"
+msgstr "Zum"
+
+#: desktop/com.brescaos.zum.desktop.in
+msgid "Software Manager"
+msgstr "Gestor de programari"
+
+#: desktop/com.brescaos.zum.desktop.in
+msgid "Find, install and update apps and terminal tools"
+msgstr "Cerca, instal·la i actualitza apps i eines de terminal"
+
+#: desktop/com.brescaos.zum.desktop.in
+msgid "software;apps;install;update;flatpak;homebrew;"
+msgstr "programari;apps;instal·lar;actualitzar;programes;flatpak;homebrew;"
+
+#: desktop/main.cpp
+msgid "Find, install and update apps and terminal tools."
+msgstr "Cerca, instal·la i actualitza apps i eines de terminal."
+
+#: desktop/main.cpp
+msgid "run it as your user, not as root."
+msgstr "executa'l com el teu usuari, no com a root."
+
+#: desktop/qml/Main.qml
+msgctxt "@title:window, %1 is the page's title"
+msgid "%1 — Zum"
+msgstr "%1 — Zum"
+
+#: desktop/qml/Main.qml
+msgctxt "@title:group"
+msgid "Categories"
+msgstr "Categories"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Development"
+msgstr "Desenvolupament"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Explore"
+msgstr "Explora"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Games"
+msgstr "Jocs"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Graphics"
+msgstr "Gràfics"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Installed"
+msgstr "Instal·lades"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Internet"
+msgstr "Internet"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Multimedia"
+msgstr "Multimèdia"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Office"
+msgstr "Oficina"
+
+#: desktop/qml/Main.qml
+msgid "Search apps and tools…"
+msgstr "Cerca apps i eines…"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Terminal Tools"
+msgstr "Eines de terminal"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Updates"
+msgstr "Actualitzacions"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Utilities"
+msgstr "Utilitats"
 
 #: lib/core/job.cpp
 msgid "cancelled."
