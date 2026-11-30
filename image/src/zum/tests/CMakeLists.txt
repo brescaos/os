@@ -37,6 +37,15 @@ target_compile_definitions(brewlistinstalledtest PRIVATE FAKES_DIR="${CMAKE_CURR
 # Finding out about a formula, with the same fake.
 ecm_add_test(lib/sources/brew/jobs/infotest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewinfotest)
 target_compile_definitions(brewinfotest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+# Each source's featured packages: zum's list and one of the test's.
+ecm_add_test(lib/core/featuredtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME featuredtest)
+target_compile_definitions(featuredtest PRIVATE CONFIG_DIR="${CMAKE_SOURCE_DIR}/config")
+# Finding the featured formulae, with a fake of its shim.
+ecm_add_test(lib/sources/brew/jobs/listfeaturedtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewlistfeaturedtest)
+target_compile_definitions(brewlistfeaturedtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+# Finding the featured apps, in a catalog of the test's and with a fake of flatpak.
+ecm_add_test(lib/sources/flatpak/jobs/listfeaturedtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpaklistfeaturedtest)
+target_compile_definitions(flatpaklistfeaturedtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Which sources are enabled, in settings of the test's.
 ecm_add_test(lib/core/settingstest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME settingstest)
 # How search results rank and which are called a name, whatever their source.
@@ -177,6 +186,8 @@ add_test(NAME desktopqmltest COMMAND desktopqmltest)
 set_tests_properties(desktopqmltest PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DBUS_SESSION_BUS_ADDRESS=disabled:;LANGUAGE=en")
 
+# Its Explore page's model, with a fake job.
+ecm_add_test(desktop/featuredmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME featuredmodeltest)
 # Its Help > About Zum, offscreen.
 ecm_add_test(desktop/aboutdialogtest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME aboutdialogtest)
 set_tests_properties(aboutdialogtest PROPERTIES

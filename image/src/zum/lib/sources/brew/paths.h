@@ -4,6 +4,7 @@
 // an option (zum runs as root).
 #pragma once
 
+#include <QFileInfo>
 #include <QString>
 
 #include <sys/types.h>
@@ -67,5 +68,11 @@ struct Paths {
         return binFolder + u"/brew";
     }
 };
+
+// Whether Homebrew is installed: its brew is there.
+inline bool isInstalled(const Paths &paths = {})
+{
+    return QFileInfo::exists(paths.brew());
+}
 
 }

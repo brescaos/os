@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 19:26+0000\n"
+"POT-Creation-Date: 2026-11-30 20:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -502,6 +502,16 @@ msgstr ""
 msgid "run it as your user, not as root."
 msgstr ""
 
+#: desktop/qml/ExplorePage.qml
+msgctxt "@title:group"
+msgid "Featured"
+msgstr ""
+
+#: desktop/qml/ExplorePage.qml
+msgctxt "@title:group"
+msgid "Terminal Tools"
+msgstr ""
+
 #: desktop/qml/Main.qml
 msgctxt "@title:window, %1 is the page's title"
 msgid "%1 — Zum"
@@ -589,6 +599,11 @@ msgstr ""
 #: desktop/qml/Main.qml
 msgctxt "@action:inmenu"
 msgid "Utilities"
+msgstr ""
+
+#: desktop/qml/PackageCard.qml
+msgctxt "@info:status of an app"
+msgid "Installed"
 msgstr ""
 
 #: lib/core/job.cpp
@@ -784,6 +799,10 @@ msgstr ""
 msgid "the folder %1 couldn't be mounted without setuid."
 msgstr ""
 
+#: lib/sources/brew/jobs/listfeatured.cpp
+msgid "Homebrew couldn't say what its featured formulae are."
+msgstr ""
+
 #: lib/sources/brew/jobs/listinstalled.cpp
 msgid "Homebrew couldn't list what it has installed."
 msgstr ""
@@ -939,6 +958,7 @@ msgstr ""
 msgid "Installing %1 (%2) with Flatpak..."
 msgstr ""
 
+#: lib/sources/flatpak/jobs/listfeatured.cpp
 #: lib/sources/flatpak/jobs/listinstalled.cpp
 msgid "Flatpak couldn't list what it has installed."
 msgstr ""

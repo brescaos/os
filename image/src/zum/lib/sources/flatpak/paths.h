@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QString>
+#include <QSysInfo>
 
 namespace Flatpak
 {
@@ -19,6 +20,16 @@ struct Paths {
     // Where Flatpak keeps each remote's AppStream catalog, as
     // <remote>/<arch>/active/appstream.xml.
     QString appstreamFolder = QStringLiteral("/var/lib/flatpak/appstream");
+
+    // The remote's catalog, appstream.xml, and its icons, icons/<size>x<size>/,
+    // for this computer's architecture: Flatpak's name of it (Qt says arm64
+    // for aarch64).
+    QString activeAppstreamFolder() const
+    {
+        const QString architecture = QSysInfo::currentCpuArchitecture();
+        return appstreamFolder + u'/' + remote + u'/' + (architecture == u"arm64" ? QStringLiteral("aarch64") : architecture)
+            + u"/active";
+    }
 };
 
 }

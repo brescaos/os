@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 19:26+0000\n"
+"POT-Creation-Date: 2026-11-30 20:56+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -541,6 +541,16 @@ msgstr "Cerca, instal·la i actualitza apps i eines de terminal."
 msgid "run it as your user, not as root."
 msgstr "executa'l com el teu usuari, no com a root."
 
+#: desktop/qml/ExplorePage.qml
+msgctxt "@title:group"
+msgid "Featured"
+msgstr "Destacades"
+
+#: desktop/qml/ExplorePage.qml
+msgctxt "@title:group"
+msgid "Terminal Tools"
+msgstr "Eines de terminal"
+
 #: desktop/qml/Main.qml
 msgctxt "@title:window, %1 is the page's title"
 msgid "%1 — Zum"
@@ -629,6 +639,11 @@ msgstr "Actualitzacions"
 msgctxt "@action:inmenu"
 msgid "Utilities"
 msgstr "Utilitats"
+
+#: desktop/qml/PackageCard.qml
+msgctxt "@info:status of an app"
+msgid "Installed"
+msgstr "Instal·lada"
 
 #: lib/core/job.cpp
 msgid "cancelled."
@@ -829,6 +844,10 @@ msgstr "S'està muntant la carpeta %1..."
 msgid "the folder %1 couldn't be mounted without setuid."
 msgstr "no s'ha pogut muntar la carpeta %1 sense setuid."
 
+#: lib/sources/brew/jobs/listfeatured.cpp
+msgid "Homebrew couldn't say what its featured formulae are."
+msgstr "Homebrew no ha pogut dir quines són les seves fórmules destacades."
+
 #: lib/sources/brew/jobs/listinstalled.cpp
 msgid "Homebrew couldn't list what it has installed."
 msgstr "Homebrew no ha pogut llistar el que té instal·lat."
@@ -986,6 +1005,7 @@ msgstr "Consultant %1 a Flatpak..."
 msgid "Installing %1 (%2) with Flatpak..."
 msgstr "Instal·lant %1 (%2) amb Flatpak..."
 
+#: lib/sources/flatpak/jobs/listfeatured.cpp
 #: lib/sources/flatpak/jobs/listinstalled.cpp
 msgid "Flatpak couldn't list what it has installed."
 msgstr "Flatpak no ha pogut llistar el que té instal·lat."

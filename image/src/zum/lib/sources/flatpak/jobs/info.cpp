@@ -6,7 +6,6 @@
 
 #include <QFile>
 #include <QMap>
-#include <QSysInfo>
 #include <QTimer>
 #include <QXmlStreamReader>
 #include <QtConcurrentRun>
@@ -31,13 +30,6 @@ QMap<QString, QString> parseFields(const QString &printed)
         }
     }
     return fields;
-}
-
-// Flatpak's name of this computer's architecture: Qt says arm64 for aarch64.
-QString flatpakArchitecture()
-{
-    const QString architecture = QSysInfo::currentCpuArchitecture();
-    return architecture == u"arm64"_s ? u"aarch64"_s : architecture;
 }
 
 // The website (<url type="homepage">) of the component id in the AppStream
@@ -141,7 +133,7 @@ void InfoJob::findHomepage()
         Q_EMIT stepFinished(i18n("%1 looked up in Flatpak", m_package.id), true);
         succeed();
     });
-    const QString catalog = u"%1/%2/%3/active/appstream.xml"_s.arg(m_paths.appstreamFolder, remote, flatpakArchitecture());
+    const QString catalog = m_paths.activeAppstreamFolder() + u"/appstream.xml"_s;
     m_homepageWatcher.setFuture(QtConcurrent::run(readHomepage, catalog, m_package.id));
 }
 

@@ -6,8 +6,6 @@
 
 #include <KLocalizedString>
 
-#include <QFileInfo>
-
 using namespace Qt::StringLiterals;
 
 UsedSources usedSourcesOrExit(bool isBrewAsked, bool isFlatpakAsked)
@@ -32,7 +30,7 @@ UsedSources usedSourcesOrExit(bool isBrewAsked, bool isFlatpakAsked)
 
 bool isBrewInstalled()
 {
-    return QFileInfo::exists(Brew::Paths().brew());
+    return Brew::isInstalled();
 }
 
 QString sourceName(const QString &source)

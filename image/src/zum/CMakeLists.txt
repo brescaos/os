@@ -31,6 +31,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION.txt)
 # The library: what zum does, for its command line and, later, its app.
 add_library(zum-core STATIC
     lib/core/command.cpp
+    lib/core/featured.cpp
     lib/core/info.cpp
     lib/core/installed.cpp
     lib/core/job.cpp
@@ -42,6 +43,7 @@ add_library(zum-core STATIC
     lib/sources/brew/jobs/install.cpp
     lib/sources/brew/jobs/installformula.cpp
     lib/sources/brew/jobs/job.cpp
+    lib/sources/brew/jobs/listfeatured.cpp
     lib/sources/brew/jobs/listinstalled.cpp
     lib/sources/brew/jobs/search.cpp
     lib/sources/brew/jobs/uninstall.cpp
@@ -51,6 +53,7 @@ add_library(zum-core STATIC
     lib/sources/flatpak/apps.cpp
     lib/sources/flatpak/jobs/info.cpp
     lib/sources/flatpak/jobs/install.cpp
+    lib/sources/flatpak/jobs/listfeatured.cpp
     lib/sources/flatpak/jobs/listinstalled.cpp
     lib/sources/flatpak/jobs/search.cpp
     lib/sources/flatpak/jobs/uninstall.cpp
@@ -87,6 +90,8 @@ install(FILES systemd/var-opt-linuxbrew.mount systemd/zum-update.service systemd
 # profile, which does nothing without it.
 install(PROGRAMS brew/brew DESTINATION libexec/zum)
 install(FILES brew/homebrew.sh DESTINATION ${KDE_INSTALL_SYSCONFDIR}/profile.d)
+# The packages zum-desktop's Explore page shows.
+install(FILES config/featured.conf DESTINATION ${KDE_INSTALL_DATADIR}/zum)
 install(FILES cli/completion.bash DESTINATION ${KDE_INSTALL_DATADIR}/bash-completion/completions RENAME zum)
 
 # The app, zum-desktop, but its main(): its QML module, compiled in, for its
@@ -100,16 +105,21 @@ qt_add_qml_module(zum-desktop-ui
     SOURCES
         desktop/aboutdialog.cpp
         desktop/aboutdialog.h
+        desktop/featuredmodel.cpp
+        desktop/featuredmodel.h
     QML_FILES
         desktop/qml/Main.qml
         desktop/qml/ExplorePage.qml
         desktop/qml/InstalledPage.qml
         desktop/qml/UpdatesPage.qml
         desktop/qml/CategoryPage.qml
+        desktop/qml/PackageCard.qml
+    RESOURCES
+        desktop/qml/tool-mark.svg
 )
 # The QML type registration Qt generates includes aboutdialog.h by its name.
 target_include_directories(zum-desktop-ui PRIVATE desktop)
-target_link_libraries(zum-desktop-ui PUBLIC Qt6::Quick Qt6::Widgets KF6::CoreAddons KF6::I18n KF6::I18nQml KF6::XmlGui)
+target_link_libraries(zum-desktop-ui PUBLIC zum-core Qt6::Quick Qt6::Widgets KF6::CoreAddons KF6::I18n KF6::I18nQml KF6::XmlGui)
 
 add_executable(zum-desktop desktop/main.cpp)
 target_compile_definitions(zum-desktop PRIVATE ZUM_VERSION="${ZUM_VERSION}")
