@@ -1,6 +1,7 @@
 // zum-desktop's window: it opens on Explore, every entry of the sidebar
 // shows its page, titled as the entry, and titles the window, and without a
-// global menu (offscreen) the window has its own, with File > Quit.
+// global menu (offscreen) the window has its own, with File > Quit and
+// Help > About Zum.
 import QtQuick
 import QtTest
 import com.brescaos.zum
@@ -48,11 +49,14 @@ TestCase {
         verify(!findChild(window.globalDrawer.contentItem, "explore").checked);
     }
 
-    function test_windowMenuHasQuit() {
+    function test_windowMenus() {
         const window = createWindow();
         const quit = findChild(window.menuBar, "quit");
         verify(quit, "File > Quit is missing from the window's menu bar");
         compare(quit.text, "&Quit");
         compare(quit.action.shortcut, StandardKey.Quit);
+        const about = findChild(window.menuBar, "about");
+        verify(about, "Help > About Zum is missing from the window's menu bar");
+        compare(about.text, "&About Zum");
     }
 }

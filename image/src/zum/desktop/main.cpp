@@ -1,10 +1,12 @@
 // zum-desktop, zum's app: the window to find, install and update apps and
 // terminal tools (README.md).
+#include <KAboutData>
 #include <KLocalizedQmlContext>
 #include <KLocalizedString>
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QtQml/qqmlextensionplugin.h>
@@ -29,9 +31,18 @@ int main(int argc, char *argv[])
     // QApplication, not QGuiApplication: Plasma's platform theme then gives the
     // window the user's colour scheme and follows it when it changes.
     QApplication app(argc, argv);
-    QApplication::setApplicationVersion(QStringLiteral(ZUM_VERSION));
-    // Also the window's icon: KWin takes it from the .desktop file.
-    QApplication::setDesktopFileName(u"com.brescaos.zum"_s);
+
+    // What Help > About Zum shows (aboutdialog.h); it also sets the
+    // application's name, version and .desktop file, which gives the window
+    // its icon: KWin takes it from there.
+    KAboutData aboutData(u"zum-desktop"_s, i18n("Zum"), QStringLiteral(ZUM_VERSION), i18n("Software Manager"),
+                         KAboutLicense::GPL_V3, u"© 2026 BrescaOS"_s);
+    aboutData.setLicense(KAboutLicense::GPL_V3, KAboutLicense::OrLaterVersions);
+    aboutData.setHomepage(u"https://www.brescaos.com"_s);
+    aboutData.setBugAddress("https://github.com/brescaos/os/issues");
+    aboutData.setDesktopFileName(u"com.brescaos.zum"_s);
+    aboutData.setProgramLogo(QIcon::fromTheme(u"com.brescaos.zum"_s));
+    KAboutData::setApplicationData(aboutData);
 
     QCommandLineParser parser;
     parser.setApplicationDescription(i18n("Find, install and update apps and terminal tools."));

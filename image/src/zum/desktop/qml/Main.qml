@@ -82,6 +82,16 @@ Kirigami.ApplicationWindow {
                     onTriggered: Qt.quit()
                 }
             }
+
+            Platform.Menu {
+                title: KI18n.i18nc("@title:menu", "&Help")
+
+                Platform.MenuItem {
+                    text: KI18n.i18nc("@action:inmenu", "&About Zum")
+                    icon.name: "com.brescaos.zum"
+                    onTriggered: AboutDialog.open(root)
+                }
+            }
         }
     }
 
@@ -99,6 +109,17 @@ Kirigami.ApplicationWindow {
                         shortcut: StandardKey.Quit
                         onTriggered: Qt.quit()
                     }
+                }
+            }
+
+            QQC2.Menu {
+                title: KI18n.i18nc("@title:menu", "&Help")
+
+                QQC2.MenuItem {
+                    objectName: "about"
+                    text: KI18n.i18nc("@action:inmenu", "&About Zum")
+                    icon.name: "com.brescaos.zum"
+                    onTriggered: AboutDialog.open(root)
                 }
             }
         }

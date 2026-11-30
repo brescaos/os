@@ -177,6 +177,11 @@ add_test(NAME desktopqmltest COMMAND desktopqmltest)
 set_tests_properties(desktopqmltest PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DBUS_SESSION_BUS_ADDRESS=disabled:;LANGUAGE=en")
 
+# Its Help > About Zum, offscreen.
+ecm_add_test(desktop/aboutdialogtest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME aboutdialogtest)
+set_tests_properties(aboutdialogtest PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DBUS_SESSION_BUS_ADDRESS=disabled:;LANGUAGE=en")
+
 # zum-desktop refuses root; only when the tests run as root (the CI's container).
 add_test(NAME desktop-root COMMAND sh -c "[ \"$(id -u)\" -eq 0 ] || exit 77; exec \"$0\"" $<TARGET_FILE:zum-desktop>)
 set_tests_properties(desktop-root PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77

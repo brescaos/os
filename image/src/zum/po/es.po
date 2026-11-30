@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 19:19+0000\n"
+"POT-Creation-Date: 2026-11-30 19:26+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -516,11 +516,11 @@ msgstr "Uso: zum update [opciones]"
 msgid "run it with sudo: sudo zum update"
 msgstr "ejecútalo con sudo: sudo zum update"
 
-#: desktop/com.brescaos.zum.desktop.in
+#: desktop/com.brescaos.zum.desktop.in desktop/main.cpp
 msgid "Zum"
 msgstr "Zum"
 
-#: desktop/com.brescaos.zum.desktop.in
+#: desktop/com.brescaos.zum.desktop.in desktop/main.cpp
 msgid "Software Manager"
 msgstr "Gestor de software"
 
@@ -546,9 +546,19 @@ msgid "%1 — Zum"
 msgstr "%1 — Zum"
 
 #: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "&About Zum"
+msgstr "&Acerca de Zum"
+
+#: desktop/qml/Main.qml
 msgctxt "@title:menu"
 msgid "&File"
 msgstr "&Archivo"
+
+#: desktop/qml/Main.qml
+msgctxt "@title:menu"
+msgid "&Help"
+msgstr "Ay&uda"
 
 #: desktop/qml/Main.qml
 msgctxt "@action:inmenu"

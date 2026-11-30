@@ -17,7 +17,7 @@ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 include(KDEInstallDirs)
 
 find_package(Qt6 6.6 REQUIRED COMPONENTS Core Concurrent Quick QuickControls2 Widgets)
-find_package(KF6 6.0 REQUIRED COMPONENTS CoreAddons I18n)
+find_package(KF6 6.0 REQUIRED COMPONENTS CoreAddons I18n XmlGui)
 
 qt_policy(SET QTP0001 NEW)
 qt_policy(SET QTP0004 NEW)
@@ -97,6 +97,9 @@ qt_add_qml_module(zum-desktop-ui
     URI com.brescaos.zum
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/com/brescaos/zum
     VERSION 1.0
+    SOURCES
+        desktop/aboutdialog.cpp
+        desktop/aboutdialog.h
     QML_FILES
         desktop/qml/Main.qml
         desktop/qml/ExplorePage.qml
@@ -104,7 +107,9 @@ qt_add_qml_module(zum-desktop-ui
         desktop/qml/UpdatesPage.qml
         desktop/qml/CategoryPage.qml
 )
-target_link_libraries(zum-desktop-ui PUBLIC Qt6::Quick KF6::I18n KF6::I18nQml)
+# The QML type registration Qt generates includes aboutdialog.h by its name.
+target_include_directories(zum-desktop-ui PRIVATE desktop)
+target_link_libraries(zum-desktop-ui PUBLIC Qt6::Quick Qt6::Widgets KF6::CoreAddons KF6::I18n KF6::I18nQml KF6::XmlGui)
 
 add_executable(zum-desktop desktop/main.cpp)
 target_compile_definitions(zum-desktop PRIVATE ZUM_VERSION="${ZUM_VERSION}")
