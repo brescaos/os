@@ -5,6 +5,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import Qt.labs.platform as Platform
 import org.kde.kirigami as Kirigami
 import org.kde.ki18n
 
@@ -64,6 +65,44 @@ Kirigami.ApplicationWindow {
     minimumHeight: Kirigami.Units.gridUnit * 20
 
     Component.onCompleted: open(currentEntry)
+
+    // The app's menus: in Plasma's global menu (Hexa's top bar) when there's
+    // one, as Dolphin's, else in the window. Only one is loaded, so each
+    // shortcut is registered once.
+    Loader {
+        active: Kirigami.Settings.hasPlatformMenuBar
+        sourceComponent: Platform.MenuBar {
+            Platform.Menu {
+                title: KI18n.i18nc("@title:menu", "&File")
+
+                Platform.MenuItem {
+                    text: KI18n.i18nc("@action:inmenu", "&Quit")
+                    icon.name: "application-exit"
+                    shortcut: StandardKey.Quit
+                    onTriggered: Qt.quit()
+                }
+            }
+        }
+    }
+
+    menuBar: Loader {
+        active: !Kirigami.Settings.hasPlatformMenuBar
+        sourceComponent: QQC2.MenuBar {
+            QQC2.Menu {
+                title: KI18n.i18nc("@title:menu", "&File")
+
+                QQC2.MenuItem {
+                    objectName: "quit"
+                    action: QQC2.Action {
+                        text: KI18n.i18nc("@action:inmenu", "&Quit")
+                        icon.name: "application-exit"
+                        shortcut: StandardKey.Quit
+                        onTriggered: Qt.quit()
+                    }
+                }
+            }
+        }
+    }
 
     // Its entries drawn here, not as actions: Kirigami's sections give their
     // title an icon's room and their entries another indent and height.
