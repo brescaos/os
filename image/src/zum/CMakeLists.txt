@@ -125,6 +125,7 @@ qt_add_qml_module(zum-desktop-ui
         desktop/qml/AppPage.qml
         desktop/qml/ToolPage.qml
         desktop/qml/Screenshots.qml
+        desktop/qml/Skeleton.qml
         desktop/qml/Permissions.qml
     RESOURCES
         desktop/qml/tool-mark.svg

@@ -1,7 +1,7 @@
 // An app's screenshots, in a row that scrolls sideways, all as tall, each as
 // wide as its proportions make it, never cropped or stretched, the first at
 // the content's left edge. While they're unknown, and each until its image
-// arrives, a 16:9 skeleton in its place, a rectangle pulsing softly. One
+// arrives, a 16:9 skeleton in its place (Skeleton.qml). One
 // that can't be downloaded hides; with none, the whole row.
 pragma ComponentBehavior: Bound
 
@@ -16,33 +16,6 @@ Item {
 
     // How many skeletons show while it isn't known how many there are.
     readonly property int skeletonCount: 3
-
-    // A placeholder for an image on its way: still, where the user turned
-    // animations off.
-    component Skeleton: Rectangle {
-        id: skeleton
-
-        radius: Kirigami.Units.cornerRadius
-        color: Kirigami.Theme.textColor
-        opacity: 0.08
-
-        SequentialAnimation on opacity {
-            running: skeleton.visible && Kirigami.Units.longDuration > 0
-            loops: Animation.Infinite
-
-            NumberAnimation {
-                to: 0.16
-                duration: Kirigami.Units.veryLongDuration * 2
-                easing.type: Easing.InOutQuad
-            }
-
-            NumberAnimation {
-                to: 0.08
-                duration: Kirigami.Units.veryLongDuration * 2
-                easing.type: Easing.InOutQuad
-            }
-        }
-    }
 
     objectName: "screenshots"
     implicitHeight: Kirigami.Units.gridUnit * 12

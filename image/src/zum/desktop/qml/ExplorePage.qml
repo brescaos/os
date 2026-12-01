@@ -5,7 +5,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.ki18n
@@ -27,12 +26,6 @@ ContentPage {
         Kirigami.Heading {
             level: 2
             text: section.title
-        }
-
-        QQC2.BusyIndicator {
-            Layout.alignment: Qt.AlignHCenter
-            visible: section.packages.isLoading
-            running: visible
         }
 
         Kirigami.InlineMessage {
@@ -62,6 +55,21 @@ ContentPage {
 
             Layout.fillWidth: true
             spacing: Kirigami.Units.largeSpacing
+
+            // While they load, two full rows of skeleton cards.
+            Repeater {
+                model: section.packages.isLoading ? grid.columns * 2 : 0
+                delegate: PackageCard {
+                    width: grid.cardWidth
+                    height: grid.cardHeight
+                    isSkeleton: true
+                    packageId: ""
+                    name: ""
+                    description: ""
+                    iconSource: ""
+                    isInstalled: false
+                }
+            }
 
             Repeater {
                 id: cards

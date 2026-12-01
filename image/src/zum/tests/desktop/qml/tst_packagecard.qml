@@ -1,5 +1,5 @@
 // A package's card: its icon, or a tile where its source has none, whether
-// it's installed, and a click that says so.
+// it's installed, a click that says so, and its skeleton.
 import QtQuick
 import QtTest
 import com.brescaos.zum
@@ -47,6 +47,22 @@ TestCase {
         const card = createCard({ iconSource: testCase.iconFile, isInstalled: true });
         tryVerify(() => !findChild(card, "tile").visible);
         verify(findChild(card, "installed").visible);
+    }
+
+    function test_skeletonShowsAShapeForEachPart() {
+        const card = createCard({ isSkeleton: true });
+        verify(findChild(card, "iconSkeleton").visible);
+        verify(findChild(card, "nameSkeleton").visible);
+        verify(findChild(card, "descriptionSkeleton").visible);
+        verify(!findChild(card, "tile").visible);
+        verify(!findChild(card, "installed").visible);
+    }
+
+    function test_cardShowsNoSkeleton() {
+        const card = createCard({});
+        verify(!findChild(card, "iconSkeleton").visible);
+        verify(!findChild(card, "nameSkeleton").visible);
+        verify(!findChild(card, "descriptionSkeleton").visible);
     }
 
     function test_clickEmitsClicked() {
