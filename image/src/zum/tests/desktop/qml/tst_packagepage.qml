@@ -1,6 +1,6 @@
 // A package's pages: titled as the package, with what the card that opens
 // them has; a terminal tool's marked as one, and an app's not, which has
-// its screenshots and permissions instead.
+// its screenshots and permissions instead; skeletons while it loads.
 import QtQuick
 import QtTest
 import com.brescaos.zum
@@ -46,6 +46,21 @@ TestCase {
         const status = findChild(page, "status");
         verify(status.visible);
         compare(status.opacity, 0);
+    }
+
+    function test_skeletonsWhileLoading() {
+        const page = createPage(toolPageComponent, {
+            source: "brew",
+            packageId: "missing",
+            name: "missing",
+            description: "A formula Homebrew doesn't have",
+            iconSource: "",
+        });
+        compare(findChild(page, "statusSkeleton").visible, page.details.isLoading);
+        compare(findChild(page, "columnsSkeleton").visible, page.details.isLoading);
+        tryVerify(() => !page.details.isLoading);
+        verify(!findChild(page, "statusSkeleton").visible);
+        verify(!findChild(page, "columnsSkeleton").visible);
     }
 
     function test_toolPage() {

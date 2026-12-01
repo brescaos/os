@@ -2,7 +2,9 @@
 // and description, as the card that opens it has them, then, once its
 // source has said (PackageDetails), whether it's installed, About (its full
 // description, else its one-line one) and the rest, a field each, those it
-// doesn't say left out, the website last, a link. Titled as the package;
+// doesn't say left out, the website last, a link; until it has, a
+// Skeleton.qml for each of those: the badge, About's heading and lines and
+// the fields' labels and values, where they'll be. Titled as the package;
 // the window's back button returns to where it was opened.
 pragma ComponentBehavior: Bound
 
@@ -46,6 +48,20 @@ ContentPage {
         { label: KI18n.i18nc("@label", "Dependencies:"), value: page.details.dependencies.join("\n") },
         { label: KI18n.i18nc("@label", "Source:"), value: page.source === "brew" ? "Homebrew" : "Flatpak" },
     ].filter(field => field.value !== "")
+
+    // A line of text on its way: empty, but a line tall, a Skeleton.qml
+    // filling widthFraction of it.
+    component LineSkeleton: QQC2.Label {
+        id: line
+
+        property real widthFraction: 1
+
+        Skeleton {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width * line.widthFraction
+            height: parent.height * 0.7
+        }
+    }
 
     title: page.name
 
@@ -112,17 +128,32 @@ ContentPage {
                     opacity: 0.7
                 }
 
-                Badge {
-                    objectName: "status"
+                // The badge, and its skeleton over it while that's unknown.
+                Item {
                     Layout.topMargin: Kirigami.Units.smallSpacing
-                    // Transparent, not hidden, when it isn't installed or
-                    // while that's unknown: its room stays, so the name and
-                    // description don't move when it shows.
-                    opacity: page.details.isInstalled ? 1 : 0
-                    text: page.details.isUpdateAvailable ? KI18n.i18nc("@info:status of an app", "Update available")
-                                                         : KI18n.i18nc("@info:status of an app", "Installed")
-                    textColor: page.details.isUpdateAvailable ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.positiveTextColor
-                    iconName: page.details.isUpdateAvailable ? "download" : "checkmark"
+                    implicitWidth: status.implicitWidth
+                    implicitHeight: status.implicitHeight
+
+                    Badge {
+                        id: status
+                        objectName: "status"
+                        anchors.fill: parent
+                        // Transparent, not hidden, when it isn't installed or
+                        // while that's unknown: its room stays, so the name and
+                        // description don't move when it shows.
+                        opacity: page.details.isInstalled ? 1 : 0
+                        text: page.details.isUpdateAvailable ? KI18n.i18nc("@info:status of an app", "Update available")
+                                                             : KI18n.i18nc("@info:status of an app", "Installed")
+                        textColor: page.details.isUpdateAvailable ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.positiveTextColor
+                        iconName: page.details.isUpdateAvailable ? "download" : "checkmark"
+                    }
+
+                    Skeleton {
+                        objectName: "statusSkeleton"
+                        anchors.fill: parent
+                        visible: page.details.isLoading
+                        radius: height / 2
+                    }
                 }
             }
         }
@@ -131,12 +162,6 @@ ContentPage {
             id: sectionsLayout
             Layout.fillWidth: true
             spacing: Kirigami.Units.gridUnit
-        }
-
-        QQC2.BusyIndicator {
-            Layout.alignment: Qt.AlignHCenter
-            visible: page.details.isLoading
-            running: visible
         }
 
         Kirigami.InlineMessage {
@@ -254,6 +279,78 @@ ContentPage {
                         // Kirigami centers a link in its width; the values are left.
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
+                    }
+                }
+            }
+        }
+
+        // The columns' skeleton while its source hasn't said: About's
+        // heading and lines, and the fields' labels and values, placed as
+        // the columns place them where About has a text.
+        Item {
+            id: columnsSkeleton
+
+            readonly property bool isWide: page.width > Kirigami.Units.gridUnit * 40
+
+            objectName: "columnsSkeleton"
+            Layout.fillWidth: true
+            implicitHeight: columnsSkeleton.isWide ? Math.max(aboutSkeleton.implicitHeight, fieldsSkeleton.implicitHeight)
+                : aboutSkeleton.implicitHeight + Kirigami.Units.gridUnit + fieldsSkeleton.implicitHeight
+            visible: page.details.isLoading
+
+            ColumnLayout {
+                id: aboutSkeleton
+                width: columnsSkeleton.isWide ? (columnsSkeleton.width - columns.spacing) * 16 / 26 : columnsSkeleton.width
+                spacing: Kirigami.Units.largeSpacing
+
+                Kirigami.Heading {
+                    level: 2
+
+                    Skeleton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Kirigami.Units.gridUnit * 5
+                        height: parent.height * 0.7
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 0
+
+                    Repeater {
+                        model: [1, 1, 1, 0.9, 0.6]
+                        delegate: LineSkeleton {
+                            required property real modelData
+                            Layout.fillWidth: true
+                            lineHeight: 1.2
+                            widthFraction: modelData
+                        }
+                    }
+                }
+            }
+
+            ColumnLayout {
+                id: fieldsSkeleton
+                x: columnsSkeleton.isWide ? aboutSkeleton.width + columns.spacing : 0
+                y: columnsSkeleton.isWide ? 0 : aboutSkeleton.implicitHeight + Kirigami.Units.gridUnit
+                width: columnsSkeleton.isWide ? columnsSkeleton.width - aboutSkeleton.width - columns.spacing : columnsSkeleton.width
+                spacing: Kirigami.Units.smallSpacing
+
+                Repeater {
+                    model: 4
+                    delegate: RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Kirigami.Units.gridUnit
+
+                        LineSkeleton {
+                            Layout.preferredWidth: Kirigami.Units.gridUnit * 5
+                            widthFraction: 0.8
+                        }
+
+                        LineSkeleton {
+                            Layout.fillWidth: true
+                            widthFraction: 0.6
+                        }
                     }
                 }
             }
