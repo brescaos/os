@@ -104,6 +104,10 @@ T.Button {
                     Layout.preferredHeight: controlRoot.icon.height > 0 ? controlRoot.icon.height : Kirigami.Units.iconSizes.small
                     visible: controlRoot.display !== T.AbstractButton.TextOnly && source !== ""
                     source: controlRoot.icon.name !== "" ? controlRoot.icon.name : controlRoot.icon.source
+                    // A mask, so it's in the selection's text color, as the
+                    // text, whatever colors the icon has: a theme's icon
+                    // kept the text color (white on Hexa Dark).
+                    isMask: true
                     color: Kirigami.Theme.highlightedTextColor
                 }
 

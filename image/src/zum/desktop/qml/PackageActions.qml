@@ -1,4 +1,4 @@
-// A package's actions, at the right of its page's header (PackagePage.qml):
+// A package's actions, at the right of its name on its page (PackagePage.qml):
 // once it's known whether it's installed, Install if it isn't, Uninstall if
 // it is; until then, a Skeleton.qml as big as Install. No function yet.
 import QtQuick

@@ -1,6 +1,6 @@
 // What every package's page shows, AppPage's and ToolPage's: its icon, name
 // and description, as the card that opens it has them, its actions at the
-// right (PackageActions.qml), then, once its
+// right of the name (PackageActions.qml), then, once its
 // source has said (PackageDetails), whether it's installed, About (its full
 // description, else its one-line one) and the rest, a field each, those it
 // doesn't say left out, the website last, a link; until it has, a
@@ -119,6 +119,15 @@ ContentPage {
                     Item {
                         Layout.fillWidth: true
                     }
+
+                    // Centered on the name. None if what it is can't be
+                    // known.
+                    PackageActions {
+                        Layout.alignment: Qt.AlignVCenter
+                        visible: page.details.errorText === ""
+                        isLoading: page.details.isLoading
+                        isInstalled: page.details.isInstalled
+                    }
                 }
 
                 QQC2.Label {
@@ -158,13 +167,6 @@ ContentPage {
                 }
             }
 
-            // None if what it is can't be known.
-            PackageActions {
-                Layout.alignment: Qt.AlignTop
-                visible: page.details.errorText === ""
-                isLoading: page.details.isLoading
-                isInstalled: page.details.isInstalled
-            }
         }
 
         ColumnLayout {
