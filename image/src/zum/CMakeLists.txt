@@ -124,6 +124,7 @@ qt_add_qml_module(zum-desktop-ui
         desktop/qml/Badge.qml
         desktop/qml/PackagePage.qml
         desktop/qml/AppPage.qml
+        desktop/qml/PackageActions.qml
         desktop/qml/ToolPage.qml
         desktop/qml/Screenshots.qml
         desktop/qml/Skeleton.qml

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 19:13+0000\n"
+"POT-Creation-Date: 2026-12-01 20:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -513,18 +513,8 @@ msgid "Terminal Tools"
 msgstr ""
 
 #: desktop/qml/InstalledPage.qml
-msgctxt "@info %1 is the kind of package, %2 its version"
-msgid "%1 · %2"
-msgstr ""
-
-#: desktop/qml/InstalledPage.qml
 msgctxt "@item:inlistbox which packages show"
 msgid "All"
-msgstr ""
-
-#: desktop/qml/InstalledPage.qml
-msgctxt "@info kind of package"
-msgid "App"
 msgstr ""
 
 #: desktop/qml/InstalledPage.qml
@@ -567,12 +557,22 @@ msgctxt "@title:group, %1 is how many"
 msgid "Terminal Tools · %1"
 msgstr ""
 
-#: desktop/qml/InstalledPage.qml
+#: desktop/qml/InstalledRow.qml
+msgctxt "@info %1 is the kind of package, %2 its version"
+msgid "%1 · %2"
+msgstr ""
+
+#: desktop/qml/InstalledRow.qml
+msgctxt "@info kind of package"
+msgid "App"
+msgstr ""
+
+#: desktop/qml/InstalledRow.qml
 msgctxt "@info kind of package"
 msgid "Terminal tool"
 msgstr ""
 
-#: desktop/qml/InstalledPage.qml
+#: desktop/qml/InstalledRow.qml desktop/qml/PackageActions.qml
 msgctxt "@action:button"
 msgid "Uninstall"
 msgstr ""
@@ -664,6 +664,11 @@ msgstr ""
 #: desktop/qml/Main.qml
 msgctxt "@action:inmenu"
 msgid "Utilities"
+msgstr ""
+
+#: desktop/qml/PackageActions.qml
+msgctxt "@action:button"
+msgid "Install"
 msgstr ""
 
 #: desktop/qml/PackageCard.qml desktop/qml/PackagePage.qml

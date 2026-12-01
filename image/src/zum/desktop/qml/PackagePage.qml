@@ -1,5 +1,6 @@
 // What every package's page shows, AppPage's and ToolPage's: its icon, name
-// and description, as the card that opens it has them, then, once its
+// and description, as the card that opens it has them, its actions at the
+// right (PackageActions.qml), then, once its
 // source has said (PackageDetails), whether it's installed, About (its full
 // description, else its one-line one) and the rest, a field each, those it
 // doesn't say left out, the website last, a link; until it has, a
@@ -155,6 +156,14 @@ ContentPage {
                         radius: height / 2
                     }
                 }
+            }
+
+            // None if what it is can't be known.
+            PackageActions {
+                Layout.alignment: Qt.AlignTop
+                visible: page.details.errorText === ""
+                isLoading: page.details.isLoading
+                isInstalled: page.details.isInstalled
             }
         }
 

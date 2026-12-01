@@ -1,6 +1,7 @@
 // A package's pages: titled as the package, with what the card that opens
-// them has; a terminal tool's marked as one, and an app's not, which has
-// its screenshots and permissions instead; skeletons while it loads.
+// them has and its actions; a terminal tool's marked as one, and an app's
+// not, which has its screenshots and permissions instead; skeletons while
+// it loads.
 import QtQuick
 import QtTest
 import com.brescaos.zum
@@ -42,6 +43,7 @@ TestCase {
         verify(!findChild(page, "kind").visible);
         verify(findChild(page, "screenshots"));
         verify(findChild(page, "permissions"));
+        verify(findChild(page, "actions"));
         // Not known to be installed: the badge keeps its room, transparent.
         const status = findChild(page, "status");
         verify(status.visible);
@@ -76,5 +78,6 @@ TestCase {
         verify(findChild(page, "kind").visible);
         verify(!findChild(page, "screenshots"));
         verify(!findChild(page, "permissions"));
+        verify(findChild(page, "actions"));
     }
 }
