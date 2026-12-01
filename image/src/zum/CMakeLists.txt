@@ -107,6 +107,8 @@ qt_add_qml_module(zum-desktop-ui
         desktop/aboutdialog.h
         desktop/featuredmodel.cpp
         desktop/featuredmodel.h
+        desktop/packagedetails.cpp
+        desktop/packagedetails.h
     QML_FILES
         desktop/qml/Main.qml
         desktop/qml/ExplorePage.qml
@@ -114,10 +116,15 @@ qt_add_qml_module(zum-desktop-ui
         desktop/qml/UpdatesPage.qml
         desktop/qml/CategoryPage.qml
         desktop/qml/PackageCard.qml
+        desktop/qml/PackageIcon.qml
+        desktop/qml/Badge.qml
+        desktop/qml/PackagePage.qml
+        desktop/qml/AppPage.qml
+        desktop/qml/ToolPage.qml
     RESOURCES
         desktop/qml/tool-mark.svg
 )
-# The QML type registration Qt generates includes aboutdialog.h by its name.
+# The QML type registration Qt generates includes its headers by their names.
 target_include_directories(zum-desktop-ui PRIVATE desktop)
 target_link_libraries(zum-desktop-ui PUBLIC zum-core Qt6::Quick Qt6::Widgets KF6::CoreAddons KF6::I18n KF6::I18nQml KF6::XmlGui)
 

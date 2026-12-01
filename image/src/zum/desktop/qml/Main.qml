@@ -1,5 +1,7 @@
 // zum-desktop's window: the sidebar (the search field, the sections and the
-// categories) and the page of the entry chosen, which gives the window its title.
+// categories) and the page of the entry chosen, or the one opened from it (a
+// package's), one at a time, with a back button; the page shown gives the
+// window its title.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -58,11 +60,14 @@ Kirigami.ApplicationWindow {
         onClicked: root.open(modelData)
     }
 
-    title: KI18n.i18nc("@title:window, %1 is the page's title", "%1 — Zum", currentEntry.text)
+    title: KI18n.i18nc("@title:window, %1 is the page's title", "%1 — Zum", pageStack.currentItem?.title ?? "")
     width: Kirigami.Units.gridUnit * 60
     height: Kirigami.Units.gridUnit * 40
     minimumWidth: Kirigami.Units.gridUnit * 22
     minimumHeight: Kirigami.Units.gridUnit * 20
+
+    // A page opened from another takes its place, not a column beside it.
+    pageStack.columnView.columnResizeMode: Kirigami.ColumnView.SingleColumn
 
     Component.onCompleted: open(currentEntry)
 

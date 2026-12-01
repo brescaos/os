@@ -1,9 +1,11 @@
 // zum-desktop's window: it opens on Explore, every entry of the sidebar
 // shows its page, titled as the entry, and titles the window, and without a
 // global menu (offscreen) the window has its own, with File > Quit and
-// Help > About Zum.
+// Help > About Zum; a page opened from another takes its place, titles the
+// window, and an entry of the sidebar goes back to its own.
 import QtQuick
 import QtTest
+import org.kde.kirigami as Kirigami
 import com.brescaos.zum
 
 TestCase {
@@ -13,6 +15,14 @@ TestCase {
     Component {
         id: mainComponent
         Main {}
+    }
+
+    // A page opened from Explore, as a package's.
+    Component {
+        id: openedPageComponent
+        Kirigami.Page {
+            title: "Kate"
+        }
     }
 
     function createWindow() {
@@ -47,6 +57,19 @@ TestCase {
         compare(window.title, data.title + " — Zum");
         verify(entry.checked);
         verify(!findChild(window.globalDrawer.contentItem, "explore").checked);
+    }
+
+    function test_pageOpenedFromAnotherTakesItsPlace() {
+        const window = createWindow();
+        window.pageStack.push(openedPageComponent);
+        compare(window.pageStack.depth, 2);
+        compare(window.pageStack.currentItem.title, "Kate");
+        compare(window.title, "Kate — Zum");
+        verify(findChild(window.globalDrawer.contentItem, "explore").checked);
+
+        mouseClick(findChild(window.globalDrawer.contentItem, "installed"));
+        compare(window.pageStack.depth, 1);
+        compare(window.title, "Installed — Zum");
     }
 
     function test_windowMenus() {

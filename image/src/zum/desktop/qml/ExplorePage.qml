@@ -1,6 +1,8 @@
 // Apps and terminal tools to discover: today the featured ones of each
 // source (featured.conf), Flatpak's apps, then Homebrew's tools if it's
-// installed. Its title comes from its entry in the sidebar (Main.qml).
+// installed; a card opens its package's page over it, an app's (AppPage.qml)
+// or a terminal tool's (ToolPage.qml). Its title comes from its entry in
+// the sidebar (Main.qml).
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -69,8 +71,17 @@ Kirigami.ScrollablePage {
                 id: cards
                 model: section.packages
                 delegate: PackageCard {
+                    id: card
+
                     width: grid.cardWidth
                     height: grid.cardHeight
+                    onClicked: Kirigami.PageStack.push(Qt.resolvedUrl(section.packages.source === "brew" ? "ToolPage.qml" : "AppPage.qml"), {
+                        source: section.packages.source,
+                        packageId: card.packageId,
+                        name: card.name,
+                        description: card.description,
+                        iconSource: card.iconSource,
+                    })
                 }
             }
         }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 20:56+0000\n"
+"POT-Creation-Date: 2026-12-01 18:17+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -639,10 +639,70 @@ msgctxt "@action:inmenu"
 msgid "Utilities"
 msgstr "Utilidades"
 
-#: desktop/qml/PackageCard.qml
+#: desktop/qml/PackageCard.qml desktop/qml/PackagePage.qml
 msgctxt "@info:status of an app"
 msgid "Installed"
 msgstr "Instalada"
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@label"
+msgid "Dependencies:"
+msgstr "Dependencias:"
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@label"
+msgid "Download size:"
+msgstr "Tamaño de descarga:"
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@label"
+msgid "Installed:"
+msgstr "Instalada:"
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@label"
+msgid "License:"
+msgstr "Licencia:"
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@info not installed"
+msgid "No"
+msgstr "No"
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@label"
+msgid "Source:"
+msgstr "Origen:"
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@info:status of an app"
+msgid "Update available"
+msgstr "Actualización disponible"
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@label"
+msgid "Version:"
+msgstr "Versión:"
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@action:button"
+msgid "Website"
+msgstr "Sitio web"
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@info installed"
+msgid "Yes"
+msgstr "Sí"
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@info installed, %1 is its version"
+msgid "Yes (%1)"
+msgstr "Sí (%1)"
+
+#: desktop/qml/ToolPage.qml
+msgctxt "@info:status kind of package"
+msgid "Terminal tool"
+msgstr "Herramienta de terminal"
 
 #: lib/core/job.cpp
 msgid "cancelled."

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 20:56+0000\n"
+"POT-Creation-Date: 2026-12-01 18:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -601,9 +601,69 @@ msgctxt "@action:inmenu"
 msgid "Utilities"
 msgstr ""
 
-#: desktop/qml/PackageCard.qml
+#: desktop/qml/PackageCard.qml desktop/qml/PackagePage.qml
 msgctxt "@info:status of an app"
 msgid "Installed"
+msgstr ""
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@label"
+msgid "Dependencies:"
+msgstr ""
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@label"
+msgid "Download size:"
+msgstr ""
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@label"
+msgid "Installed:"
+msgstr ""
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@label"
+msgid "License:"
+msgstr ""
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@info not installed"
+msgid "No"
+msgstr ""
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@label"
+msgid "Source:"
+msgstr ""
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@info:status of an app"
+msgid "Update available"
+msgstr ""
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@label"
+msgid "Version:"
+msgstr ""
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@action:button"
+msgid "Website"
+msgstr ""
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@info installed"
+msgid "Yes"
+msgstr ""
+
+#: desktop/qml/PackagePage.qml
+msgctxt "@info installed, %1 is its version"
+msgid "Yes (%1)"
+msgstr ""
+
+#: desktop/qml/ToolPage.qml
+msgctxt "@info:status kind of package"
+msgid "Terminal tool"
 msgstr ""
 
 #: lib/core/job.cpp

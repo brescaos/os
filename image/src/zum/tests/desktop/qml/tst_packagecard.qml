@@ -1,5 +1,5 @@
-// A package's card: its icon where its source has one, else a tile made from
-// its id, the same color for the same id; and whether it's installed.
+// A package's card: its icon, or a tile where its source has none, whether
+// it's installed, and a click that says so.
 import QtQuick
 import QtTest
 import com.brescaos.zum
@@ -17,6 +17,11 @@ TestCase {
         PackageCard {}
     }
 
+    SignalSpy {
+        id: clickedSpy
+        signalName: "clicked"
+    }
+
     function createCard(properties) {
         const card = createTemporaryObject(cardComponent, testCase, Object.assign({
             packageId: "git",
@@ -31,9 +36,7 @@ TestCase {
 
     function test_withoutAnIconShowsATile() {
         const card = createCard({});
-        const tile = findChild(card, "tile");
-        verify(tile.visible);
-        compare(tile.color, card.tileColor("git"));
+        verify(findChild(card, "tile").visible);
         verify(!findChild(card, "installed").visible);
     }
 
@@ -43,9 +46,11 @@ TestCase {
         verify(findChild(card, "installed").visible);
     }
 
-    function test_tileColorDependsOnlyOnTheId() {
+    function test_clickEmitsClicked() {
         const card = createCard({});
-        compare(card.tileColor("git"), card.tileColor("git"));
-        verify(card.tileColor("git") !== card.tileColor("htop"));
+        clickedSpy.clear();
+        clickedSpy.target = card;
+        mouseClick(card);
+        compare(clickedSpy.count, 1);
     }
 }

@@ -1,0 +1,103 @@
+#include "packagedetails.h"
+
+#include "../lib/sources/brew/jobs/info.h"
+#include "../lib/sources/flatpak/jobs/info.h"
+
+using namespace Qt::StringLiterals;
+
+PackageDetails::~PackageDetails()
+{
+    if (m_job) {
+        m_job->disconnect(this);
+        m_job->cancel();
+    }
+}
+
+bool PackageDetails::isLoading() const
+{
+    return m_job;
+}
+
+QString PackageDetails::errorText() const
+{
+    return m_errorText;
+}
+
+QString PackageDetails::version() const
+{
+    return m_info.package.version;
+}
+
+bool PackageDetails::isInstalled() const
+{
+    return m_info.isInstalled;
+}
+
+QString PackageDetails::installedVersion() const
+{
+    return m_info.installedVersion;
+}
+
+bool PackageDetails::isUpdateAvailable() const
+{
+    return m_info.isUpdateAvailable.value_or(false);
+}
+
+QString PackageDetails::license() const
+{
+    return m_info.license;
+}
+
+QString PackageDetails::downloadSize() const
+{
+    return m_info.downloadSize;
+}
+
+QUrl PackageDetails::homepage() const
+{
+    const QUrl url(m_info.homepage);
+    return url.scheme() == u"https"_s || url.scheme() == u"http"_s ? url : QUrl();
+}
+
+QStringList PackageDetails::dependencies() const
+{
+    return m_info.dependencies;
+}
+
+void PackageDetails::load(InfoJob *job)
+{
+    m_job = job;
+    Q_EMIT isLoadingChanged();
+    connect(job, &KJob::result, this, [this, job] {
+        if (job->error()) {
+            m_errorText = job->errorText();
+            Q_EMIT errorTextChanged();
+        } else {
+            m_info = job->info();
+            Q_EMIT infoChanged();
+            if (!m_info.package.description.isEmpty()) {
+                m_description = m_info.package.description;
+                Q_EMIT packageChanged();
+            }
+        }
+        // A finished job deletes itself.
+        m_job.clear();
+        Q_EMIT isLoadingChanged();
+    });
+    job->start();
+}
+
+void PackageDetails::classBegin()
+{
+}
+
+void PackageDetails::componentComplete()
+{
+    const SearchResult package{.source = m_source, .id = m_packageId, .name = m_name, .version = {},
+                               .description = m_description, .shortId = {}};
+    if (m_source == u"brew"_s) {
+        load(new Brew::InfoJob(package));
+    } else {
+        load(new Flatpak::InfoJob(package));
+    }
+}
