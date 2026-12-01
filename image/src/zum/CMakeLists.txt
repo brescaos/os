@@ -119,6 +119,7 @@ qt_add_qml_module(zum-desktop-ui
         desktop/qml/UpdatesPage.qml
         desktop/qml/CategoryPage.qml
         desktop/qml/PackageCard.qml
+        desktop/qml/InstalledRow.qml
         desktop/qml/PackageIcon.qml
         desktop/qml/Badge.qml
         desktop/qml/PackagePage.qml
