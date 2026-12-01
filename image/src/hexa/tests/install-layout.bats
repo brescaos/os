@@ -150,11 +150,11 @@ THEMES="com.brescaos.hexa.light.desktop com.brescaos.hexa.dark.desktop"
     done
 }
 
-@test "the Qt Quick Controls style is there, on KDE's desktop style, with its switches" {
+@test "the Qt Quick Controls style is there, on KDE's desktop style, with its buttons and switches" {
     local dir=/usr/lib64/qt6/qml/com/brescaos/hexa/style
     grep -qx 'module com.brescaos.hexa.style' "$dir/qmldir"
     grep -qx 'import org.kde.desktop auto' "$dir/qmldir"
-    [[ -f $dir/Switch.qml && -f $dir/SwitchDelegate.qml && -f $dir/SwitchIndicator.qml ]]
+    [[ -f $dir/Button.qml && -f $dir/Switch.qml && -f $dir/SwitchDelegate.qml && -f $dir/SwitchIndicator.qml ]]
     # The style it falls back to.
     grep -qx 'module org.kde.desktop' /usr/lib64/qt6/qml/org/kde/desktop/qmldir
 }

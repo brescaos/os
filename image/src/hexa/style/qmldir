@@ -1,4 +1,5 @@
 module com.brescaos.hexa.style
+Button 1.0 Button.qml
 Switch 1.0 Switch.qml
 SwitchDelegate 1.0 SwitchDelegate.qml
 internal SwitchIndicator SwitchIndicator.qml
