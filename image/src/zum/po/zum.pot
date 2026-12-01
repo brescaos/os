@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 18:17+0000\n"
+"POT-Creation-Date: 2026-12-01 18:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -510,6 +510,71 @@ msgstr ""
 #: desktop/qml/ExplorePage.qml
 msgctxt "@title:group"
 msgid "Terminal Tools"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@info %1 is the kind of package, %2 its version"
+msgid "%1 · %2"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@item:inlistbox which packages show"
+msgid "All"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@info kind of package"
+msgid "App"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@item:inlistbox which packages show"
+msgid "Apps"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Apps and Terminal Tools · %1"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Apps · %1"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@info:placeholder"
+msgid "Filter…"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@info:placeholder"
+msgid "Nothing installed matches"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@info:placeholder"
+msgid "Nothing installed yet"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@item:inlistbox which packages show"
+msgid "Terminal Tools"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Terminal Tools · %1"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@info kind of package"
+msgid "Terminal tool"
+msgstr ""
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@action:button"
+msgid "Uninstall"
 msgstr ""
 
 #: desktop/qml/Main.qml

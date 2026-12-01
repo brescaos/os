@@ -107,6 +107,8 @@ qt_add_qml_module(zum-desktop-ui
         desktop/aboutdialog.h
         desktop/featuredmodel.cpp
         desktop/featuredmodel.h
+        desktop/installedmodel.cpp
+        desktop/installedmodel.h
         desktop/packagedetails.cpp
         desktop/packagedetails.h
     QML_FILES

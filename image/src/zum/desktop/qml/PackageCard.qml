@@ -15,7 +15,7 @@ Kirigami.AbstractCard {
     required property string packageId
     required property string name
     required property string description
-    required property url iconSource
+    required property string iconSource
     required property bool isInstalled
 
     showClickFeedback: true

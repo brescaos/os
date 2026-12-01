@@ -188,6 +188,8 @@ set_tests_properties(desktopqmltest PROPERTIES
 
 # Its Explore page's model, with a fake job.
 ecm_add_test(desktop/featuredmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME featuredmodeltest)
+# Its Installed page's model, with fake jobs.
+ecm_add_test(desktop/installedmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME installedmodeltest)
 # A package's page's details, with a fake job.
 ecm_add_test(desktop/packagedetailstest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME packagedetailstest)
 # Its Help > About Zum, offscreen.

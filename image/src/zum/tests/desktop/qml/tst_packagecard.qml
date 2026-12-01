@@ -7,6 +7,9 @@ import com.brescaos.zum
 TestCase {
     id: testCase
 
+    // An image the module has.
+    readonly property string iconFile: "qrc:/qt/qml/com/brescaos/zum/desktop/qml/tool-mark.svg"
+
     name: "PackageCard"
     when: windowShown
     width: 400
@@ -41,8 +44,8 @@ TestCase {
     }
 
     function test_withAnIconShowsNoTile() {
-        const card = createCard({ iconSource: "file:///icons/kate.png", isInstalled: true });
-        verify(!findChild(card, "tile").visible);
+        const card = createCard({ iconSource: testCase.iconFile, isInstalled: true });
+        tryVerify(() => !findChild(card, "tile").visible);
         verify(findChild(card, "installed").visible);
     }
 

@@ -1,11 +1,14 @@
-// A package's icon: its source's where it has one, else a tile made from its
-// id, the same color for the same id.
+// A package's icon: its source's where it has one and it's found, else a
+// tile made from its id, the same color for the same id.
 import QtQuick
 import QtTest
 import com.brescaos.zum
 
 TestCase {
     id: testCase
+
+    // An image the module has.
+    readonly property string iconFile: "qrc:/qt/qml/com/brescaos/zum/desktop/qml/tool-mark.svg"
 
     name: "PackageIcon"
     when: windowShown
@@ -38,8 +41,13 @@ TestCase {
     }
 
     function test_withAnIconShowsNoTile() {
-        const icon = createIcon({ iconSource: "file:///icons/kate.png" });
-        verify(!findChild(icon, "tile").visible);
+        const icon = createIcon({ iconSource: testCase.iconFile });
+        tryVerify(() => !findChild(icon, "tile").visible);
+    }
+
+    function test_withAnIconTheThemeDoesntHaveShowsATile() {
+        const icon = createIcon({ iconSource: "org.example.NotInAnyTheme" });
+        verify(findChild(icon, "tile").visible);
     }
 
     function test_tileColorDependsOnlyOnTheId() {

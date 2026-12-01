@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 18:17+0000\n"
+"POT-Creation-Date: 2026-12-01 18:32+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -549,6 +549,71 @@ msgstr "Destacadas"
 msgctxt "@title:group"
 msgid "Terminal Tools"
 msgstr "Herramientas de terminal"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@info %1 is the kind of package, %2 its version"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@item:inlistbox which packages show"
+msgid "All"
+msgstr "Todo"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@info kind of package"
+msgid "App"
+msgstr "Aplicación"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@item:inlistbox which packages show"
+msgid "Apps"
+msgstr "Aplicaciones"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Apps and Terminal Tools · %1"
+msgstr "Aplicaciones y herramientas de terminal · %1"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Apps · %1"
+msgstr "Aplicaciones · %1"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@info:placeholder"
+msgid "Filter…"
+msgstr "Filtrar…"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@info:placeholder"
+msgid "Nothing installed matches"
+msgstr "Nada instalado coincide"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@info:placeholder"
+msgid "Nothing installed yet"
+msgstr "Aún no hay nada instalado"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@item:inlistbox which packages show"
+msgid "Terminal Tools"
+msgstr "Herramientas de terminal"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Terminal Tools · %1"
+msgstr "Herramientas de terminal · %1"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@info kind of package"
+msgid "Terminal tool"
+msgstr "Herramienta de terminal"
+
+#: desktop/qml/InstalledPage.qml
+msgctxt "@action:button"
+msgid "Uninstall"
+msgstr "Desinstalar"
 
 #: desktop/qml/Main.qml
 msgctxt "@title:window, %1 is the page's title"

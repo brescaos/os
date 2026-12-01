@@ -19,7 +19,7 @@ Kirigami.ScrollablePage {
     required property string packageId
     required property string name
     required property string description
-    required property url iconSource
+    required property string iconSource
     // A badge beside the name: what kind of package it is. None if empty.
     property string kind
 

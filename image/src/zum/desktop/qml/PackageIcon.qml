@@ -1,6 +1,7 @@
-// A package's icon, as big as it's made: its source's, or, where it has none
-// (Homebrew's), a tile made from its id: its color one of 32 hues, the same
-// for an id wherever it shows, its name's initial and a terminal's mark.
+// A package's icon, as big as it's made: its source's, an image's URL or a
+// name in the icon theme, or, where it has none (Homebrew's) or the theme
+// doesn't have it, a tile made from its id: its color one of 32 hues, the
+// same for an id wherever it shows, its name's initial and a terminal's mark.
 import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
@@ -10,7 +11,7 @@ Item {
 
     required property string packageId
     required property string name
-    required property url iconSource
+    required property string iconSource
 
     // 32 hues evenly spaced in OKLCH from 0°, lightness 0.7, chroma 0.11.
     readonly property list<color> tileColors: [
@@ -29,15 +30,18 @@ Item {
     }
 
     Kirigami.Icon {
+        id: image
         anchors.fill: parent
-        visible: icon.iconSource.toString() !== ""
+        visible: image.valid
         source: icon.iconSource
+        // Nothing where it isn't found: the tile instead.
+        fallback: ""
     }
 
     Rectangle {
         objectName: "tile"
         anchors.fill: parent
-        visible: icon.iconSource.toString() === ""
+        visible: !image.valid
         radius: width * 0.23
         color: icon.tileColor(icon.packageId)
 
