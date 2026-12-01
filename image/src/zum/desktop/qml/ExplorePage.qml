@@ -11,10 +11,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.ki18n
 import com.brescaos.zum
 
-Kirigami.ScrollablePage {
-    Kirigami.Theme.colorSet: Kirigami.Theme.View
-    Kirigami.Theme.inherit: false
-
+ContentPage {
     // One source's featured packages: hidden where the source isn't used or
     // has none of them (Flatpak's catalog, before zum update downloads it).
     component FeaturedSection: ColumnLayout {

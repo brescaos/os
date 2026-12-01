@@ -113,6 +113,7 @@ qt_add_qml_module(zum-desktop-ui
         desktop/packagedetails.h
     QML_FILES
         desktop/qml/Main.qml
+        desktop/qml/ContentPage.qml
         desktop/qml/ExplorePage.qml
         desktop/qml/InstalledPage.qml
         desktop/qml/UpdatesPage.qml
@@ -123,6 +124,8 @@ qt_add_qml_module(zum-desktop-ui
         desktop/qml/PackagePage.qml
         desktop/qml/AppPage.qml
         desktop/qml/ToolPage.qml
+        desktop/qml/Screenshots.qml
+        desktop/qml/Permissions.qml
     RESOURCES
         desktop/qml/tool-mark.svg
 )

@@ -134,6 +134,68 @@ private Q_SLOTS:
         QCOMPARE(runJob()->info().homepage, u"https://www.mozilla.org/firefox/"_s);
     }
 
+    void testFindsItsDescriptionInTheCatalog()
+    {
+        const QString folder = fake(u"appstream/flathub/%1/active"_s.arg(QSysInfo::currentCpuArchitecture() == u"arm64"_s
+                                                                             ? u"aarch64"_s
+                                                                             : QSysInfo::currentCpuArchitecture()));
+        QVERIFY(QDir().mkpath(folder));
+        writeFile(folder + u"/appstream.xml"_s, "<?xml version=\"1.0\"?>\n<components origin=\"flathub\">\n"
+                                                 "  <component type=\"desktop-application\">\n"
+                                                 "    <id>org.mozilla.firefox</id>\n"
+                                                 "    <description>\n"
+                                                 "      <p>Firefox is a <em>fast</em>,\n        private browser.</p>\n"
+                                                 "      <p xml:lang=\"es\">Firefox es un navegador.</p>\n"
+                                                 "      <ul>\n"
+                                                 "        <li>Tabs</li>\n"
+                                                 "        <li xml:lang=\"es\">Pestañas</li>\n"
+                                                 "        <li>Sync</li>\n"
+                                                 "      </ul>\n"
+                                                 "      <p>Made by Mozilla.</p>\n"
+                                                 "    </description>\n"
+                                                 "    <description xml:lang=\"ca\"><p>Un navegador.</p></description>\n"
+                                                 "  </component>\n"
+                                                 "</components>\n");
+
+        // Plain text, untranslated: paragraphs apart, a list's items a line each.
+        QCOMPARE(runJob()->info().fullDescription,
+                 u"Firefox is a fast, private browser.\n\n• Tabs\n• Sync\n\nMade by Mozilla."_s);
+    }
+
+    void testFindsItsScreenshotsInTheCatalog()
+    {
+        const QString folder = fake(u"appstream/flathub/%1/active"_s.arg(QSysInfo::currentCpuArchitecture() == u"arm64"_s
+                                                                             ? u"aarch64"_s
+                                                                             : QSysInfo::currentCpuArchitecture()));
+        QVERIFY(QDir().mkpath(folder));
+        writeFile(folder + u"/appstream.xml"_s, "<?xml version=\"1.0\"?>\n<components origin=\"flathub\">\n"
+                                                 "  <component type=\"desktop-application\">\n"
+                                                 "    <id>org.mozilla.firefox</id>\n"
+                                                 "    <screenshots>\n"
+                                                 "      <screenshot type=\"default\">\n"
+                                                 "        <caption>The browser</caption>\n"
+                                                 "        <image type=\"source\">https://dl.flathub.org/media/1/source.png</image>\n"
+                                                 "        <image type=\"thumbnail\" width=\"1248\" height=\"702\">https://dl.flathub.org/media/1/1248.png</image>\n"
+                                                 "        <image type=\"thumbnail\" width=\"624\" height=\"351\">https://dl.flathub.org/media/1/624.png</image>\n"
+                                                 "        <image type=\"thumbnail\" width=\"224\" height=\"126\">https://dl.flathub.org/media/1/224.png</image>\n"
+                                                 "      </screenshot>\n"
+                                                 "      <screenshot>\n"
+                                                 "        <image>https://dl.flathub.org/media/2/source.png</image>\n"
+                                                 "        <image type=\"thumbnail\" width=\"224\" height=\"126\">https://dl.flathub.org/media/2/224.png</image>\n"
+                                                 "      </screenshot>\n"
+                                                 "      <screenshot>\n"
+                                                 "        <video>https://dl.flathub.org/media/3/video.webm</video>\n"
+                                                 "      </screenshot>\n"
+                                                 "    </screenshots>\n"
+                                                 "  </component>\n"
+                                                 "</components>\n");
+
+        // Each one's smallest thumbnail at least 624 pixels wide, else its
+        // original; a video's, none.
+        QCOMPARE(runJob()->info().screenshots,
+                 QStringList({u"https://dl.flathub.org/media/1/624.png"_s, u"https://dl.flathub.org/media/2/source.png"_s}));
+    }
+
     void testSaysWhenItsUpToDate()
     {
         writeFile(fake(u"flatpak-info.out"_s), "   Version: 133.0\n    Commit: 2222\n");

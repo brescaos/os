@@ -22,7 +22,15 @@ struct PackageInfo {
     // (Homebrew: its formulae; Flatpak: its runtime and version).
     QString downloadSize;
     QString homepage;
+    // What it is, longer than its description, as plain text: paragraphs
+    // separated by an empty line, a list's items each "• item" on its line
+    // (Flatpak's AppStream catalog, its untranslated text); else empty.
+    QString fullDescription;
     QStringList dependencies;
+    // Its screenshots' images, where its source has them (Flatpak's
+    // AppStream catalog: each one's smallest thumbnail at least 624 pixels
+    // wide, else its original), in the catalog's order.
+    QStringList screenshots;
 };
 
 // Finds out about package, which searching its source found, as the user:

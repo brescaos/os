@@ -1,8 +1,9 @@
 // What every package's page shows, AppPage's and ToolPage's: its icon, name
 // and description, as the card that opens it has them, then, once its
-// source has said (PackageDetails), whether it's installed and the rest, a
-// field each, those it doesn't say left out. Titled as the package; the
-// window's back button returns to where it was opened.
+// source has said (PackageDetails), whether it's installed, About (its full
+// description, else its one-line one) and the rest, a field each, those it
+// doesn't say left out, the website last, a link. Titled as the package;
+// the window's back button returns to where it was opened.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -12,7 +13,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.ki18n
 import com.brescaos.zum
 
-Kirigami.ScrollablePage {
+ContentPage {
     id: page
 
     required property string source
@@ -22,6 +23,10 @@ Kirigami.ScrollablePage {
     required property string iconSource
     // A badge beside the name: what kind of package it is. None if empty.
     property string kind
+    // What a page shows under the header (AppPage's screenshots), and in the
+    // right column, above the fields (AppPage's permissions).
+    property alias sections: sectionsLayout.data
+    property alias asideSections: asideSectionsLayout.data
 
     readonly property PackageDetails details: PackageDetails {
         source: page.source
@@ -43,8 +48,6 @@ Kirigami.ScrollablePage {
     ].filter(field => field.value !== "")
 
     title: page.name
-    Kirigami.Theme.colorSet: Kirigami.Theme.View
-    Kirigami.Theme.inherit: false
 
     ColumnLayout {
         spacing: Kirigami.Units.gridUnit
@@ -112,13 +115,22 @@ Kirigami.ScrollablePage {
                 Badge {
                     objectName: "status"
                     Layout.topMargin: Kirigami.Units.smallSpacing
-                    visible: page.details.isInstalled
+                    // Transparent, not hidden, when it isn't installed or
+                    // while that's unknown: its room stays, so the name and
+                    // description don't move when it shows.
+                    opacity: page.details.isInstalled ? 1 : 0
                     text: page.details.isUpdateAvailable ? KI18n.i18nc("@info:status of an app", "Update available")
                                                          : KI18n.i18nc("@info:status of an app", "Installed")
                     textColor: page.details.isUpdateAvailable ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.positiveTextColor
                     iconName: page.details.isUpdateAvailable ? "download" : "checkmark"
                 }
             }
+        }
+
+        ColumnLayout {
+            id: sectionsLayout
+            Layout.fillWidth: true
+            spacing: Kirigami.Units.gridUnit
         }
 
         QQC2.BusyIndicator {
@@ -134,43 +146,117 @@ Kirigami.ScrollablePage {
             text: page.details.errorText
         }
 
-        // The labels in a column, their values in the next.
-        GridLayout {
-            objectName: "fields"
+        // As in the design ("Apps" artifact, Krita's page): About on the
+        // left; on the right, what a page puts there (AppPage's
+        // permissions) and the fields. One under the other where it's
+        // narrow, or without About. Placed by hand, in the design's 1.6 to 1,
+        // from the page's width only: a layout would size the columns by
+        // their content too, which a long field (Homebrew's licenses) makes
+        // take most of it.
+        Item {
+            id: columns
+
+            readonly property bool isWide: page.width > Kirigami.Units.gridUnit * 40 && about.visible
+            readonly property real spacing: Kirigami.Units.gridUnit * 2
+            readonly property real aboutWidth: columns.isWide ? (columns.width - columns.spacing) * 16 / 26 : columns.width
+
             Layout.fillWidth: true
+            implicitHeight: columns.isWide ? Math.max(about.implicitHeight, aside.implicitHeight)
+                : (about.visible ? about.implicitHeight + Kirigami.Units.gridUnit : 0) + aside.implicitHeight
             visible: !page.details.isLoading && page.details.errorText === ""
-            flow: GridLayout.TopToBottom
-            rows: Math.max(1, page.fields.length)
-            columnSpacing: Kirigami.Units.gridUnit
-            rowSpacing: Kirigami.Units.smallSpacing
 
-            Repeater {
-                model: page.fields
-                delegate: QQC2.Label {
-                    required property var modelData
-                    Layout.alignment: Qt.AlignTop
-                    text: modelData.label
-                    opacity: 0.7
+            ColumnLayout {
+                id: about
+                objectName: "about"
+                width: columns.aboutWidth
+                visible: aboutText.text !== ""
+                spacing: Kirigami.Units.largeSpacing
+
+                Kirigami.Heading {
+                    level: 2
+                    text: KI18n.i18nc("@title:group", "About")
                 }
-            }
 
-            Repeater {
-                model: page.fields
-                delegate: QQC2.Label {
-                    required property var modelData
+                // Its full description, or, where its source has none
+                // (Homebrew), its one-line one again.
+                QQC2.Label {
+                    id: aboutText
                     Layout.fillWidth: true
-                    text: modelData.value
+                    visible: text !== ""
+                    text: page.details.fullDescription !== "" ? page.details.fullDescription : page.details.description
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
+                    lineHeight: 1.2
                 }
             }
-        }
 
-        Kirigami.UrlButton {
-            objectName: "homepage"
-            visible: !page.details.isLoading && page.details.homepage.toString() !== ""
-            url: page.details.homepage
-            text: KI18n.i18nc("@action:button", "Website")
+            ColumnLayout {
+                id: aside
+                x: columns.isWide ? columns.aboutWidth + columns.spacing : 0
+                y: columns.isWide || !about.visible ? 0 : about.implicitHeight + Kirigami.Units.gridUnit
+                width: columns.isWide ? columns.width - columns.aboutWidth - columns.spacing : columns.width
+                spacing: Kirigami.Units.gridUnit
+
+                ColumnLayout {
+                    id: asideSectionsLayout
+                    Layout.fillWidth: true
+                    spacing: Kirigami.Units.gridUnit
+                }
+
+                // The labels in a column, their values in the next; the
+                // website last, a link. Hidden items take no row.
+                GridLayout {
+                    id: fields
+
+                    readonly property bool hasHomepage: page.details.homepage.toString() !== ""
+
+                    objectName: "fields"
+                    Layout.fillWidth: true
+                    flow: GridLayout.TopToBottom
+                    rows: Math.max(1, page.fields.length + (fields.hasHomepage ? 1 : 0))
+                    columnSpacing: Kirigami.Units.gridUnit
+                    rowSpacing: Kirigami.Units.smallSpacing
+
+                    Repeater {
+                        model: page.fields
+                        delegate: QQC2.Label {
+                            required property var modelData
+                            Layout.alignment: Qt.AlignTop
+                            text: modelData.label
+                            opacity: 0.7
+                        }
+                    }
+
+                    QQC2.Label {
+                        Layout.alignment: Qt.AlignTop
+                        visible: fields.hasHomepage
+                        text: KI18n.i18nc("@label", "Website:")
+                        opacity: 0.7
+                    }
+
+                    Repeater {
+                        model: page.fields
+                        delegate: QQC2.Label {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            text: modelData.value
+                            textFormat: Text.PlainText
+                            wrapMode: Text.Wrap
+                        }
+                    }
+
+                    Kirigami.UrlButton {
+                        objectName: "homepage"
+                        Layout.fillWidth: true
+                        visible: fields.hasHomepage
+                        url: page.details.homepage
+                        text: page.details.homepage.toString()
+                        // Kirigami centers a link in its width; the values are left.
+                        horizontalAlignment: Text.AlignLeft
+                        elide: Text.ElideRight
+                    }
+                }
+            }
         }
     }
 }

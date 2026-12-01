@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 18:32+0000\n"
+"POT-Creation-Date: 2026-12-01 19:13+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -711,6 +711,11 @@ msgid "Installed"
 msgstr "Instal·lada"
 
 #: desktop/qml/PackagePage.qml
+msgctxt "@title:group"
+msgid "About"
+msgstr "Quant a"
+
+#: desktop/qml/PackagePage.qml
 msgctxt "@label"
 msgid "Dependencies:"
 msgstr "Dependències:"
@@ -751,9 +756,9 @@ msgid "Version:"
 msgstr "Versió:"
 
 #: desktop/qml/PackagePage.qml
-msgctxt "@action:button"
-msgid "Website"
-msgstr "Lloc web"
+msgctxt "@label"
+msgid "Website:"
+msgstr "Lloc web:"
 
 #: desktop/qml/PackagePage.qml
 msgctxt "@info installed"
@@ -764,6 +769,11 @@ msgstr "Sí"
 msgctxt "@info installed, %1 is its version"
 msgid "Yes (%1)"
 msgstr "Sí (%1)"
+
+#: desktop/qml/Permissions.qml
+msgctxt "@title:group"
+msgid "Permissions"
+msgstr "Permisos"
 
 #: desktop/qml/ToolPage.qml
 msgctxt "@info:status kind of package"

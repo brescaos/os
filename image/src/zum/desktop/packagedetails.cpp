@@ -64,6 +64,23 @@ QStringList PackageDetails::dependencies() const
     return m_info.dependencies;
 }
 
+QString PackageDetails::fullDescription() const
+{
+    return m_info.fullDescription;
+}
+
+QList<QUrl> PackageDetails::screenshots() const
+{
+    QList<QUrl> screenshots;
+    for (const QString &screenshot : m_info.screenshots) {
+        const QUrl url(screenshot);
+        if (url.scheme() == u"https"_s && url.host() == u"dl.flathub.org"_s) {
+            screenshots << url;
+        }
+    }
+    return screenshots;
+}
+
 void PackageDetails::load(InfoJob *job)
 {
     m_job = job;

@@ -1,5 +1,6 @@
 // A package's page's details: its job runs while the event loop does, then
-// what it found is theirs, or its error; a homepage only if it's the web's.
+// what it found is theirs, or its error; a homepage only if it's the web's,
+// and screenshots only if they're Flathub's.
 #include "../../desktop/packagedetails.h"
 
 #include <QSignalSpy>
@@ -53,6 +54,7 @@ PackageInfo gitInfo(const QString &homepage)
             .license = u"GPL-2.0-only"_s,
             .downloadSize = {},
             .homepage = homepage,
+            .fullDescription = u"Git is a free and open source distributed version control system."_s,
             .dependencies = {u"gettext"_s, u"pcre2"_s}};
 }
 
@@ -82,6 +84,7 @@ private Q_SLOTS:
         QCOMPARE(details.downloadSize(), QString());
         QCOMPARE(details.homepage(), QUrl(u"https://git-scm.com"_s));
         QCOMPARE(details.dependencies(), QStringList({u"gettext"_s, u"pcre2"_s}));
+        QCOMPARE(details.fullDescription(), u"Git is a free and open source distributed version control system."_s);
         QCOMPARE(details.property("description").toString(), u"Distributed revision control system"_s);
     }
 
@@ -95,6 +98,19 @@ private Q_SLOTS:
         QCOMPARE(details.errorText(), u"Homebrew couldn't say what git is."_s);
         QVERIFY(!details.isInstalled());
         QTRY_VERIFY(!details.isLoading());
+    }
+
+    void testScreenshotsOnlyFromFlathub()
+    {
+        PackageInfo info = gitInfo({});
+        info.screenshots = {u"https://dl.flathub.org/media/1/624.png"_s, u"http://dl.flathub.org/media/2/624.png"_s,
+                            u"https://example.org/screenshot.png"_s, u"file:///etc/passwd"_s};
+        PackageDetails details;
+        QSignalSpy infoChanged(&details, &PackageDetails::infoChanged);
+        details.load(new FakeInfoJob(info));
+
+        QVERIFY(infoChanged.wait());
+        QCOMPARE(details.screenshots(), QList<QUrl>({QUrl(u"https://dl.flathub.org/media/1/624.png"_s)}));
     }
 
     void testHomepageOnlyFromTheWeb_data()

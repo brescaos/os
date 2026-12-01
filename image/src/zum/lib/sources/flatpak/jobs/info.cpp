@@ -5,6 +5,7 @@
 #include <KLocalizedString>
 
 #include <QFile>
+#include <QFutureWatcher>
 #include <QMap>
 #include <QTimer>
 #include <QXmlStreamReader>
@@ -32,9 +33,76 @@ QMap<QString, QString> parseFields(const QString &printed)
     return fields;
 }
 
-// The website (<url type="homepage">) of the component id in the AppStream
-// catalog path; empty if it isn't there. Some ids end in .desktop there.
-QString readHomepage(const QString &path, const QString &id)
+// What the AppStream catalog says of an app that flatpak doesn't.
+struct CatalogEntry {
+    QString homepage;
+    QString fullDescription;
+    QStringList screenshots;
+};
+
+// A <description> as plain text: its paragraphs (<p>) separated by an empty
+// line, its lists' items (<ul>, <ol>) each "• item" on its line, the text of
+// what's inside them (<em>, <code>) kept. Its translations (xml:lang) are
+// skipped.
+QString readDescription(QXmlStreamReader &reader)
+{
+    const auto isTranslation = [&reader] {
+        return reader.attributes().hasAttribute(u"xml:lang"_s);
+    };
+    QStringList blocks;
+    while (reader.readNextStartElement()) {
+        if (isTranslation()) {
+            reader.skipCurrentElement();
+        } else if (reader.name() == u"p"_s) {
+            blocks << reader.readElementText(QXmlStreamReader::IncludeChildElements).simplified();
+        } else if (reader.name() == u"ul"_s || reader.name() == u"ol"_s) {
+            QStringList items;
+            while (reader.readNextStartElement()) {
+                if (reader.name() == u"li"_s && !isTranslation()) {
+                    items << u"• "_s + reader.readElementText(QXmlStreamReader::IncludeChildElements).simplified();
+                } else {
+                    reader.skipCurrentElement();
+                }
+            }
+            blocks << items.join(u'\n');
+        } else {
+            reader.skipCurrentElement();
+        }
+    }
+    blocks.removeAll(QString());
+    return blocks.join(u"\n\n"_s);
+}
+
+// Of a <screenshot>, its smallest thumbnail at least 624 pixels wide, else
+// its original; empty if it has no image (a video's).
+QString readScreenshot(QXmlStreamReader &reader)
+{
+    QString original;
+    QString thumbnail;
+    int thumbnailWidth = 0;
+    while (reader.readNextStartElement()) {
+        if (reader.name() != u"image"_s) {
+            reader.skipCurrentElement();
+            continue;
+        }
+        // Without a type, it's the original.
+        const bool isThumbnail = reader.attributes().value(u"type"_s) == u"thumbnail"_s;
+        const int width = reader.attributes().value(u"width"_s).toInt();
+        const QString url = reader.readElementText().trimmed();
+        if (!isThumbnail) {
+            original = url;
+        } else if (width >= 624 && (thumbnail.isEmpty() || width < thumbnailWidth)) {
+            thumbnail = url;
+            thumbnailWidth = width;
+        }
+    }
+    return thumbnail.isEmpty() ? original : thumbnail;
+}
+
+// The website (<url type="homepage">), description and screenshots of the
+// component id in the AppStream catalog path; empty if it isn't there. Some
+// ids end in .desktop there.
+CatalogEntry readCatalogEntry(const QString &path, const QString &id)
 {
     QFile catalog(path);
     if (!catalog.open(QIODevice::ReadOnly)) {
@@ -50,18 +118,31 @@ QString readHomepage(const QString &path, const QString &id)
             continue;
         }
         QString componentId;
-        QString homepage;
+        CatalogEntry entry;
         while (reader.readNextStartElement()) {
             if (reader.name() == u"id"_s) {
                 componentId = reader.readElementText();
             } else if (reader.name() == u"url"_s && reader.attributes().value(u"type"_s) == u"homepage"_s) {
-                homepage = reader.readElementText();
+                entry.homepage = reader.readElementText();
+            } else if (reader.name() == u"description"_s && !reader.attributes().hasAttribute(u"xml:lang"_s)) {
+                entry.fullDescription = readDescription(reader);
+            } else if (reader.name() == u"screenshots"_s) {
+                while (reader.readNextStartElement()) {
+                    if (reader.name() != u"screenshot"_s) {
+                        reader.skipCurrentElement();
+                        continue;
+                    }
+                    const QString screenshot = readScreenshot(reader);
+                    if (!screenshot.isEmpty()) {
+                        entry.screenshots << screenshot;
+                    }
+                }
             } else {
                 reader.skipCurrentElement();
             }
         }
         if (componentId == id || componentId == id + u".desktop"_s) {
-            return homepage;
+            return entry;
         }
     }
     return {};
@@ -122,19 +203,23 @@ void InfoJob::findInstalledVersion(const QString &remoteCommit)
                 m_info.isUpdateAvailable = installedCommit != remoteCommit;
             }
         }
-        findHomepage();
+        readCatalog();
     });
 }
 
-void InfoJob::findHomepage()
+void InfoJob::readCatalog()
 {
-    connect(&m_homepageWatcher, &QFutureWatcher<QString>::finished, this, [this] {
-        m_info.homepage = m_homepageWatcher.result();
+    auto *watcher = new QFutureWatcher<CatalogEntry>(this);
+    connect(watcher, &QFutureWatcher<CatalogEntry>::finished, this, [this, watcher] {
+        const CatalogEntry entry = watcher->result();
+        m_info.homepage = entry.homepage;
+        m_info.fullDescription = entry.fullDescription;
+        m_info.screenshots = entry.screenshots;
         Q_EMIT stepFinished(i18n("%1 looked up in Flatpak", m_package.id), true);
         succeed();
     });
     const QString catalog = m_paths.activeAppstreamFolder() + u"/appstream.xml"_s;
-    m_homepageWatcher.setFuture(QtConcurrent::run(readHomepage, catalog, m_package.id));
+    watcher->setFuture(QtConcurrent::run(readCatalogEntry, catalog, m_package.id));
 }
 
 }

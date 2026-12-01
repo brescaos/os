@@ -40,6 +40,10 @@ class PackageDetails : public QObject, public QQmlParserStatus
     // the browser.
     Q_PROPERTY(QUrl homepage READ homepage NOTIFY infoChanged)
     Q_PROPERTY(QStringList dependencies READ dependencies NOTIFY infoChanged)
+    Q_PROPERTY(QString fullDescription READ fullDescription NOTIFY infoChanged)
+    // Only Flathub's (https://dl.flathub.org): opening the page downloads
+    // them, which tells their server which app is looked at.
+    Q_PROPERTY(QList<QUrl> screenshots READ screenshots NOTIFY infoChanged)
 
 public:
     using QObject::QObject;
@@ -56,6 +60,8 @@ public:
     QString downloadSize() const;
     QUrl homepage() const;
     QStringList dependencies() const;
+    QString fullDescription() const;
+    QList<QUrl> screenshots() const;
 
     // Runs job, which deletes itself, and shows what it finds:
     // componentComplete() does it with the source's on the system.

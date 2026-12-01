@@ -1,5 +1,6 @@
 // A package's pages: titled as the package, with what the card that opens
-// them has; a terminal tool's marked as one, and an app's not.
+// them has; a terminal tool's marked as one, and an app's not, which has
+// its screenshots and permissions instead.
 import QtQuick
 import QtTest
 import com.brescaos.zum
@@ -39,6 +40,12 @@ TestCase {
         compare(page.title, "Missing");
         compare(page.details.packageId, "org.example.Missing");
         verify(!findChild(page, "kind").visible);
+        verify(findChild(page, "screenshots"));
+        verify(findChild(page, "permissions"));
+        // Not known to be installed: the badge keeps its room, transparent.
+        const status = findChild(page, "status");
+        verify(status.visible);
+        compare(status.opacity, 0);
     }
 
     function test_toolPage() {
@@ -52,5 +59,7 @@ TestCase {
         compare(page.title, "missing");
         compare(page.details.source, "brew");
         verify(findChild(page, "kind").visible);
+        verify(!findChild(page, "screenshots"));
+        verify(!findChild(page, "permissions"));
     }
 }

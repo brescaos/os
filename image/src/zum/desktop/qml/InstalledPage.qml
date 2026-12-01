@@ -1,9 +1,10 @@
 // What's installed, apps and terminal tools in one list by name
 // (InstalledModel), filtered by what's typed in the search field and by the
-// kind chosen in the list beside it, both at the top of the list. Each row: the icon, the name, its kind
-// and version, and Uninstall (no function yet); clicking it opens the package's
-// page (Main.qml's openPackage()). Its title comes from its entry in the
-// sidebar (Main.qml).
+// kind chosen in the list beside it, both at the top of the list. Each row:
+// the icon, the name, its kind and version, and Uninstall (no function yet);
+// clicking it opens the package's page (Main.qml's openPackage()). The rows
+// no wider than the page's content (ContentPage.qml). Its title comes from
+// its entry in the sidebar (Main.qml).
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -13,11 +14,8 @@ import org.kde.kirigami as Kirigami
 import org.kde.ki18n
 import com.brescaos.zum
 
-Kirigami.ScrollablePage {
+ContentPage {
     id: page
-
-    Kirigami.Theme.colorSet: Kirigami.Theme.View
-    Kirigami.Theme.inherit: false
 
     ListView {
         id: list
@@ -29,7 +27,8 @@ Kirigami.ScrollablePage {
         // The search field and the kind's list, the errors of the sources that
         // failed, then how many show.
         header: ColumnLayout {
-            width: list.width
+            x: (list.width - width) / 2
+            width: Math.min(list.width, page.maximumContentWidth)
             spacing: 0
 
             RowLayout {
@@ -86,7 +85,7 @@ Kirigami.ScrollablePage {
             }
         }
 
-        delegate: QQC2.ItemDelegate {
+        delegate: Item {
             id: row
 
             required property string source
@@ -99,53 +98,64 @@ Kirigami.ScrollablePage {
             readonly property string kindText: row.source === "brew" ? KI18n.i18nc("@info kind of package", "Terminal tool")
                                                                     : KI18n.i18nc("@info kind of package", "App")
 
+            // As wide as the list, which places it at its left edge; the row
+            // in it no wider than the page's content, centered
+            // (ContentPage.qml).
             width: ListView.view.width
-            text: row.name
-            onClicked: applicationWindow().openPackage({
-                source: row.source,
-                packageId: row.packageId,
-                name: row.name,
-                description: row.description,
-                iconSource: row.iconSource,
-            })
+            implicitHeight: rowDelegate.implicitHeight
 
-            contentItem: RowLayout {
-                spacing: Kirigami.Units.largeSpacing
+            QQC2.ItemDelegate {
+                id: rowDelegate
 
-                PackageIcon {
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-                    packageId: row.packageId
-                    name: row.name
-                    iconSource: row.iconSource
-                }
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(parent.width, page.maximumContentWidth)
+                text: row.name
+                onClicked: applicationWindow().openPackage({
+                    source: row.source,
+                    packageId: row.packageId,
+                    name: row.name,
+                    description: row.description,
+                    iconSource: row.iconSource,
+                })
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 0
+                contentItem: RowLayout {
+                    spacing: Kirigami.Units.largeSpacing
 
-                    QQC2.Label {
-                        Layout.fillWidth: true
-                        text: row.name
-                        textFormat: Text.PlainText
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
+                    PackageIcon {
+                        Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+                        Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                        packageId: row.packageId
+                        name: row.name
+                        iconSource: row.iconSource
                     }
 
-                    QQC2.Label {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        text: row.version === "" ? row.kindText
-                            : KI18n.i18nc("@info %1 is the kind of package, %2 its version", "%1 · %2", row.kindText, row.version)
-                        textFormat: Text.PlainText
-                        opacity: 0.7
-                        elide: Text.ElideRight
-                    }
-                }
+                        spacing: 0
 
-                // No function yet.
-                QQC2.Button {
-                    objectName: "remove"
-                    text: KI18n.i18nc("@action:button", "Uninstall")
+                        QQC2.Label {
+                            Layout.fillWidth: true
+                            text: row.name
+                            textFormat: Text.PlainText
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                        }
+
+                        QQC2.Label {
+                            Layout.fillWidth: true
+                            text: row.version === "" ? row.kindText
+                                : KI18n.i18nc("@info %1 is the kind of package, %2 its version", "%1 · %2", row.kindText, row.version)
+                            textFormat: Text.PlainText
+                            opacity: 0.7
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    // No function yet.
+                    QQC2.Button {
+                        objectName: "remove"
+                        text: KI18n.i18nc("@action:button", "Uninstall")
+                    }
                 }
             }
         }
