@@ -1,7 +1,11 @@
 #include "uninstall.h"
 
 #include "source.h"
-#include "../../core/commandline.h"
+#include "../../core/arguments.h"
+#include "../../core/error.h"
+#include "../../core/jobrunner.h"
+#include "../../core/lock.h"
+#include "../../core/privileges.h"
 #include "../../output/progress.h"
 #include "../../output/terminal.h"
 #include "../../../lib/core/settings.h"
@@ -10,8 +14,6 @@
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
-
-#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
@@ -24,12 +26,10 @@ int runSourceUninstall(const QStringList &arguments)
     parser.addOption(yesOption);
     parseArguments(parser, arguments, i18n("Usage: zum source uninstall [options] <source>"));
     checkSource(parser.positionalArguments());
-    if (geteuid() != 0) {
-        exitWithError(i18n("run it with sudo: sudo zum source uninstall brew"));
-    }
+    requireRoot(i18n("run it with sudo: sudo zum source uninstall brew"));
     if (!parser.isSet(yesOption)) {
         if (!Terminal::isTerminal(stdin)) {
-            exitWithError(i18n("there's no terminal to ask on: run it with --yes to remove Homebrew without asking."));
+            throw ZumError{i18n("there's no terminal to ask on: run it with --yes to remove Homebrew without asking.")};
         }
         if (!Terminal::confirm(i18n("Remove Homebrew and everything installed with it, for every user? [y/N]"))) {
             return 1;
@@ -37,7 +37,7 @@ int runSourceUninstall(const QStringList &arguments)
     }
 
     // After asking: a question left open doesn't keep zum's timer waiting.
-    lockOrExit();
+    acquireLock();
     Progress progress;
     Brew::UninstallJob job;
     progress.follow(job);

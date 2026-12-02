@@ -80,7 +80,10 @@ add_library(zum-cli STATIC
     cli/commands/source/install.cpp
     cli/commands/source/source.cpp
     cli/commands/source/uninstall.cpp
-    cli/core/commandline.cpp
+    cli/core/arguments.cpp
+    cli/core/jobrunner.cpp
+    cli/core/lock.cpp
+    cli/core/privileges.cpp
     cli/core/sources.cpp
     cli/output/packageinfoformat.cpp
     cli/output/packagetable.cpp

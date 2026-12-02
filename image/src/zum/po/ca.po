@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 18:53+0000\n"
+"POT-Creation-Date: 2026-12-02 18:59+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -35,14 +35,6 @@ msgid ""
 msgstr ""
 "només els administradors (grup wheel) poden instal·lar, actualitzar o "
 "eliminar paquets."
-
-#: cli/commands/info.cpp cli/commands/install.cpp cli/commands/uninstall.cpp
-msgid "Only Flatpak's apps."
-msgstr "Només les aplicacions de Flatpak."
-
-#: cli/commands/info.cpp cli/commands/install.cpp cli/commands/uninstall.cpp
-msgid "Only Homebrew's formulae."
-msgstr "Només les fórmules de Homebrew."
 
 #: cli/commands/info.cpp
 msgid ""
@@ -78,12 +70,6 @@ msgstr "falta l'id: què mostrar."
 msgid "nothing is called \"%1\": search for it with zum search %1"
 msgstr "res no es diu «%1»: cerca-ho amb zum search %1"
 
-#: cli/commands/info.cpp cli/commands/install.cpp cli/commands/search.cpp
-#: cli/commands/source/source.cpp cli/commands/uninstall.cpp
-#: cli/commands/update.cpp
-msgid "unexpected argument: %1"
-msgstr "argument inesperat: %1"
-
 #: cli/commands/info.cpp
 msgid "zum info doesn't need sudo: run it as your user."
 msgstr "zum info no necessita sudo: executa-ho com el teu usuari."
@@ -115,10 +101,6 @@ msgstr "Ús: zum install [opcions] <nom>"
 #: cli/commands/install.cpp
 msgid "missing name: what to install."
 msgstr "falta el nom: què instal·lar."
-
-#: cli/commands/install.cpp cli/commands/uninstall.cpp
-msgid "run it as your user, with or without sudo."
-msgstr "executa-ho com el teu usuari, amb sudo o sense."
 
 #: cli/commands/install.cpp
 msgid ""
@@ -258,10 +240,6 @@ msgstr "L'origen: brew (Homebrew) o flatpak (Flatpak)."
 msgid "Usage: zum source [options] <command>"
 msgstr "Ús: zum source [opcions] <ordre>"
 
-#: cli/commands/source/source.cpp cli/main.cpp
-msgid "missing command: run '%1 --help' to see them."
-msgstr "falta l'ordre: executa '%1 --help' per veure-les."
-
 #: cli/commands/source/source.cpp
 msgid "missing source. Sources: %1"
 msgstr "falta l'origen. Orígens: %1"
@@ -270,9 +248,10 @@ msgstr "falta l'origen. Orígens: %1"
 msgid "run it with sudo: %1"
 msgstr "executa-ho amb sudo: %1"
 
-#: cli/commands/source/source.cpp cli/main.cpp
-msgid "unknown command: %1. Commands: %2"
-msgstr "ordre desconeguda: %1. Ordres: %2"
+#: cli/commands/source/source.cpp cli/commands/update.cpp
+#: cli/core/arguments.cpp
+msgid "unexpected argument: %1"
+msgstr "argument inesperat: %1"
 
 #: cli/commands/source/source.cpp
 msgid "unknown source: %1. Sources: %2"
@@ -377,29 +356,49 @@ msgstr "Ús: zum update [opcions]"
 msgid "run it with sudo: sudo zum update"
 msgstr "executa-ho amb sudo: sudo zum update"
 
-#: cli/core/commandline.cpp
-msgid "%1 can't be opened: %2"
-msgstr "no es pot obrir %1: %2"
-
-#: cli/core/commandline.cpp
-msgid "Ctrl+C can't be handled: %1"
-msgstr "no es pot atendre Ctrl+C: %1"
-
-#: cli/core/commandline.cpp
+#: cli/core/arguments.cpp
 msgid "Displays this help."
 msgstr "Mostra aquesta ajuda."
 
-#: cli/core/commandline.cpp
+#: cli/core/arguments.cpp
+msgid "Only Flatpak's apps."
+msgstr "Només les aplicacions de Flatpak."
+
+#: cli/core/arguments.cpp
+msgid "Only Homebrew's formulae."
+msgstr "Només les fórmules de Homebrew."
+
+#: cli/core/arguments.cpp
+msgid "missing command: run '%1 --help' to see them."
+msgstr "falta l'ordre: executa '%1 --help' per veure-les."
+
+#: cli/core/arguments.cpp
+msgid "unknown command: %1. Commands: %2"
+msgstr "ordre desconeguda: %1. Ordres: %2"
+
+#: cli/core/jobrunner.cpp
+msgid "Ctrl+C can't be handled: %1"
+msgstr "no es pot atendre Ctrl+C: %1"
+
+#: cli/core/jobrunner.cpp
 msgid "Its whole log: %1"
 msgstr "El seu registre complet: %1"
 
-#: cli/core/commandline.cpp
-msgid "sudo couldn't be run: %1"
-msgstr "no s'ha pogut executar sudo: %1"
+#: cli/core/lock.cpp
+msgid "%1 can't be opened: %2"
+msgstr "no es pot obrir %1: %2"
 
-#: cli/core/commandline.cpp
+#: cli/core/lock.cpp
 msgid "zum is already running: try again when it finishes."
 msgstr "zum ja s'està executant: torna-ho a provar quan acabi."
+
+#: cli/core/privileges.cpp
+msgid "run it as your user, with or without sudo."
+msgstr "executa-ho com el teu usuari, amb sudo o sense."
+
+#: cli/core/privileges.cpp
+msgid "sudo couldn't be run: %1"
+msgstr "no s'ha pogut executar sudo: %1"
 
 #: cli/core/sources.cpp
 msgid ""

@@ -1,6 +1,10 @@
 #include "update.h"
 
-#include "../core/commandline.h"
+#include "../core/arguments.h"
+#include "../core/error.h"
+#include "../core/jobrunner.h"
+#include "../core/lock.h"
+#include "../core/privileges.h"
 #include "../core/sources.h"
 #include "../output/progress.h"
 
@@ -9,7 +13,6 @@
 #include <QCommandLineParser>
 
 #include <cstdio>
-#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
@@ -24,18 +27,16 @@ int runUpdate(const QStringList &arguments)
     parser.addOptions({brewOption, flatpakOption});
     parseArguments(parser, arguments, i18n("Usage: zum update [options]"));
     if (!parser.positionalArguments().isEmpty()) {
-        exitWithError(i18n("unexpected argument: %1", parser.positionalArguments().first()));
+        throw ZumError{i18n("unexpected argument: %1", parser.positionalArguments().first())};
     }
-    if (geteuid() != 0) {
-        exitWithError(i18n("run it with sudo: sudo zum update"));
-    }
-    const QList<const Source *> sources = usedSourcesOrExit(sourcesAskedIn(parser));
+    requireRoot(i18n("run it with sudo: sudo zum update"));
+    const QList<const Source *> sources = usedSources(sourcesAskedIn(parser));
     if (sources.isEmpty()) {
         // Not an error: zum's timer runs it whatever is enabled.
         std::puts(qPrintable(i18n("Every source is disabled: nothing to update.")));
         return 0;
     }
-    lockOrExit();
+    acquireLock();
 
     Progress progress;
     const auto updateJobs = createJobs<Job>(sources, progress, [](const Source &source) {

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 18:53+0000\n"
+"POT-Creation-Date: 2026-12-02 18:59+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,14 +30,6 @@ msgstr ""
 #: brew/brew
 msgid ""
 "only administrators (group wheel) can install, upgrade or remove packages."
-msgstr ""
-
-#: cli/commands/info.cpp cli/commands/install.cpp cli/commands/uninstall.cpp
-msgid "Only Flatpak's apps."
-msgstr ""
-
-#: cli/commands/info.cpp cli/commands/install.cpp cli/commands/uninstall.cpp
-msgid "Only Homebrew's formulae."
 msgstr ""
 
 #: cli/commands/info.cpp
@@ -69,12 +61,6 @@ msgstr ""
 msgid "nothing is called \"%1\": search for it with zum search %1"
 msgstr ""
 
-#: cli/commands/info.cpp cli/commands/install.cpp cli/commands/search.cpp
-#: cli/commands/source/source.cpp cli/commands/uninstall.cpp
-#: cli/commands/update.cpp
-msgid "unexpected argument: %1"
-msgstr ""
-
 #: cli/commands/info.cpp
 msgid "zum info doesn't need sudo: run it as your user."
 msgstr ""
@@ -103,10 +89,6 @@ msgstr ""
 
 #: cli/commands/install.cpp
 msgid "missing name: what to install."
-msgstr ""
-
-#: cli/commands/install.cpp cli/commands/uninstall.cpp
-msgid "run it as your user, with or without sudo."
 msgstr ""
 
 #: cli/commands/install.cpp
@@ -236,10 +218,6 @@ msgstr ""
 msgid "Usage: zum source [options] <command>"
 msgstr ""
 
-#: cli/commands/source/source.cpp cli/main.cpp
-msgid "missing command: run '%1 --help' to see them."
-msgstr ""
-
 #: cli/commands/source/source.cpp
 msgid "missing source. Sources: %1"
 msgstr ""
@@ -248,8 +226,9 @@ msgstr ""
 msgid "run it with sudo: %1"
 msgstr ""
 
-#: cli/commands/source/source.cpp cli/main.cpp
-msgid "unknown command: %1. Commands: %2"
+#: cli/commands/source/source.cpp cli/commands/update.cpp
+#: cli/core/arguments.cpp
+msgid "unexpected argument: %1"
 msgstr ""
 
 #: cli/commands/source/source.cpp
@@ -342,28 +321,48 @@ msgstr ""
 msgid "run it with sudo: sudo zum update"
 msgstr ""
 
-#: cli/core/commandline.cpp
-msgid "%1 can't be opened: %2"
-msgstr ""
-
-#: cli/core/commandline.cpp
-msgid "Ctrl+C can't be handled: %1"
-msgstr ""
-
-#: cli/core/commandline.cpp
+#: cli/core/arguments.cpp
 msgid "Displays this help."
 msgstr ""
 
-#: cli/core/commandline.cpp
+#: cli/core/arguments.cpp
+msgid "Only Flatpak's apps."
+msgstr ""
+
+#: cli/core/arguments.cpp
+msgid "Only Homebrew's formulae."
+msgstr ""
+
+#: cli/core/arguments.cpp
+msgid "missing command: run '%1 --help' to see them."
+msgstr ""
+
+#: cli/core/arguments.cpp
+msgid "unknown command: %1. Commands: %2"
+msgstr ""
+
+#: cli/core/jobrunner.cpp
+msgid "Ctrl+C can't be handled: %1"
+msgstr ""
+
+#: cli/core/jobrunner.cpp
 msgid "Its whole log: %1"
 msgstr ""
 
-#: cli/core/commandline.cpp
-msgid "sudo couldn't be run: %1"
+#: cli/core/lock.cpp
+msgid "%1 can't be opened: %2"
 msgstr ""
 
-#: cli/core/commandline.cpp
+#: cli/core/lock.cpp
 msgid "zum is already running: try again when it finishes."
+msgstr ""
+
+#: cli/core/privileges.cpp
+msgid "run it as your user, with or without sudo."
+msgstr ""
+
+#: cli/core/privileges.cpp
+msgid "sudo couldn't be run: %1"
 msgstr ""
 
 #: cli/core/sources.cpp

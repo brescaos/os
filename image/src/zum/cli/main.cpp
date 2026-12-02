@@ -5,12 +5,15 @@
 #include "commands/source/source.h"
 #include "commands/uninstall.h"
 #include "commands/update.h"
-#include "core/commandline.h"
+#include "core/arguments.h"
+#include "core/error.h"
 
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
+
+#include <cstdio>
 
 using namespace Qt::StringLiterals;
 
@@ -22,44 +25,28 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(u"zum"_s);
     QCoreApplication::setApplicationVersion(QStringLiteral(ZUM_VERSION));
 
-    QCommandLineParser parser;
-    parser.setApplicationDescription(i18n("BrescaOS's software manager."));
-    parser.addPositionalArgument(u"info"_s, i18n("Shows what a package is: zum info --help."));
-    parser.addPositionalArgument(u"install"_s, i18n("Installs a package: zum install --help."));
-    parser.addPositionalArgument(u"search"_s, i18n("Searches the sources' catalogs: zum search --help."));
-    parser.addPositionalArgument(u"source"_s, i18n("Manages the sources of software: zum source --help."));
-    parser.addPositionalArgument(u"uninstall"_s, i18n("Removes an installed package: zum uninstall --help."));
-    parser.addPositionalArgument(u"update"_s, i18n("Updates the sources' catalogs: zum update --help."));
-    const QCommandLineOption versionOption = parser.addVersionOption();
-    // What follows the command is the command's, its options too.
-    parser.setOptionsAfterPositionalArgumentsMode(QCommandLineParser::ParseAsPositionalArguments);
-    parseArguments(parser, QCoreApplication::arguments(), i18n("Usage: zum [options] <command>"));
-    if (parser.isSet(versionOption)) {
-        parser.showVersion();
+    const QList<Subcommand> subcommands{
+        {u"info"_s, i18n("Shows what a package is: zum info --help."), runInfo},
+        {u"install"_s, i18n("Installs a package: zum install --help."), runInstall},
+        {u"search"_s, i18n("Searches the sources' catalogs: zum search --help."), runSearch},
+        {u"source"_s, i18n("Manages the sources of software: zum source --help."), runSource},
+        {u"uninstall"_s, i18n("Removes an installed package: zum uninstall --help."), runUninstall},
+        {u"update"_s, i18n("Updates the sources' catalogs: zum update --help."), runUpdate},
+    };
+    try {
+        QCommandLineParser parser;
+        parser.setApplicationDescription(i18n("BrescaOS's software manager."));
+        addSubcommands(parser, subcommands);
+        const QCommandLineOption versionOption = parser.addVersionOption();
+        parseArguments(parser, QCoreApplication::arguments(), i18n("Usage: zum [options] <command>"));
+        if (parser.isSet(versionOption)) {
+            parser.showVersion();
+        }
+        return runSubcommand(parser, u"zum"_s, subcommands);
+    } catch (const ZumError &error) {
+        if (!error.message.isEmpty()) {
+            std::fprintf(stderr, "zum: %s\n", qPrintable(error.message));
+        }
+        return error.exitStatus;
     }
-
-    const QStringList positionalArguments = parser.positionalArguments();
-    if (positionalArguments.isEmpty()) {
-        exitWithError(i18n("missing command: run '%1 --help' to see them.", u"zum"_s));
-    }
-    const QString &command = positionalArguments.first();
-    if (command == u"info"_s) {
-        return runInfo(positionalArguments);
-    }
-    if (command == u"install"_s) {
-        return runInstall(positionalArguments);
-    }
-    if (command == u"search"_s) {
-        return runSearch(positionalArguments);
-    }
-    if (command == u"source"_s) {
-        return runSource(positionalArguments);
-    }
-    if (command == u"uninstall"_s) {
-        return runUninstall(positionalArguments);
-    }
-    if (command == u"update"_s) {
-        return runUpdate(positionalArguments);
-    }
-    exitWithError(i18n("unknown command: %1. Commands: %2", command, u"info, install, search, source, uninstall, update"_s));
 }

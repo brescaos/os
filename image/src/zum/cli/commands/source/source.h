@@ -8,11 +8,13 @@
 // skipped, as a program's name), and returns its exit status.
 int runSource(const QStringList &arguments);
 
-// Exits with an error unless a command's positional arguments are one of
-// sources; returns it.
+// The one of sources a command's positional arguments are: throws ZumError
+// unless they're one of them.
 QString checkSource(const QStringList &positionalArguments, const QStringList &sources = {QStringLiteral("brew")});
 
-// Runs zum source enable (isEnabled) or disable with arguments, which
+enum class SourceSwitch { Enable, Disable };
+
+// Runs zum source enable or disable (sourceSwitch) with arguments, which
 // description and usage are the help of: writes it in the settings
 // (lib/core/settings.h), as root; Homebrew only once it's installed.
-int switchSource(const QStringList &arguments, bool isEnabled, const QString &description, const QString &usage);
+int switchSource(const QStringList &arguments, SourceSwitch sourceSwitch, const QString &description, const QString &usage);

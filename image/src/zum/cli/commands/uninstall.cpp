@@ -1,7 +1,11 @@
 #include "uninstall.h"
 
 #include "info.h"
-#include "../core/commandline.h"
+#include "../core/arguments.h"
+#include "../core/error.h"
+#include "../core/jobrunner.h"
+#include "../core/lock.h"
+#include "../core/privileges.h"
 #include "../core/sources.h"
 #include "../output/progress.h"
 #include "../output/terminal.h"
@@ -21,8 +25,8 @@ namespace
 
 // The installed package called term, among what the sources asked for (every
 // installed one if none is) have installed: not what their catalogs have,
-// which may no longer have it. Exits as choosePackageOrExit() does.
-Package findInstalledPackageOrExit(const QString &term, const QList<const Source *> &askedSources)
+// which may no longer have it. Throws ZumError as choosePackage() does.
+Package findInstalledPackage(const QString &term, const QList<const Source *> &askedSources)
 {
     // Disabled sources too: what's installed from one is still removed.
     QList<const Source *> sources;
@@ -30,7 +34,7 @@ Package findInstalledPackageOrExit(const QString &term, const QList<const Source
         if (source->isInstalled()) {
             sources << source;
         } else if (!askedSources.isEmpty()) {
-            exitWithError(notInstalledError(*source));
+            throw ZumError{notInstalledError(*source)};
         }
     }
 
@@ -45,7 +49,7 @@ Package findInstalledPackageOrExit(const QString &term, const QList<const Source
     for (const std::unique_ptr<ListInstalledJob> &job : listJobs) {
         packages << job->packages();
     }
-    return choosePackageOrExit(term, u"zum uninstall"_s, packages, i18n("nothing installed is called \"%1\".", term));
+    return choosePackage(term, u"zum uninstall"_s, packages, i18n("nothing installed is called \"%1\".", term));
 }
 
 }
@@ -57,27 +61,17 @@ int runUninstall(const QStringList &arguments)
         i18n("Removes an installed package, found by its id or its name as zum info finds it, with its source, then what "
              "nothing uses any more. It removes as root: without sudo, it asks for your password first."));
     parser.addPositionalArgument(u"name"_s, i18n("The package's id or name."));
-    const QCommandLineOption brewOption(u"brew"_s, i18n("Only Homebrew's formulae."));
-    const QCommandLineOption flatpakOption(u"flatpak"_s, i18n("Only Flatpak's apps."));
+    addSourceOptions(parser);
     const QCommandLineOption yesOption({u"y"_s, u"yes"_s}, i18n("Removes it without asking first."));
-    parser.addOptions({brewOption, flatpakOption, yesOption});
+    parser.addOption(yesOption);
     parseArguments(parser, arguments, i18n("Usage: zum uninstall [options] <name>"));
-    const QStringList positionalArguments = parser.positionalArguments();
-    if (positionalArguments.isEmpty() || positionalArguments.first().trimmed().isEmpty()) {
-        exitWithError(i18n("missing name: what to remove."));
-    }
-    if (positionalArguments.size() > 1) {
-        exitWithError(i18n("unexpected argument: %1", positionalArguments.at(1)));
-    }
-    // It lists as the user who ran sudo: root alone has none.
-    if (geteuid() == 0 && qEnvironmentVariableIsEmpty("SUDO_UID")) {
-        exitWithError(i18n("run it as your user, with or without sudo."));
-    }
-    const Package package =
-        findInstalledPackageOrExit(positionalArguments.first(), sourcesAskedIn(parser));
+    const QString term = takeOnlyArgument(parser, i18n("missing name: what to remove."));
+    // It lists as the user who ran sudo.
+    requireUserOrSudo();
+    const Package package = findInstalledPackage(term, sourcesAskedIn(parser));
     if (!parser.isSet(yesOption)) {
         if (!Terminal::isTerminal(stdin)) {
-            exitWithError(i18n("there's no terminal to ask on: run it with --yes to remove it without asking."));
+            throw ZumError{i18n("there's no terminal to ask on: run it with --yes to remove it without asking.")};
         }
         const QString sourceName = Sources::find(package.source)->name();
         if (!Terminal::confirm(i18n("Remove %1 (%2) with %3? [y/N]", package.name, package.id, sourceName))) {
@@ -91,7 +85,7 @@ int runUninstall(const QStringList &arguments)
     }
 
     // After asking: a question left open doesn't keep zum's timer waiting.
-    lockOrExit();
+    acquireLock();
     Progress progress;
     const std::unique_ptr<Job> job = Sources::find(package.source)->createUninstallJob(package);
     progress.follow(*job);

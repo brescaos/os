@@ -1,7 +1,10 @@
 #include "install.h"
 
 #include "source.h"
-#include "../../core/commandline.h"
+#include "../../core/arguments.h"
+#include "../../core/jobrunner.h"
+#include "../../core/lock.h"
+#include "../../core/privileges.h"
 #include "../../output/progress.h"
 #include "../../output/terminal.h"
 #include "../../../lib/core/settings.h"
@@ -13,7 +16,6 @@
 #include <QCommandLineParser>
 
 #include <cstdio>
-#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
@@ -24,10 +26,8 @@ int runSourceInstall(const QStringList &arguments)
     parser.addPositionalArgument(u"source"_s, i18n("The source to install: brew (Homebrew)."));
     parseArguments(parser, arguments, i18n("Usage: zum source install [options] <source>"));
     checkSource(parser.positionalArguments());
-    if (geteuid() != 0) {
-        exitWithError(i18n("run it with sudo: sudo zum source install brew"));
-    }
-    lockOrExit();
+    requireRoot(i18n("run it with sudo: sudo zum source install brew"));
+    acquireLock();
 
     Progress progress;
     Brew::InstallJob job;

@@ -73,7 +73,11 @@ target_compile_definitions(flatpakinfotest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SO
 
 # The command line's parts.
 ecm_add_test(cli/output/terminaltest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME terminaltest)
-ecm_add_test(cli/core/commandlinetest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME commandlinetest)
+ecm_add_test(cli/core/locktest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME locktest)
+set_tests_properties(locktest PROPERTIES ENVIRONMENT "LANGUAGE=en")
+ecm_add_test(cli/core/argumentstest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME argumentstest)
+set_tests_properties(argumentstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
+ecm_add_test(cli/commands/infotest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME infotest)
 ecm_add_test(cli/output/progresstest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME progresstest)
 set_tests_properties(progresstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 ecm_add_test(cli/output/packagetabletest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME clisearchtest)

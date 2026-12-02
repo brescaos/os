@@ -1,8 +1,11 @@
 #include "install.h"
 
 #include "info.h"
-#include "../core/commandline.h"
-#include "../core/sources.h"
+#include "../core/arguments.h"
+#include "../core/error.h"
+#include "../core/jobrunner.h"
+#include "../core/lock.h"
+#include "../core/privileges.h"
 #include "../output/packageinfoformat.h"
 #include "../output/progress.h"
 #include "../output/terminal.h"
@@ -25,25 +28,15 @@ int runInstall(const QStringList &arguments)
         i18n("Installs a package, found as zum info finds it, with its source. It installs as root: without sudo, it asks for "
              "your password first."));
     parser.addPositionalArgument(u"name"_s, i18n("The package's id or name."));
-    const QCommandLineOption brewOption(u"brew"_s, i18n("Only Homebrew's formulae."));
-    const QCommandLineOption flatpakOption(u"flatpak"_s, i18n("Only Flatpak's apps."));
+    addSourceOptions(parser);
     const QCommandLineOption yesOption({u"y"_s, u"yes"_s}, i18n("Installs it without showing what it is or asking first."));
-    parser.addOptions({brewOption, flatpakOption, yesOption});
+    parser.addOption(yesOption);
     parseArguments(parser, arguments, i18n("Usage: zum install [options] <name>"));
-    const QStringList positionalArguments = parser.positionalArguments();
-    if (positionalArguments.isEmpty() || positionalArguments.first().trimmed().isEmpty()) {
-        exitWithError(i18n("missing name: what to install."));
-    }
-    if (positionalArguments.size() > 1) {
-        exitWithError(i18n("unexpected argument: %1", positionalArguments.at(1)));
-    }
-    // It searches as the user who ran sudo: root alone has none.
-    if (geteuid() == 0 && qEnvironmentVariableIsEmpty("SUDO_UID")) {
-        exitWithError(i18n("run it as your user, with or without sudo."));
-    }
-    const QString &term = positionalArguments.first();
-    const Package package = findPackageOrExit(term, u"zum install"_s, sourcesAskedIn(parser));
-    const PackageInfo info = findInfoOrExit(package);
+    const QString term = takeOnlyArgument(parser, i18n("missing name: what to install."));
+    // It searches as the user who ran sudo.
+    requireUserOrSudo();
+    const Package package = findPackage(term, u"zum install"_s, sourcesAskedIn(parser));
+    const PackageInfo info = findInfo(package);
     if (info.isInstalled) {
         std::printf("%s\n", qPrintable(i18n("%1 (%2) is already installed.", package.name, package.id)));
         return 0;
@@ -52,7 +45,7 @@ int runInstall(const QStringList &arguments)
         std::fputs(qPrintable(formatInfo(info, Terminal::isTerminal(stdout))), stdout);
         std::fputs("\n", stdout);
         if (!Terminal::isTerminal(stdin)) {
-            exitWithError(i18n("there's no terminal to ask on: run it with --yes to install it without asking."));
+            throw ZumError{i18n("there's no terminal to ask on: run it with --yes to install it without asking.")};
         }
         const QString sourceName = Sources::find(package.source)->name();
         if (!Terminal::confirm(i18n("Install %1 (%2) with %3? [y/N]", package.name, package.id, sourceName))) {
@@ -66,7 +59,7 @@ int runInstall(const QStringList &arguments)
     }
 
     // After asking: a question left open doesn't keep zum's timer waiting.
-    lockOrExit();
+    acquireLock();
     Progress progress;
     const std::unique_ptr<Job> job = Sources::find(package.source)->createInstallJob(package);
     progress.follow(*job);

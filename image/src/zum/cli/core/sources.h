@@ -11,15 +11,10 @@
 #include <memory>
 #include <vector>
 
-class QCommandLineParser;
-
-// The sources whose option (--brew, --flatpak: their ids) parser has.
-QList<const Source *> sourcesAskedIn(const QCommandLineParser &parser);
-
 // The sources a command that reads their catalogs uses: those asked for
 // (--brew, --flatpak), or, if none is, every used one (Sources::used()).
-// Exits with an error if one asked for isn't installed or is disabled.
-QList<const Source *> usedSourcesOrExit(const QList<const Source *> &askedSources);
+// Throws ZumError if one asked for isn't installed or is disabled.
+QList<const Source *> usedSources(const QList<const Source *> &askedSources);
 
 // The error for source not being installed, saying how to install it.
 QString notInstalledError(const Source &source);

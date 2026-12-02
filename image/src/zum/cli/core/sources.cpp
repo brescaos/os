@@ -1,31 +1,18 @@
 #include "sources.h"
 
-#include "commandline.h"
+#include "error.h"
 #include "../../lib/sources/sources.h"
 
 #include <KLocalizedString>
 
-#include <QCommandLineParser>
-
-QList<const Source *> sourcesAskedIn(const QCommandLineParser &parser)
-{
-    QList<const Source *> asked;
-    for (const Source *source : Sources::all()) {
-        if (parser.isSet(source->id())) {
-            asked << source;
-        }
-    }
-    return asked;
-}
-
-QList<const Source *> usedSourcesOrExit(const QList<const Source *> &askedSources)
+QList<const Source *> usedSources(const QList<const Source *> &askedSources)
 {
     for (const Source *source : askedSources) {
         if (!source->isInstalled()) {
-            exitWithError(notInstalledError(*source));
+            throw ZumError{notInstalledError(*source)};
         }
         if (!source->isEnabled()) {
-            exitWithError(disabledError(*source));
+            throw ZumError{disabledError(*source)};
         }
     }
     return askedSources.isEmpty() ? Sources::used() : askedSources;

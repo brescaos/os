@@ -1,6 +1,9 @@
 #include "search.h"
 
-#include "../core/commandline.h"
+#include "../core/arguments.h"
+#include "../core/error.h"
+#include "../core/jobrunner.h"
+#include "../core/privileges.h"
 #include "../core/sources.h"
 #include "../output/packagetable.h"
 #include "../output/progress.h"
@@ -12,7 +15,6 @@
 #include <QCommandLineParser>
 
 #include <cstdio>
-#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
@@ -24,23 +26,14 @@ int runSearch(const QStringList &arguments)
              "enabled ones."));
     parser.addPositionalArgument(u"name"_s, i18n("What to look for."));
     parseArguments(parser, arguments, i18n("Usage: zum search [options] <name>"));
-    const QStringList positionalArguments = parser.positionalArguments();
-    if (positionalArguments.isEmpty() || positionalArguments.first().trimmed().isEmpty()) {
-        exitWithError(i18n("missing name: what to search for."));
-    }
-    if (positionalArguments.size() > 1) {
-        exitWithError(i18n("unexpected argument: %1", positionalArguments.at(1)));
-    }
-    if (geteuid() == 0) {
-        exitWithError(i18n("zum search doesn't need sudo: run it as your user."));
-    }
-    const QString &term = positionalArguments.first();
+    const QString term = takeOnlyArgument(parser, i18n("missing name: what to search for."));
+    requireUser(i18n("zum search doesn't need sudo: run it as your user."));
 
     // Only its results stay, on stdout: the steps go to stderr, and go.
     Progress progress(stderr, writeToJournal, Progress::FinishedSteps::Hidden);
-    const QList<const Source *> sources = usedSourcesOrExit({});
+    const QList<const Source *> sources = usedSources({});
     if (sources.isEmpty()) {
-        exitWithError(noSourceEnabledError());
+        throw ZumError{noSourceEnabledError()};
     }
     const auto searchJobs = createJobs<SearchJob>(sources, progress, [&term](const Source &source) {
         return source.createSearchJob(term);
@@ -60,10 +53,11 @@ int runSearch(const QStringList &arguments)
     if (hasAnySucceeded && results.isEmpty()) {
         std::printf("%s\n", qPrintable(i18n("No results for \"%1\".", term)));
     } else if (hasAnySucceeded) {
-        const QString table = formatPackageTable(rankPackages(term, results), Terminal::isTerminal(stdout), Terminal::columns(stdout));
+        const QString table =
+            formatPackageTable(rankPackages(term, results), Terminal::isTerminal(stdout), Terminal::columns(stdout));
         std::fputs(qPrintable(table), stdout);
     }
     std::fflush(stdout);
-    exitIfAnyFailed(jobs, progress);
+    throwIfAnyFailed(jobs, progress);
     return 0;
 }
