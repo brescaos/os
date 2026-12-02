@@ -11,6 +11,8 @@ TestCase {
 
     name: "PackagePage"
     when: windowShown
+    // TestCase is invisible by default, and so would be what it creates.
+    visible: true
     width: 800
     height: 600
 

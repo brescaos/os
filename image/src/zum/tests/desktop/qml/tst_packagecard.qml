@@ -12,6 +12,8 @@ TestCase {
 
     name: "PackageCard"
     when: windowShown
+    // TestCase is invisible by default, and so would be what it creates.
+    visible: true
     width: 400
     height: 200
 

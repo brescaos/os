@@ -31,8 +31,13 @@ Item {
 
     Kirigami.Icon {
         id: image
+
+        // valid only says there's a source: a name the theme doesn't have is
+        // valid too, and its status Error.
+        readonly property bool isFound: image.valid && image.status !== Kirigami.Icon.Error
+
         anchors.fill: parent
-        visible: image.valid
+        visible: image.isFound
         source: icon.iconSource
         // Nothing where it isn't found: the tile instead.
         fallback: ""
@@ -41,7 +46,7 @@ Item {
     Rectangle {
         objectName: "tile"
         anchors.fill: parent
-        visible: !image.valid
+        visible: !image.isFound
         radius: width * 0.23
         color: icon.tileColor(icon.packageId)
 

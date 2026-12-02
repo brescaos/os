@@ -12,6 +12,8 @@ TestCase {
 
     name: "PackageIcon"
     when: windowShown
+    // TestCase is invisible by default, and so would be what it creates.
+    visible: true
     width: 100
     height: 100
 
@@ -47,7 +49,7 @@ TestCase {
 
     function test_withAnIconTheThemeDoesntHaveShowsATile() {
         const icon = createIcon({ iconSource: "org.example.NotInAnyTheme" });
-        verify(findChild(icon, "tile").visible);
+        tryVerify(() => findChild(icon, "tile").visible);
     }
 
     function test_tileColorDependsOnlyOnTheId() {

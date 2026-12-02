@@ -9,6 +9,8 @@ TestCase {
 
     name: "InstalledRow"
     when: windowShown
+    // TestCase is invisible by default, and so would be what it creates.
+    visible: true
     width: 600
     height: 200
 
