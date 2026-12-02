@@ -22,8 +22,8 @@ Item {
     required property real maximumContentWidth
     property bool isSkeleton: false
 
-    readonly property string kindText: row.source === "brew" ? KI18n.i18nc("@info kind of package", "Terminal tool")
-                                                            : KI18n.i18nc("@info kind of package", "App")
+    readonly property string kindText: SourceInfo.isTerminalTool(row.source) ? KI18n.i18nc("@info kind of package", "Terminal tool")
+                                                                              : KI18n.i18nc("@info kind of package", "App")
 
     signal clicked()
 

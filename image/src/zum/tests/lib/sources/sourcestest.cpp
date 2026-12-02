@@ -66,6 +66,20 @@ private Q_SLOTS:
         QVERIFY(Sources::find(u"flatpak"_s)->isInstalled());
     }
 
+    void testSaysWhatEachInstallsAndItsIcons()
+    {
+        const Source *brew = Sources::find(u"brew"_s);
+        const Source *flatpak = Sources::find(u"flatpak"_s);
+        QVERIFY(brew->kind() == Source::Kind::TerminalTool);
+        QVERIFY(flatpak->kind() == Source::Kind::App);
+
+        const Package git{.source = u"brew"_s, .id = u"git"_s, .name = u"git"_s, .version = {}, .description = {}, .shortId = {}};
+        QCOMPARE(brew->themeIconName(git), QString());
+        const Package kate{.source = u"flatpak"_s, .id = u"org.kde.kate"_s, .name = u"Kate"_s, .version = {}, .description = {},
+                           .shortId = u"kate"_s};
+        QCOMPARE(flatpak->themeIconName(kate), u"org.kde.kate"_s);
+    }
+
     void testEachSourceMakesItsOwnJobs()
     {
         QVERIFY((makesJobs<Brew::SearchJob, Brew::InfoJob, Brew::ListInstalledJob, Brew::ListFeaturedJob, Brew::InstallFormulaJob,

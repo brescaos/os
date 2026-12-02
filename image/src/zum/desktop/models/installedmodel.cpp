@@ -6,8 +6,6 @@
 
 #include <algorithm>
 
-using namespace Qt::StringLiterals;
-
 bool InstalledModel::isLoading() const
 {
     return m_runningJobs > 0;
@@ -78,7 +76,7 @@ void InstalledModel::updateRows()
     beginResetModel();
     m_rows.clear();
     for (const Package &package : std::as_const(m_packages)) {
-        const bool isTool = package.source == u"brew"_s;
+        const bool isTool = Sources::find(package.source)->kind() == Source::Kind::TerminalTool;
         if ((m_kind == Apps && isTool) || (m_kind == Tools && !isTool)) {
             continue;
         }
@@ -112,7 +110,7 @@ QVariant InstalledModel::data(const QModelIndex &index, int role) const
     case DescriptionRole:
         return package.description;
     case IconSourceRole:
-        return package.source == u"flatpak"_s ? package.id : QString();
+        return Sources::find(package.source)->themeIconName(package);
     }
     return {};
 }

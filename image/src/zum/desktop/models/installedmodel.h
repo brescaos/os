@@ -23,7 +23,7 @@ class InstalledModel : public QAbstractListModel, public QQmlParserStatus
     Q_PROPERTY(Kind kind READ kind WRITE setKind NOTIFY kindChanged)
 
 public:
-    // Which packages show: apps are Flatpak's, terminal tools Homebrew's.
+    // Which packages show, by their source's kind (Source::Kind).
     enum Kind {
         AllKinds,
         Apps,
@@ -37,8 +37,8 @@ public:
         NameRole,
         VersionRole,
         DescriptionRole,
-        // Its icon's name in the icon theme (Flatpak exports its apps'
-        // under their ids); empty where its source has none.
+        // Its icon's name in the icon theme (Source::themeIconName());
+        // empty where its source has none.
         IconSourceRole,
     };
 

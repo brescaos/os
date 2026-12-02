@@ -20,6 +20,17 @@ QString FlatpakSource::name() const
     return u"Flatpak"_s;
 }
 
+Source::Kind FlatpakSource::kind() const
+{
+    return Kind::App;
+}
+
+QString FlatpakSource::themeIconName(const Package &package) const
+{
+    // Flatpak exports each app's icons under its id.
+    return package.id;
+}
+
 bool FlatpakSource::isInstalled() const
 {
     return true;

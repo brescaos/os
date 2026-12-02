@@ -122,6 +122,8 @@ qt_add_qml_module(zum-desktop-ui
         desktop/models/installedmodel.h
         desktop/models/packagedetails.cpp
         desktop/models/packagedetails.h
+        desktop/models/sourceinfo.cpp
+        desktop/models/sourceinfo.h
     QML_FILES
         desktop/qml/Main.qml
         desktop/qml/pages/ContentPage.qml

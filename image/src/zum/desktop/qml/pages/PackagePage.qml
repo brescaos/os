@@ -47,7 +47,7 @@ ContentPage {
         { label: KI18n.i18nc("@label", "License:"), value: page.details.license },
         { label: KI18n.i18nc("@label", "Download size:"), value: page.details.downloadSize },
         { label: KI18n.i18nc("@label", "Dependencies:"), value: page.details.dependencies.join("\n") },
-        { label: KI18n.i18nc("@label", "Source:"), value: page.source === "brew" ? "Homebrew" : "Flatpak" },
+        { label: KI18n.i18nc("@label", "Source:"), value: SourceInfo.name(page.source) },
     ].filter(field => field.value !== "")
 
     // A line of text on its way: empty, but a line tall, a Skeleton.qml

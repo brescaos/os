@@ -43,11 +43,11 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    // Opens package's page over the current one, an app's (Flatpak's) or a
-    // terminal tool's (Homebrew's): package has its required properties
+    // Opens package's page over the current one, an app's or a terminal
+    // tool's, as its source says: package has its required properties
     // (PackagePage.qml), as a card or a list shows them.
     function openPackage(package) {
-        pageStack.push(Qt.resolvedUrl(package.source === "brew" ? "pages/ToolPage.qml" : "pages/AppPage.qml"), package);
+        pageStack.push(Qt.resolvedUrl(SourceInfo.isTerminalTool(package.source) ? "pages/ToolPage.qml" : "pages/AppPage.qml"), package);
     }
 
     // One entry of the sidebar, highlighted in the accent color while it's shown.

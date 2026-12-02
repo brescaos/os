@@ -20,6 +20,16 @@ QString BrewSource::name() const
     return u"Homebrew"_s;
 }
 
+Source::Kind BrewSource::kind() const
+{
+    return Kind::TerminalTool;
+}
+
+QString BrewSource::themeIconName(const Package &) const
+{
+    return {};
+}
+
 bool BrewSource::isInstalled() const
 {
     return Brew::isInstalled();

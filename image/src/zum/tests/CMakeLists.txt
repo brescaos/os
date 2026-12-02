@@ -198,6 +198,8 @@ ecm_add_test(desktop/models/featuredmodeltest.cpp LINK_LIBRARIES zum-desktop-ui 
 ecm_add_test(desktop/models/installedmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME installedmodeltest)
 # A package's page's details, with a fake job.
 ecm_add_test(desktop/models/packagedetailstest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME packagedetailstest)
+# What its QML knows of each source.
+ecm_add_test(desktop/models/sourceinfotest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME sourceinfotest)
 # Its Help > About Zum, offscreen.
 ecm_add_test(desktop/dialogs/aboutdialogtest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME aboutdialogtest)
 set_tests_properties(aboutdialogtest PROPERTIES

@@ -17,12 +17,19 @@
 class Source
 {
 public:
+    // What it installs: apps, with a window, or tools for the terminal.
+    enum class Kind { App, TerminalTool };
+
     virtual ~Source() = default;
 
     // Its name in zum, its packages' source and its option: brew, flatpak.
     virtual QString id() const = 0;
     // Its name for people: Homebrew, Flatpak.
     virtual QString name() const = 0;
+    virtual Kind kind() const = 0;
+    // The name of package's icon in the icon theme, where the source exports
+    // its packages' icons there; else empty.
+    virtual QString themeIconName(const Package &package) const = 0;
     // Whether it's there to run: Homebrew once zum installs it.
     virtual bool isInstalled() const = 0;
     // Whether the settings enable it (zum source enable).
