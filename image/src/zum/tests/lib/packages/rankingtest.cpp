@@ -55,9 +55,9 @@ private Q_SLOTS:
 
     void testFindsWhatsCalledByIdNameOrShortId()
     {
-        Package kate = package(u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s);
+        Package kate = makePackage(u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s);
         kate.shortId = u"kate"_s;
-        Package gimp = package(u"flatpak"_s, u"org.gimp.GIMP"_s, u"GNU Image Manipulation Program"_s);
+        Package gimp = makePackage(u"flatpak"_s, u"org.gimp.GIMP"_s, u"GNU Image Manipulation Program"_s);
         gimp.shortId = u"GIMP"_s;
         const QList<Package> packages{
             kate,

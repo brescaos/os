@@ -76,12 +76,12 @@ private Q_SLOTS:
     void testFindsTheFormulaeInTheListsOrder()
     {
         // brew info sorts them by name.
-        writeFile(fake(u"brew-info.out"_s), R"({"formulae": [
+        writeFile(fake(u"brew-info.out"_s), R"json({"formulae": [
             {"name": "git", "desc": "Distributed revision control system", "versions": {"stable": "2.47.1"},
              "installed": [{"version": "2.47.0"}]},
             {"name": "htop", "desc": "Improved top (interactive process viewer)", "versions": {"stable": "3.3.0"},
              "installed": []}
-        ], "casks": []})");
+        ], "casks": []})json");
 
         const auto job = runJob({u"htop"_s, u"git"_s});
         QCOMPARE(job->error(), 0);
