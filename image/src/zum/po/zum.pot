@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 20:53+0000\n"
+"POT-Creation-Date: 2026-12-02 18:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,8 +21,8 @@ msgstr ""
 msgid "Homebrew doesn't run as root: run brew as your user."
 msgstr ""
 
-#: brew/brew cli/source/source.cpp cli/sources.cpp cli/uninstall/uninstall.cpp
-#: lib/sources/brew/jobs/job.cpp
+#: brew/brew cli/commands/source/source.cpp cli/commands/uninstall.cpp
+#: cli/core/sources.cpp lib/sources/brew/jobs/job.cpp
 msgid ""
 "Homebrew isn't installed. An administrator can install it with: sudo zum "
 "source install brew"
@@ -33,174 +33,350 @@ msgid ""
 "only administrators (group wheel) can install, upgrade or remove packages."
 msgstr ""
 
-#: cli/commandline.cpp
-msgid "%1 can't be opened: %2"
-msgstr ""
-
-#: cli/commandline.cpp
-msgid "Ctrl+C can't be handled: %1"
-msgstr ""
-
-#: cli/commandline.cpp
-msgid "Displays this help."
-msgstr ""
-
-#: cli/commandline.cpp
-msgid "Its whole log: %1"
-msgstr ""
-
-#: cli/commandline.cpp
-msgid "sudo couldn't be run: %1"
-msgstr ""
-
-#: cli/commandline.cpp
-msgid "zum is already running: try again when it finishes."
-msgstr ""
-
-#: cli/info/info.cpp
-msgid "%1, up to date"
-msgstr ""
-
-#: cli/info/info.cpp
-msgid "%1, update available"
-msgstr ""
-
-#: cli/info/info.cpp
-msgid "Dependencies"
-msgstr ""
-
-#: cli/info/info.cpp cli/search/search.cpp
-msgid "Description"
-msgstr ""
-
-#: cli/info/info.cpp
-msgid "Download size"
-msgstr ""
-
-#: cli/info/info.cpp
-msgid "Homepage"
-msgstr ""
-
-#: cli/info/info.cpp cli/search/search.cpp
-msgid "Id"
-msgstr ""
-
-#: cli/info/info.cpp
-msgid "Installed"
-msgstr ""
-
-#: cli/info/info.cpp
-msgid "License"
-msgstr ""
-
-#: cli/info/info.cpp cli/search/search.cpp
-msgid "Name"
-msgstr ""
-
-#: cli/info/info.cpp cli/install/install.cpp cli/uninstall/uninstall.cpp
+#: cli/commands/info.cpp cli/commands/install.cpp cli/commands/uninstall.cpp
 msgid "Only Flatpak's apps."
 msgstr ""
 
-#: cli/info/info.cpp cli/install/install.cpp cli/uninstall/uninstall.cpp
+#: cli/commands/info.cpp cli/commands/install.cpp cli/commands/uninstall.cpp
 msgid "Only Homebrew's formulae."
 msgstr ""
 
-#: cli/info/info.cpp
+#: cli/commands/info.cpp
 msgid ""
 "Several are called \"%1\": run %2 with one of their ids, or with --brew or --"
 "flatpak."
 msgstr ""
 
-#: cli/info/info.cpp
+#: cli/commands/info.cpp
 msgid ""
 "Shows what a package is, found by its id or its name; for Flatpak, also by "
 "its id's last part (firefox, of org.mozilla.firefox). If several are called "
 "so, lists them."
 msgstr ""
 
-#: cli/info/info.cpp cli/search/search.cpp
-msgid "Source"
-msgstr ""
-
-#: cli/info/info.cpp cli/install/install.cpp cli/uninstall/uninstall.cpp
+#: cli/commands/info.cpp cli/commands/install.cpp cli/commands/uninstall.cpp
 msgid "The package's id or name."
 msgstr ""
 
-#: cli/info/info.cpp
+#: cli/commands/info.cpp
 msgid "Usage: zum info [options] <id>"
 msgstr ""
 
-#: cli/info/info.cpp cli/search/search.cpp
-msgid "Version"
-msgstr ""
-
-#: cli/info/info.cpp
+#: cli/commands/info.cpp
 msgid "missing id: what to show."
 msgstr ""
 
-#: cli/info/info.cpp
-msgid "no"
-msgstr ""
-
-#: cli/info/info.cpp
+#: cli/commands/info.cpp
 msgid "nothing is called \"%1\": search for it with zum search %1"
 msgstr ""
 
-#: cli/info/info.cpp cli/install/install.cpp cli/search/search.cpp
-#: cli/source/source.cpp cli/uninstall/uninstall.cpp cli/update/update.cpp
+#: cli/commands/info.cpp cli/commands/install.cpp cli/commands/search.cpp
+#: cli/commands/source/source.cpp cli/commands/uninstall.cpp
+#: cli/commands/update.cpp
 msgid "unexpected argument: %1"
 msgstr ""
 
-#: cli/info/info.cpp
-msgid "unknown"
-msgstr ""
-
-#: cli/info/info.cpp
-msgid "yes"
-msgstr ""
-
-#: cli/info/info.cpp
-msgid "yes (%1)"
-msgstr ""
-
-#: cli/info/info.cpp
+#: cli/commands/info.cpp
 msgid "zum info doesn't need sudo: run it as your user."
 msgstr ""
 
-#: cli/install/install.cpp
+#: cli/commands/install.cpp
 msgid "%1 (%2) is already installed."
 msgstr ""
 
-#: cli/install/install.cpp
+#: cli/commands/install.cpp
 msgid "Install %1 (%2) with %3? [y/N]"
 msgstr ""
 
-#: cli/install/install.cpp
+#: cli/commands/install.cpp
 msgid ""
 "Installs a package, found as zum info finds it, with its source. It installs "
 "as root: without sudo, it asks for your password first."
 msgstr ""
 
-#: cli/install/install.cpp
+#: cli/commands/install.cpp
 msgid "Installs it without showing what it is or asking first."
 msgstr ""
 
-#: cli/install/install.cpp
+#: cli/commands/install.cpp
 msgid "Usage: zum install [options] <name>"
 msgstr ""
 
-#: cli/install/install.cpp
+#: cli/commands/install.cpp
 msgid "missing name: what to install."
 msgstr ""
 
-#: cli/install/install.cpp cli/uninstall/uninstall.cpp
+#: cli/commands/install.cpp cli/commands/uninstall.cpp
 msgid "run it as your user, with or without sudo."
 msgstr ""
 
-#: cli/install/install.cpp
+#: cli/commands/install.cpp
 msgid ""
 "there's no terminal to ask on: run it with --yes to install it without "
 "asking."
+msgstr ""
+
+#: cli/commands/search.cpp
+msgid "No results for \"%1\"."
+msgstr ""
+
+#: cli/commands/search.cpp
+msgid ""
+"Searches the catalogs of the sources of software, at once: Homebrew's if "
+"it's installed, and Flatpak's; only the enabled ones."
+msgstr ""
+
+#: cli/commands/search.cpp
+msgid "Usage: zum search [options] <name>"
+msgstr ""
+
+#: cli/commands/search.cpp
+msgid "What to look for."
+msgstr ""
+
+#: cli/commands/search.cpp
+msgid "missing name: what to search for."
+msgstr ""
+
+#: cli/commands/search.cpp
+msgid "zum search doesn't need sudo: run it as your user."
+msgstr ""
+
+#: cli/commands/source/disable.cpp
+msgid ""
+"Disables a source of software: zum no longer searches it, shows or installs "
+"what it has, nor updates its catalog, but still removes what's installed "
+"from it."
+msgstr ""
+
+#: cli/commands/source/disable.cpp
+msgid "Usage: zum source disable [options] <source>"
+msgstr ""
+
+#: cli/commands/source/enable.cpp
+msgid ""
+"Enables a source of software: zum searches it, shows and installs what it "
+"has, and updates its catalog."
+msgstr ""
+
+#: cli/commands/source/enable.cpp
+msgid "Usage: zum source enable [options] <source>"
+msgstr ""
+
+#: cli/commands/source/install.cpp cli/commands/source/source.cpp
+#: cli/commands/source/uninstall.cpp
+msgid "%1 couldn't be written."
+msgstr ""
+
+#: cli/commands/source/install.cpp
+msgid ""
+"Homebrew is ready for every user. Open a new terminal to start using brew."
+msgstr ""
+
+#: cli/commands/source/install.cpp
+msgid "Installation log: %1"
+msgstr ""
+
+#: cli/commands/source/install.cpp
+msgid "Installs a source of software and enables it."
+msgstr ""
+
+#: cli/commands/source/install.cpp
+msgid "Run 'brew help' to get started. Its documentation: %1"
+msgstr ""
+
+#: cli/commands/source/install.cpp
+msgid "Share anonymous usage data with Homebrew (%1)? [y/N]"
+msgstr ""
+
+#: cli/commands/source/install.cpp
+msgid "The source to install: brew (Homebrew)."
+msgstr ""
+
+#: cli/commands/source/install.cpp
+msgid "Usage: zum source install [options] <source>"
+msgstr ""
+
+#: cli/commands/source/install.cpp
+msgid "run it with sudo: sudo zum source install brew"
+msgstr ""
+
+#: cli/commands/source/source.cpp
+msgid "%1 disabled."
+msgstr ""
+
+#: cli/commands/source/source.cpp
+msgid "%1 enabled."
+msgstr ""
+
+#: cli/commands/source/source.cpp
+msgid "Disables a source: zum source disable --help."
+msgstr ""
+
+#: cli/commands/source/source.cpp
+msgid "Enables a source: zum source enable --help."
+msgstr ""
+
+#: cli/commands/source/source.cpp
+msgid "Installs a source: zum source install --help."
+msgstr ""
+
+#: cli/commands/source/source.cpp
+msgid "Manages the sources of software."
+msgstr ""
+
+#: cli/commands/source/source.cpp
+msgid "Removes a source: zum source uninstall --help."
+msgstr ""
+
+#: cli/commands/source/source.cpp
+msgid "The source: brew (Homebrew) or flatpak (Flatpak)."
+msgstr ""
+
+#: cli/commands/source/source.cpp
+msgid "Usage: zum source [options] <command>"
+msgstr ""
+
+#: cli/commands/source/source.cpp cli/main.cpp
+msgid "missing command: run '%1 --help' to see them."
+msgstr ""
+
+#: cli/commands/source/source.cpp
+msgid "missing source. Sources: %1"
+msgstr ""
+
+#: cli/commands/source/source.cpp
+msgid "run it with sudo: %1"
+msgstr ""
+
+#: cli/commands/source/source.cpp cli/main.cpp
+msgid "unknown command: %1. Commands: %2"
+msgstr ""
+
+#: cli/commands/source/source.cpp
+msgid "unknown source: %1. Sources: %2"
+msgstr ""
+
+#: cli/commands/source/uninstall.cpp
+msgid "Remove Homebrew and everything installed with it, for every user? [y/N]"
+msgstr ""
+
+#: cli/commands/source/uninstall.cpp
+msgid ""
+"Removes a source of software and everything installed from it, for every "
+"user."
+msgstr ""
+
+#: cli/commands/source/uninstall.cpp cli/commands/uninstall.cpp
+msgid "Removes it without asking first."
+msgstr ""
+
+#: cli/commands/source/uninstall.cpp
+msgid "The source to remove: brew (Homebrew)."
+msgstr ""
+
+#: cli/commands/source/uninstall.cpp
+msgid "Usage: zum source uninstall [options] <source>"
+msgstr ""
+
+#: cli/commands/source/uninstall.cpp
+msgid "run it with sudo: sudo zum source uninstall brew"
+msgstr ""
+
+#: cli/commands/source/uninstall.cpp
+msgid ""
+"there's no terminal to ask on: run it with --yes to remove Homebrew without "
+"asking."
+msgstr ""
+
+#: cli/commands/uninstall.cpp
+msgid "Remove %1 (%2) with %3? [y/N]"
+msgstr ""
+
+#: cli/commands/uninstall.cpp
+msgid ""
+"Removes an installed package, found by its id or its name as zum info finds "
+"it, with its source, then what nothing uses any more. It removes as root: "
+"without sudo, it asks for your password first."
+msgstr ""
+
+#: cli/commands/uninstall.cpp
+msgid "Usage: zum uninstall [options] <name>"
+msgstr ""
+
+#: cli/commands/uninstall.cpp
+msgid "missing name: what to remove."
+msgstr ""
+
+#: cli/commands/uninstall.cpp
+msgid "nothing installed is called \"%1\"."
+msgstr ""
+
+#: cli/commands/uninstall.cpp
+msgid ""
+"there's no terminal to ask on: run it with --yes to remove it without asking."
+msgstr ""
+
+#: cli/commands/update.cpp
+msgid "Every source is disabled: nothing to update."
+msgstr ""
+
+#: cli/commands/update.cpp
+msgid "Flatpak's catalog (flatpak update --appstream)."
+msgstr ""
+
+#: cli/commands/update.cpp
+msgid "Homebrew's catalog (brew update)."
+msgstr ""
+
+#: cli/commands/update.cpp
+msgid ""
+"Updates the catalogs of the sources of software, at once. Without options, "
+"every enabled source's: Homebrew's if it's installed."
+msgstr ""
+
+#: cli/commands/update.cpp
+msgid "Usage: zum update [options]"
+msgstr ""
+
+#: cli/commands/update.cpp
+msgid "run it with sudo: sudo zum update"
+msgstr ""
+
+#: cli/core/commandline.cpp
+msgid "%1 can't be opened: %2"
+msgstr ""
+
+#: cli/core/commandline.cpp
+msgid "Ctrl+C can't be handled: %1"
+msgstr ""
+
+#: cli/core/commandline.cpp
+msgid "Displays this help."
+msgstr ""
+
+#: cli/core/commandline.cpp
+msgid "Its whole log: %1"
+msgstr ""
+
+#: cli/core/commandline.cpp
+msgid "sudo couldn't be run: %1"
+msgstr ""
+
+#: cli/core/commandline.cpp
+msgid "zum is already running: try again when it finishes."
+msgstr ""
+
+#: cli/core/sources.cpp
+msgid ""
+"%1 is disabled. An administrator can enable it with: sudo zum source enable "
+"%2"
+msgstr ""
+
+#: cli/core/sources.cpp
+msgid ""
+"every source is disabled. An administrator can enable one with: sudo zum "
+"source enable <source>"
 msgstr ""
 
 #: cli/main.cpp
@@ -235,247 +411,72 @@ msgstr ""
 msgid "Usage: zum [options] <command>"
 msgstr ""
 
-#: cli/main.cpp cli/source/source.cpp
-msgid "missing command: run '%1 --help' to see them."
+#: cli/output/packageinfoformat.cpp
+msgid "%1, up to date"
 msgstr ""
 
-#: cli/main.cpp cli/source/source.cpp
-msgid "unknown command: %1. Commands: %2"
+#: cli/output/packageinfoformat.cpp
+msgid "%1, update available"
 msgstr ""
 
-#: cli/progress.cpp
+#: cli/output/packageinfoformat.cpp
+msgid "Dependencies"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp cli/output/packagetable.cpp
+msgid "Description"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp
+msgid "Download size"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp
+msgid "Homepage"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp cli/output/packagetable.cpp
+msgid "Id"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp
+msgid "Installed"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp
+msgid "License"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp cli/output/packagetable.cpp
+msgid "Name"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp cli/output/packagetable.cpp
+msgid "Source"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp cli/output/packagetable.cpp
+msgid "Version"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp
+msgid "no"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp
+msgid "unknown"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp
+msgid "yes"
+msgstr ""
+
+#: cli/output/packageinfoformat.cpp
+msgid "yes (%1)"
+msgstr ""
+
+#: cli/output/progress.cpp
 msgid "warning: %1"
-msgstr ""
-
-#: cli/search/search.cpp
-msgid "No results for \"%1\"."
-msgstr ""
-
-#: cli/search/search.cpp
-msgid ""
-"Searches the catalogs of the sources of software, at once: Homebrew's if "
-"it's installed, and Flatpak's; only the enabled ones."
-msgstr ""
-
-#: cli/search/search.cpp
-msgid "Usage: zum search [options] <name>"
-msgstr ""
-
-#: cli/search/search.cpp
-msgid "What to look for."
-msgstr ""
-
-#: cli/search/search.cpp
-msgid "missing name: what to search for."
-msgstr ""
-
-#: cli/search/search.cpp
-msgid "zum search doesn't need sudo: run it as your user."
-msgstr ""
-
-#: cli/source/disable/disable.cpp
-msgid ""
-"Disables a source of software: zum no longer searches it, shows or installs "
-"what it has, nor updates its catalog, but still removes what's installed "
-"from it."
-msgstr ""
-
-#: cli/source/disable/disable.cpp
-msgid "Usage: zum source disable [options] <source>"
-msgstr ""
-
-#: cli/source/enable/enable.cpp
-msgid ""
-"Enables a source of software: zum searches it, shows and installs what it "
-"has, and updates its catalog."
-msgstr ""
-
-#: cli/source/enable/enable.cpp
-msgid "Usage: zum source enable [options] <source>"
-msgstr ""
-
-#: cli/source/install/install.cpp cli/source/source.cpp
-#: cli/source/uninstall/uninstall.cpp
-msgid "%1 couldn't be written."
-msgstr ""
-
-#: cli/source/install/install.cpp
-msgid ""
-"Homebrew is ready for every user. Open a new terminal to start using brew."
-msgstr ""
-
-#: cli/source/install/install.cpp
-msgid "Installation log: %1"
-msgstr ""
-
-#: cli/source/install/install.cpp
-msgid "Installs a source of software and enables it."
-msgstr ""
-
-#: cli/source/install/install.cpp
-msgid "Run 'brew help' to get started. Its documentation: %1"
-msgstr ""
-
-#: cli/source/install/install.cpp
-msgid "Share anonymous usage data with Homebrew (%1)? [y/N]"
-msgstr ""
-
-#: cli/source/install/install.cpp
-msgid "The source to install: brew (Homebrew)."
-msgstr ""
-
-#: cli/source/install/install.cpp
-msgid "Usage: zum source install [options] <source>"
-msgstr ""
-
-#: cli/source/install/install.cpp
-msgid "run it with sudo: sudo zum source install brew"
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "%1 disabled."
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "%1 enabled."
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "Disables a source: zum source disable --help."
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "Enables a source: zum source enable --help."
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "Installs a source: zum source install --help."
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "Manages the sources of software."
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "Removes a source: zum source uninstall --help."
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "The source: brew (Homebrew) or flatpak (Flatpak)."
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "Usage: zum source [options] <command>"
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "missing source. Sources: %1"
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "run it with sudo: %1"
-msgstr ""
-
-#: cli/source/source.cpp
-msgid "unknown source: %1. Sources: %2"
-msgstr ""
-
-#: cli/source/uninstall/uninstall.cpp
-msgid "Remove Homebrew and everything installed with it, for every user? [y/N]"
-msgstr ""
-
-#: cli/source/uninstall/uninstall.cpp
-msgid ""
-"Removes a source of software and everything installed from it, for every "
-"user."
-msgstr ""
-
-#: cli/source/uninstall/uninstall.cpp cli/uninstall/uninstall.cpp
-msgid "Removes it without asking first."
-msgstr ""
-
-#: cli/source/uninstall/uninstall.cpp
-msgid "The source to remove: brew (Homebrew)."
-msgstr ""
-
-#: cli/source/uninstall/uninstall.cpp
-msgid "Usage: zum source uninstall [options] <source>"
-msgstr ""
-
-#: cli/source/uninstall/uninstall.cpp
-msgid "run it with sudo: sudo zum source uninstall brew"
-msgstr ""
-
-#: cli/source/uninstall/uninstall.cpp
-msgid ""
-"there's no terminal to ask on: run it with --yes to remove Homebrew without "
-"asking."
-msgstr ""
-
-#: cli/sources.cpp
-msgid ""
-"%1 is disabled. An administrator can enable it with: sudo zum source enable "
-"%2"
-msgstr ""
-
-#: cli/sources.cpp
-msgid ""
-"every source is disabled. An administrator can enable one with: sudo zum "
-"source enable <source>"
-msgstr ""
-
-#: cli/uninstall/uninstall.cpp
-msgid "Remove %1 (%2) with %3? [y/N]"
-msgstr ""
-
-#: cli/uninstall/uninstall.cpp
-msgid ""
-"Removes an installed package, found by its id or its name as zum info finds "
-"it, with its source, then what nothing uses any more. It removes as root: "
-"without sudo, it asks for your password first."
-msgstr ""
-
-#: cli/uninstall/uninstall.cpp
-msgid "Usage: zum uninstall [options] <name>"
-msgstr ""
-
-#: cli/uninstall/uninstall.cpp
-msgid "missing name: what to remove."
-msgstr ""
-
-#: cli/uninstall/uninstall.cpp
-msgid "nothing installed is called \"%1\"."
-msgstr ""
-
-#: cli/uninstall/uninstall.cpp
-msgid ""
-"there's no terminal to ask on: run it with --yes to remove it without asking."
-msgstr ""
-
-#: cli/update/update.cpp
-msgid "Every source is disabled: nothing to update."
-msgstr ""
-
-#: cli/update/update.cpp
-msgid "Flatpak's catalog (flatpak update --appstream)."
-msgstr ""
-
-#: cli/update/update.cpp
-msgid "Homebrew's catalog (brew update)."
-msgstr ""
-
-#: cli/update/update.cpp
-msgid ""
-"Updates the catalogs of the sources of software, at once. Without options, "
-"every enabled source's: Homebrew's if it's installed."
-msgstr ""
-
-#: cli/update/update.cpp
-msgid "Usage: zum update [options]"
-msgstr ""
-
-#: cli/update/update.cpp
-msgid "run it with sudo: sudo zum update"
 msgstr ""
 
 #: desktop/com.brescaos.zum.desktop.in desktop/main.cpp
@@ -500,81 +501,6 @@ msgstr ""
 
 #: desktop/main.cpp
 msgid "run it as your user, not as root."
-msgstr ""
-
-#: desktop/qml/ExplorePage.qml
-msgctxt "@title:group"
-msgid "Featured"
-msgstr ""
-
-#: desktop/qml/ExplorePage.qml
-msgctxt "@title:group"
-msgid "Terminal Tools"
-msgstr ""
-
-#: desktop/qml/InstalledPage.qml
-msgctxt "@item:inlistbox which packages show"
-msgid "All"
-msgstr ""
-
-#: desktop/qml/InstalledPage.qml
-msgctxt "@item:inlistbox which packages show"
-msgid "Apps"
-msgstr ""
-
-#: desktop/qml/InstalledPage.qml
-msgctxt "@title:group, %1 is how many"
-msgid "Apps and Terminal Tools · %1"
-msgstr ""
-
-#: desktop/qml/InstalledPage.qml
-msgctxt "@title:group, %1 is how many"
-msgid "Apps · %1"
-msgstr ""
-
-#: desktop/qml/InstalledPage.qml
-msgctxt "@info:placeholder"
-msgid "Filter…"
-msgstr ""
-
-#: desktop/qml/InstalledPage.qml
-msgctxt "@info:placeholder"
-msgid "Nothing installed matches"
-msgstr ""
-
-#: desktop/qml/InstalledPage.qml
-msgctxt "@info:placeholder"
-msgid "Nothing installed yet"
-msgstr ""
-
-#: desktop/qml/InstalledPage.qml
-msgctxt "@item:inlistbox which packages show"
-msgid "Terminal Tools"
-msgstr ""
-
-#: desktop/qml/InstalledPage.qml
-msgctxt "@title:group, %1 is how many"
-msgid "Terminal Tools · %1"
-msgstr ""
-
-#: desktop/qml/InstalledRow.qml
-msgctxt "@info %1 is the kind of package, %2 its version"
-msgid "%1 · %2"
-msgstr ""
-
-#: desktop/qml/InstalledRow.qml
-msgctxt "@info kind of package"
-msgid "App"
-msgstr ""
-
-#: desktop/qml/InstalledRow.qml
-msgctxt "@info kind of package"
-msgid "Terminal tool"
-msgstr ""
-
-#: desktop/qml/InstalledRow.qml desktop/qml/PackageActions.qml
-msgctxt "@action:button"
-msgid "Uninstall"
 msgstr ""
 
 #: desktop/qml/Main.qml
@@ -666,82 +592,158 @@ msgctxt "@action:inmenu"
 msgid "Utilities"
 msgstr ""
 
-#: desktop/qml/PackageActions.qml
+#: desktop/qml/components/InstalledRow.qml
+msgctxt "@info %1 is the kind of package, %2 its version"
+msgid "%1 · %2"
+msgstr ""
+
+#: desktop/qml/components/InstalledRow.qml
+msgctxt "@info kind of package"
+msgid "App"
+msgstr ""
+
+#: desktop/qml/components/InstalledRow.qml
+msgctxt "@info kind of package"
+msgid "Terminal tool"
+msgstr ""
+
+#: desktop/qml/components/InstalledRow.qml
+#: desktop/qml/components/PackageActions.qml
+msgctxt "@action:button"
+msgid "Uninstall"
+msgstr ""
+
+#: desktop/qml/components/PackageActions.qml
 msgctxt "@action:button"
 msgid "Install"
 msgstr ""
 
-#: desktop/qml/PackageCard.qml desktop/qml/PackagePage.qml
+#: desktop/qml/components/PackageCard.qml desktop/qml/pages/PackagePage.qml
 msgctxt "@info:status of an app"
 msgid "Installed"
 msgstr ""
 
-#: desktop/qml/PackagePage.qml
-msgctxt "@title:group"
-msgid "About"
-msgstr ""
-
-#: desktop/qml/PackagePage.qml
-msgctxt "@label"
-msgid "Dependencies:"
-msgstr ""
-
-#: desktop/qml/PackagePage.qml
-msgctxt "@label"
-msgid "Download size:"
-msgstr ""
-
-#: desktop/qml/PackagePage.qml
-msgctxt "@label"
-msgid "Installed:"
-msgstr ""
-
-#: desktop/qml/PackagePage.qml
-msgctxt "@label"
-msgid "License:"
-msgstr ""
-
-#: desktop/qml/PackagePage.qml
-msgctxt "@info not installed"
-msgid "No"
-msgstr ""
-
-#: desktop/qml/PackagePage.qml
-msgctxt "@label"
-msgid "Source:"
-msgstr ""
-
-#: desktop/qml/PackagePage.qml
-msgctxt "@info:status of an app"
-msgid "Update available"
-msgstr ""
-
-#: desktop/qml/PackagePage.qml
-msgctxt "@label"
-msgid "Version:"
-msgstr ""
-
-#: desktop/qml/PackagePage.qml
-msgctxt "@label"
-msgid "Website:"
-msgstr ""
-
-#: desktop/qml/PackagePage.qml
-msgctxt "@info installed"
-msgid "Yes"
-msgstr ""
-
-#: desktop/qml/PackagePage.qml
-msgctxt "@info installed, %1 is its version"
-msgid "Yes (%1)"
-msgstr ""
-
-#: desktop/qml/Permissions.qml
+#: desktop/qml/components/Permissions.qml
 msgctxt "@title:group"
 msgid "Permissions"
 msgstr ""
 
-#: desktop/qml/ToolPage.qml
+#: desktop/qml/pages/ExplorePage.qml
+msgctxt "@title:group"
+msgid "Featured"
+msgstr ""
+
+#: desktop/qml/pages/ExplorePage.qml
+msgctxt "@title:group"
+msgid "Terminal Tools"
+msgstr ""
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@item:inlistbox which packages show"
+msgid "All"
+msgstr ""
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@item:inlistbox which packages show"
+msgid "Apps"
+msgstr ""
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Apps and Terminal Tools · %1"
+msgstr ""
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Apps · %1"
+msgstr ""
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@info:placeholder"
+msgid "Filter…"
+msgstr ""
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@info:placeholder"
+msgid "Nothing installed matches"
+msgstr ""
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@info:placeholder"
+msgid "Nothing installed yet"
+msgstr ""
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@item:inlistbox which packages show"
+msgid "Terminal Tools"
+msgstr ""
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Terminal Tools · %1"
+msgstr ""
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@title:group"
+msgid "About"
+msgstr ""
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "Dependencies:"
+msgstr ""
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "Download size:"
+msgstr ""
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "Installed:"
+msgstr ""
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "License:"
+msgstr ""
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@info not installed"
+msgid "No"
+msgstr ""
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "Source:"
+msgstr ""
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@info:status of an app"
+msgid "Update available"
+msgstr ""
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "Version:"
+msgstr ""
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "Website:"
+msgstr ""
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@info installed"
+msgid "Yes"
+msgstr ""
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@info installed, %1 is its version"
+msgid "Yes (%1)"
+msgstr ""
+
+#: desktop/qml/pages/ToolPage.qml
 msgctxt "@info:status kind of package"
 msgid "Terminal tool"
 msgstr ""
@@ -789,138 +791,138 @@ msgstr ""
 msgid "the user %1 can't be read."
 msgstr ""
 
-#: lib/sources/brew/jobs/analytics.cpp lib/sources/brew/jobs/install.cpp
+#: lib/sources/brew/jobs/analyticsjob.cpp lib/sources/brew/jobs/installjob.cpp
 msgid "Homebrew's analytics couldn't be turned off."
 msgstr ""
 
-#: lib/sources/brew/jobs/analytics.cpp
+#: lib/sources/brew/jobs/analyticsjob.cpp
 msgid "Homebrew's analytics couldn't be turned on."
 msgstr ""
 
-#: lib/sources/brew/jobs/info.cpp
+#: lib/sources/brew/jobs/infojob.cpp
 msgid "%1 looked up in Homebrew"
 msgstr ""
 
-#: lib/sources/brew/jobs/info.cpp
+#: lib/sources/brew/jobs/infojob.cpp
 msgid "Homebrew couldn't say what %1 is."
 msgstr ""
 
-#: lib/sources/brew/jobs/info.cpp
+#: lib/sources/brew/jobs/infojob.cpp
 msgid "Looking %1 up in Homebrew..."
 msgstr ""
 
-#: lib/sources/brew/jobs/install.cpp
-msgid "%1 is already there, and isn't zum's: remove it, then run this again."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Checking Homebrew (brew doctor)..."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Creating the folder %1..."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Creating the user %1..."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Downloading the installer from %1..."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Enabling brew..."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Folder created: %1"
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Homebrew checked"
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Homebrew couldn't be installed."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Homebrew installed"
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Homebrew is already installed"
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Installer downloaded from %1"
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Installing Homebrew..."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Removing an unfinished installation..."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "Unfinished installation removed"
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "User created: %1"
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "brew couldn't be enabled: %1"
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "brew enabled"
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the folder %1 couldn't be created."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the installer couldn't be downloaded from %1."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the installer couldn't be removed: %1"
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the unfinished installation in %1 couldn't be removed."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the user %1 couldn't be created."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "the user %1 was created, but can't be found."
-msgstr ""
-
-#: lib/sources/brew/jobs/install.cpp
-msgid "what was installed couldn't be removed: remove %1 before trying again."
-msgstr ""
-
-#: lib/sources/brew/jobs/installformula.cpp
-#: lib/sources/flatpak/jobs/install.cpp
+#: lib/sources/brew/jobs/installformulajob.cpp
+#: lib/sources/flatpak/jobs/installjob.cpp
 msgid "%1 couldn't be installed."
 msgstr ""
 
-#: lib/sources/brew/jobs/installformula.cpp
-#: lib/sources/flatpak/jobs/install.cpp
+#: lib/sources/brew/jobs/installformulajob.cpp
+#: lib/sources/flatpak/jobs/installjob.cpp
 msgid "%1 installed"
 msgstr ""
 
-#: lib/sources/brew/jobs/installformula.cpp
+#: lib/sources/brew/jobs/installformulajob.cpp
 msgid "Installing %1 with Homebrew..."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "%1 is already there, and isn't zum's: remove it, then run this again."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Checking Homebrew (brew doctor)..."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Creating the folder %1..."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Creating the user %1..."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Downloading the installer from %1..."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Enabling brew..."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Folder created: %1"
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Homebrew checked"
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Homebrew couldn't be installed."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Homebrew installed"
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Homebrew is already installed"
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Installer downloaded from %1"
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Installing Homebrew..."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Removing an unfinished installation..."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Unfinished installation removed"
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "User created: %1"
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "brew couldn't be enabled: %1"
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "brew enabled"
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "the folder %1 couldn't be created."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "the installer couldn't be downloaded from %1."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "the installer couldn't be removed: %1"
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "the unfinished installation in %1 couldn't be removed."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "the user %1 couldn't be created."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "the user %1 was created, but can't be found."
+msgstr ""
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "what was installed couldn't be removed: remove %1 before trying again."
 msgstr ""
 
 #: lib/sources/brew/jobs/job.cpp
@@ -939,214 +941,214 @@ msgstr ""
 msgid "the folder %1 couldn't be mounted without setuid."
 msgstr ""
 
-#: lib/sources/brew/jobs/listfeatured.cpp
+#: lib/sources/brew/jobs/listfeaturedjob.cpp
 msgid "Homebrew couldn't say what its featured formulae are."
 msgstr ""
 
-#: lib/sources/brew/jobs/listinstalled.cpp
+#: lib/sources/brew/jobs/listinstalledjob.cpp
 msgid "Homebrew couldn't list what it has installed."
 msgstr ""
 
-#: lib/sources/brew/jobs/listinstalled.cpp
+#: lib/sources/brew/jobs/listinstalledjob.cpp
 msgid "Homebrew's installed formulae listed"
 msgstr ""
 
-#: lib/sources/brew/jobs/listinstalled.cpp
+#: lib/sources/brew/jobs/listinstalledjob.cpp
 msgid "Listing what Homebrew has installed..."
 msgstr ""
 
-#: lib/sources/brew/jobs/search.cpp
+#: lib/sources/brew/jobs/searchjob.cpp
 msgid "Homebrew couldn't be searched."
 msgstr ""
 
-#: lib/sources/brew/jobs/search.cpp
+#: lib/sources/brew/jobs/searchjob.cpp
 msgid "Homebrew searched"
 msgstr ""
 
-#: lib/sources/brew/jobs/search.cpp
+#: lib/sources/brew/jobs/searchjob.cpp
 msgid "Searching Homebrew..."
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstallformulajob.cpp
+#: lib/sources/flatpak/jobs/uninstalljob.cpp
+msgid "%1 couldn't be removed."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstallformulajob.cpp
+#: lib/sources/flatpak/jobs/uninstalljob.cpp
+msgid "%1 removed"
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstallformulajob.cpp
+msgid "Formulae nothing needs removed"
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstallformulajob.cpp
+msgid "Removing %1 with Homebrew..."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstallformulajob.cpp
+msgid "Removing the formulae nothing needs (brew autoremove)..."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstallformulajob.cpp
+msgid "the formulae nothing needs couldn't be removed."
+msgstr ""
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "%1 is there, but the user %2 isn't: zum doesn't remove it."
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "%1 isn't zum's: it stays."
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "Disabling brew..."
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "Folder removed: %1"
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "Folder unmounted: %1"
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "Homebrew couldn't be removed from %1."
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "Homebrew isn't installed"
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "Homebrew removed"
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "Removing Homebrew..."
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "Removing the folder %1..."
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "Removing the user %1..."
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "Unmounting the folder %1..."
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "User removed: %1"
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "brew couldn't be disabled: %1"
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "brew disabled"
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "the folder %1 couldn't be removed: %2"
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "the folder %1 couldn't be unmounted."
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid "the user %1 couldn't be removed."
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstall.cpp
+#: lib/sources/brew/jobs/uninstalljob.cpp
 msgid ""
 "the user %1 is running something, maybe brew: try again when it finishes."
 msgstr ""
 
-#: lib/sources/brew/jobs/uninstallformula.cpp
-#: lib/sources/flatpak/jobs/uninstall.cpp
-msgid "%1 couldn't be removed."
-msgstr ""
-
-#: lib/sources/brew/jobs/uninstallformula.cpp
-#: lib/sources/flatpak/jobs/uninstall.cpp
-msgid "%1 removed"
-msgstr ""
-
-#: lib/sources/brew/jobs/uninstallformula.cpp
-msgid "Formulae nothing needs removed"
-msgstr ""
-
-#: lib/sources/brew/jobs/uninstallformula.cpp
-msgid "Removing %1 with Homebrew..."
-msgstr ""
-
-#: lib/sources/brew/jobs/uninstallformula.cpp
-msgid "Removing the formulae nothing needs (brew autoremove)..."
-msgstr ""
-
-#: lib/sources/brew/jobs/uninstallformula.cpp
-msgid "the formulae nothing needs couldn't be removed."
-msgstr ""
-
-#: lib/sources/brew/jobs/update.cpp
+#: lib/sources/brew/jobs/updatejob.cpp
 msgid "Homebrew's catalog couldn't be updated."
 msgstr ""
 
-#: lib/sources/brew/jobs/update.cpp
+#: lib/sources/brew/jobs/updatejob.cpp
 msgid "Homebrew's catalog updated"
 msgstr ""
 
-#: lib/sources/brew/jobs/update.cpp
+#: lib/sources/brew/jobs/updatejob.cpp
 msgid "Updating Homebrew's catalog (brew update)..."
 msgstr ""
 
-#: lib/sources/flatpak/jobs/info.cpp
+#: lib/sources/flatpak/jobs/infojob.cpp
 msgid "%1 looked up in Flatpak"
 msgstr ""
 
-#: lib/sources/flatpak/jobs/info.cpp
+#: lib/sources/flatpak/jobs/infojob.cpp
 msgid "Flatpak couldn't say what %1 is."
 msgstr ""
 
-#: lib/sources/flatpak/jobs/info.cpp
+#: lib/sources/flatpak/jobs/infojob.cpp
 msgid "Looking %1 up in Flatpak..."
 msgstr ""
 
-#: lib/sources/flatpak/jobs/install.cpp
+#: lib/sources/flatpak/jobs/installjob.cpp
 msgid "Installing %1 (%2) with Flatpak..."
 msgstr ""
 
-#: lib/sources/flatpak/jobs/listfeatured.cpp
-#: lib/sources/flatpak/jobs/listinstalled.cpp
+#: lib/sources/flatpak/jobs/listfeaturedjob.cpp
+#: lib/sources/flatpak/jobs/listinstalledjob.cpp
 msgid "Flatpak couldn't list what it has installed."
 msgstr ""
 
-#: lib/sources/flatpak/jobs/listinstalled.cpp
+#: lib/sources/flatpak/jobs/listinstalledjob.cpp
 msgid "Flatpak's installed apps listed"
 msgstr ""
 
-#: lib/sources/flatpak/jobs/listinstalled.cpp
+#: lib/sources/flatpak/jobs/listinstalledjob.cpp
 msgid "Listing what Flatpak has installed..."
 msgstr ""
 
-#: lib/sources/flatpak/jobs/search.cpp
+#: lib/sources/flatpak/jobs/searchjob.cpp
 msgid "Flatpak couldn't be searched."
 msgstr ""
 
-#: lib/sources/flatpak/jobs/search.cpp
+#: lib/sources/flatpak/jobs/searchjob.cpp
 msgid "Flatpak searched"
 msgstr ""
 
-#: lib/sources/flatpak/jobs/search.cpp
+#: lib/sources/flatpak/jobs/searchjob.cpp
 msgid "Searching Flatpak..."
 msgstr ""
 
-#: lib/sources/flatpak/jobs/uninstall.cpp
+#: lib/sources/flatpak/jobs/uninstalljob.cpp
 msgid "Removing %1 (%2) with Flatpak..."
 msgstr ""
 
-#: lib/sources/flatpak/jobs/uninstall.cpp
+#: lib/sources/flatpak/jobs/uninstalljob.cpp
 msgid "Removing the runtimes nothing uses (flatpak uninstall --unused)..."
 msgstr ""
 
-#: lib/sources/flatpak/jobs/uninstall.cpp
+#: lib/sources/flatpak/jobs/uninstalljob.cpp
 msgid "Runtimes nothing uses removed"
 msgstr ""
 
-#: lib/sources/flatpak/jobs/uninstall.cpp
+#: lib/sources/flatpak/jobs/uninstalljob.cpp
 msgid "the runtimes nothing uses couldn't be removed."
 msgstr ""
 
-#: lib/sources/flatpak/jobs/update.cpp
+#: lib/sources/flatpak/jobs/updatejob.cpp
 msgid "Flatpak's catalog couldn't be updated."
 msgstr ""
 
-#: lib/sources/flatpak/jobs/update.cpp
+#: lib/sources/flatpak/jobs/updatejob.cpp
 msgid "Flatpak's catalog updated"
 msgstr ""
 
-#: lib/sources/flatpak/jobs/update.cpp
+#: lib/sources/flatpak/jobs/updatejob.cpp
 msgid "Updating Flatpak's catalog (flatpak update --appstream)..."
 msgstr ""

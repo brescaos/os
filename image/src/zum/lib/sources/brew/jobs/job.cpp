@@ -1,7 +1,7 @@
 #include "job.h"
 
-#include "../../../core/command.h"
 #include "../sandbox.h"
+#include "../../../core/command.h"
 
 #include <KLocalizedString>
 

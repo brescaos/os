@@ -3,9 +3,9 @@
 // home. Run as root.
 #pragma once
 
-#include "../../../core/job.h"
 #include "../checks.h"
 #include "../paths.h"
+#include "../../../core/job.h"
 
 #include <optional>
 

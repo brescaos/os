@@ -1,11 +1,11 @@
 // zum, BrescaOS's software manager (README.md).
-#include "commandline.h"
-#include "info/info.h"
-#include "install/install.h"
-#include "search/search.h"
-#include "source/source.h"
-#include "uninstall/uninstall.h"
-#include "update/update.h"
+#include "commands/info.h"
+#include "commands/install.h"
+#include "commands/search.h"
+#include "commands/source/source.h"
+#include "commands/uninstall.h"
+#include "commands/update.h"
+#include "core/commandline.h"
 
 #include <KLocalizedString>
 

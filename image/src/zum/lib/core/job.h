@@ -1,6 +1,6 @@
 // What every job of zum's shares: its steps' signals, running its commands
 // (command.h), cancelling and undoing. Run as root, but searches
-// (search.h), as the user.
+// (../jobs/searchjob.h), as the user.
 #pragma once
 
 #include <KJob>

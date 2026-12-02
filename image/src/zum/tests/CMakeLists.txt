@@ -11,71 +11,71 @@ ecm_add_test(lib/sources/brew/sandboxtest.cpp LINK_LIBRARIES zum-core Qt6::Test 
 ecm_add_test(lib/sources/brew/checkstest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME checkstest)
 set_tests_properties(checkstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 # Installing Homebrew with fakes of every program it runs.
-ecm_add_test(lib/sources/brew/jobs/installtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME installtest)
+ecm_add_test(lib/sources/brew/jobs/installjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME installtest)
 target_compile_definitions(installtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Its analytics, with the same fakes.
-ecm_add_test(lib/sources/brew/jobs/analyticstest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME analyticstest)
+ecm_add_test(lib/sources/brew/jobs/analyticsjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME analyticstest)
 target_compile_definitions(analyticstest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Removing it, with the same fakes.
-ecm_add_test(lib/sources/brew/jobs/uninstalltest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME uninstalltest)
+ecm_add_test(lib/sources/brew/jobs/uninstalljobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME uninstalltest)
 target_compile_definitions(uninstalltest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Updating its catalog, with the same fakes.
-ecm_add_test(lib/sources/brew/jobs/updatetest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewupdatetest)
+ecm_add_test(lib/sources/brew/jobs/updatejobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewupdatetest)
 target_compile_definitions(brewupdatetest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Searching it, with a fake of its shim.
-ecm_add_test(lib/sources/brew/jobs/searchtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewsearchtest)
+ecm_add_test(lib/sources/brew/jobs/searchjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewsearchtest)
 target_compile_definitions(brewsearchtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Installing a formula, with the fakes of every program.
-ecm_add_test(lib/sources/brew/jobs/installformulatest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME installformulatest)
+ecm_add_test(lib/sources/brew/jobs/installformulajobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME installformulatest)
 target_compile_definitions(installformulatest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Removing a formula, with the fakes of every program.
-ecm_add_test(lib/sources/brew/jobs/uninstallformulatest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME uninstallformulatest)
+ecm_add_test(lib/sources/brew/jobs/uninstallformulajobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME uninstallformulatest)
 target_compile_definitions(uninstallformulatest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Listing what it has installed, with a fake of its shim.
-ecm_add_test(lib/sources/brew/jobs/listinstalledtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewlistinstalledtest)
+ecm_add_test(lib/sources/brew/jobs/listinstalledjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewlistinstalledtest)
 target_compile_definitions(brewlistinstalledtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Finding out about a formula, with the same fake.
-ecm_add_test(lib/sources/brew/jobs/infotest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewinfotest)
+ecm_add_test(lib/sources/brew/jobs/infojobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewinfotest)
 target_compile_definitions(brewinfotest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Each source's featured packages: zum's list and one of the test's.
-ecm_add_test(lib/core/featuredtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME featuredtest)
+ecm_add_test(lib/jobs/listfeaturedjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME featuredtest)
 target_compile_definitions(featuredtest PRIVATE CONFIG_DIR="${CMAKE_SOURCE_DIR}/config")
 # Finding the featured formulae, with a fake of its shim.
-ecm_add_test(lib/sources/brew/jobs/listfeaturedtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewlistfeaturedtest)
+ecm_add_test(lib/sources/brew/jobs/listfeaturedjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewlistfeaturedtest)
 target_compile_definitions(brewlistfeaturedtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Finding the featured apps, in a catalog of the test's and with a fake of flatpak.
-ecm_add_test(lib/sources/flatpak/jobs/listfeaturedtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpaklistfeaturedtest)
+ecm_add_test(lib/sources/flatpak/jobs/listfeaturedjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpaklistfeaturedtest)
 target_compile_definitions(flatpaklistfeaturedtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Which sources are enabled, in settings of the test's.
 ecm_add_test(lib/core/settingstest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME settingstest)
 # How search results rank and which are called a name, whatever their source.
-ecm_add_test(lib/core/searchtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME searchtest)
+ecm_add_test(lib/jobs/searchjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME searchtest)
 # Updating Flatpak's catalog, with fakes of systemd-run and flatpak.
-ecm_add_test(lib/sources/flatpak/jobs/updatetest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakupdatetest)
+ecm_add_test(lib/sources/flatpak/jobs/updatejobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakupdatetest)
 target_compile_definitions(flatpakupdatetest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Searching it, with a fake of flatpak.
-ecm_add_test(lib/sources/flatpak/jobs/searchtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpaksearchtest)
+ecm_add_test(lib/sources/flatpak/jobs/searchjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpaksearchtest)
 target_compile_definitions(flatpaksearchtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Installing an app, with fakes of systemd-run and flatpak.
-ecm_add_test(lib/sources/flatpak/jobs/installtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakinstalltest)
+ecm_add_test(lib/sources/flatpak/jobs/installjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakinstalltest)
 target_compile_definitions(flatpakinstalltest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Removing an app, with the same fakes.
-ecm_add_test(lib/sources/flatpak/jobs/uninstalltest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakuninstalltest)
+ecm_add_test(lib/sources/flatpak/jobs/uninstalljobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakuninstalltest)
 target_compile_definitions(flatpakuninstalltest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Listing what it has installed, with a fake of flatpak.
-ecm_add_test(lib/sources/flatpak/jobs/listinstalledtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpaklistinstalledtest)
+ecm_add_test(lib/sources/flatpak/jobs/listinstalledjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpaklistinstalledtest)
 target_compile_definitions(flatpaklistinstalledtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Finding out about an app, with the same fake.
-ecm_add_test(lib/sources/flatpak/jobs/infotest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakinfotest)
+ecm_add_test(lib/sources/flatpak/jobs/infojobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakinfotest)
 target_compile_definitions(flatpakinfotest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 
 # The command line's parts.
-ecm_add_test(cli/terminaltest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME terminaltest)
-ecm_add_test(cli/commandlinetest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME commandlinetest)
-ecm_add_test(cli/progresstest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME progresstest)
+ecm_add_test(cli/output/terminaltest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME terminaltest)
+ecm_add_test(cli/core/commandlinetest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME commandlinetest)
+ecm_add_test(cli/output/progresstest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME progresstest)
 set_tests_properties(progresstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
-ecm_add_test(cli/search/searchtest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME clisearchtest)
-ecm_add_test(cli/info/infotest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME cliinfotest)
+ecm_add_test(cli/output/packagetabletest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME clisearchtest)
+ecm_add_test(cli/output/packageinfoformattest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME cliinfotest)
 
 # zum's command line, run as a user would, in English whatever the
 # developer's locale.
@@ -187,13 +187,13 @@ set_tests_properties(desktopqmltest PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DBUS_SESSION_BUS_ADDRESS=disabled:;LANGUAGE=en")
 
 # Its Explore page's model, with a fake job.
-ecm_add_test(desktop/featuredmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME featuredmodeltest)
+ecm_add_test(desktop/models/featuredmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME featuredmodeltest)
 # Its Installed page's model, with fake jobs.
-ecm_add_test(desktop/installedmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME installedmodeltest)
+ecm_add_test(desktop/models/installedmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME installedmodeltest)
 # A package's page's details, with a fake job.
-ecm_add_test(desktop/packagedetailstest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME packagedetailstest)
+ecm_add_test(desktop/models/packagedetailstest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME packagedetailstest)
 # Its Help > About Zum, offscreen.
-ecm_add_test(desktop/aboutdialogtest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME aboutdialogtest)
+ecm_add_test(desktop/dialogs/aboutdialogtest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME aboutdialogtest)
 set_tests_properties(aboutdialogtest PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DBUS_SESSION_BUS_ADDRESS=disabled:;LANGUAGE=en")
 

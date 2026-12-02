@@ -8,7 +8,7 @@ TestCase {
     id: testCase
 
     // An image the module has.
-    readonly property string iconFile: "qrc:/qt/qml/com/brescaos/zum/desktop/qml/tool-mark.svg"
+    readonly property string iconFile: "qrc:/qt/qml/com/brescaos/zum/desktop/qml/images/tool-mark.svg"
 
     name: "PackageCard"
     when: windowShown

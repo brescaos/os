@@ -17,19 +17,19 @@ Kirigami.ApplicationWindow {
     // The sidebar's entries: name (also the delegate's objectName), text,
     // icon and page, a file of this module.
     readonly property list<var> sections: [
-        { name: "explore", text: KI18n.i18nc("@action:inmenu", "Explore"), icon: "compass", page: "ExplorePage.qml" },
-        { name: "installed", text: KI18n.i18nc("@action:inmenu", "Installed"), icon: "view-list-icons", page: "InstalledPage.qml" },
-        { name: "updates", text: KI18n.i18nc("@action:inmenu", "Updates"), icon: "download", page: "UpdatesPage.qml" },
+        { name: "explore", text: KI18n.i18nc("@action:inmenu", "Explore"), icon: "compass", page: "pages/ExplorePage.qml" },
+        { name: "installed", text: KI18n.i18nc("@action:inmenu", "Installed"), icon: "view-list-icons", page: "pages/InstalledPage.qml" },
+        { name: "updates", text: KI18n.i18nc("@action:inmenu", "Updates"), icon: "download", page: "pages/UpdatesPage.qml" },
     ]
     readonly property list<var> categories: [
-        { name: "development", text: KI18n.i18nc("@action:inmenu", "Development"), icon: "applications-development-symbolic", page: "CategoryPage.qml" },
-        { name: "graphics", text: KI18n.i18nc("@action:inmenu", "Graphics"), icon: "applications-graphics-symbolic", page: "CategoryPage.qml" },
-        { name: "internet", text: KI18n.i18nc("@action:inmenu", "Internet"), icon: "applications-internet-symbolic", page: "CategoryPage.qml" },
-        { name: "office", text: KI18n.i18nc("@action:inmenu", "Office"), icon: "applications-office-symbolic", page: "CategoryPage.qml" },
-        { name: "multimedia", text: KI18n.i18nc("@action:inmenu", "Multimedia"), icon: "applications-multimedia-symbolic", page: "CategoryPage.qml" },
-        { name: "games", text: KI18n.i18nc("@action:inmenu", "Games"), icon: "applications-games-symbolic", page: "CategoryPage.qml" },
-        { name: "utilities", text: KI18n.i18nc("@action:inmenu", "Utilities"), icon: "applications-utilities-symbolic", page: "CategoryPage.qml" },
-        { name: "terminal-tools", text: KI18n.i18nc("@action:inmenu", "Terminal Tools"), icon: "utilities-terminal-symbolic", page: "CategoryPage.qml" },
+        { name: "development", text: KI18n.i18nc("@action:inmenu", "Development"), icon: "applications-development-symbolic", page: "pages/CategoryPage.qml" },
+        { name: "graphics", text: KI18n.i18nc("@action:inmenu", "Graphics"), icon: "applications-graphics-symbolic", page: "pages/CategoryPage.qml" },
+        { name: "internet", text: KI18n.i18nc("@action:inmenu", "Internet"), icon: "applications-internet-symbolic", page: "pages/CategoryPage.qml" },
+        { name: "office", text: KI18n.i18nc("@action:inmenu", "Office"), icon: "applications-office-symbolic", page: "pages/CategoryPage.qml" },
+        { name: "multimedia", text: KI18n.i18nc("@action:inmenu", "Multimedia"), icon: "applications-multimedia-symbolic", page: "pages/CategoryPage.qml" },
+        { name: "games", text: KI18n.i18nc("@action:inmenu", "Games"), icon: "applications-games-symbolic", page: "pages/CategoryPage.qml" },
+        { name: "utilities", text: KI18n.i18nc("@action:inmenu", "Utilities"), icon: "applications-utilities-symbolic", page: "pages/CategoryPage.qml" },
+        { name: "terminal-tools", text: KI18n.i18nc("@action:inmenu", "Terminal Tools"), icon: "utilities-terminal-symbolic", page: "pages/CategoryPage.qml" },
     ]
     property var currentEntry: sections[0]
 
@@ -47,7 +47,7 @@ Kirigami.ApplicationWindow {
     // terminal tool's (Homebrew's): package has its required properties
     // (PackagePage.qml), as a card or a list shows them.
     function openPackage(package) {
-        pageStack.push(Qt.resolvedUrl(package.source === "brew" ? "ToolPage.qml" : "AppPage.qml"), package);
+        pageStack.push(Qt.resolvedUrl(package.source === "brew" ? "pages/ToolPage.qml" : "pages/AppPage.qml"), package);
     }
 
     // One entry of the sidebar, highlighted in the accent color while it's shown.

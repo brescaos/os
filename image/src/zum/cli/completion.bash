@@ -1,9 +1,9 @@
 # shellcheck shell=bash
 # Bash completion for zum. Keep the commands, sources and options in sync
-# with each level's parser (main.cpp, info/info.cpp, install/install.cpp,
-# search/search.cpp, source/source.cpp, source/install/install.cpp,
-# source/uninstall/uninstall.cpp, source/enable/enable.cpp,
-# source/disable/disable.cpp, uninstall/uninstall.cpp, update/update.cpp).
+# with each level's parser (main.cpp and commands/: info.cpp, install.cpp,
+# search.cpp, uninstall.cpp, update.cpp, source/source.cpp,
+# source/install.cpp, source/uninstall.cpp, source/enable.cpp,
+# source/disable.cpp).
 # bash-completion loads this file the first time "zum" is completed.
 
 _comp_cmd_zum() {
