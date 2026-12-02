@@ -1,6 +1,6 @@
 // Each source's featured packages, in their list's order: zum's own list and
 // one of the test's.
-#include "../../../lib/jobs/listfeaturedjob.h"
+#include "../../../lib/packages/featuredlist.h"
 
 #include <QFile>
 #include <QTemporaryDir>
@@ -8,7 +8,7 @@
 
 using namespace Qt::StringLiterals;
 
-class ListFeaturedJobTest : public QObject
+class FeaturedListTest : public QObject
 {
     Q_OBJECT
 
@@ -37,5 +37,5 @@ private Q_SLOTS:
     }
 };
 
-QTEST_GUILESS_MAIN(ListFeaturedJobTest)
-#include "listfeaturedjobtest.moc"
+QTEST_GUILESS_MAIN(FeaturedListTest)
+#include "featuredlisttest.moc"

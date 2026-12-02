@@ -81,7 +81,7 @@ private Q_SLOTS:
         const auto job = runJob();
         QCOMPARE(job->error(), 0);
         QCOMPARE(calls(), QStringList{u"brew[info][--json=v2][--installed]"_s});
-        const QList<SearchResult> packages = job->packages();
+        const QList<Package> packages = job->packages();
         QCOMPARE(packages.size(), 1);
         QCOMPARE(packages.at(0).id, u"user/tap/nodenv"_s);
         QCOMPARE(packages.at(0).name, u"nodenv"_s);

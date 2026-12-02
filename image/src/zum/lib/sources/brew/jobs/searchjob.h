@@ -17,18 +17,18 @@ public:
     explicit SearchJob(const QString &term, const Paths &paths = {}, QObject *parent = nullptr);
 
     void start() override;
-    QList<SearchResult> results() const override;
+    QList<Package> results() const override;
 
 private:
     // The steps, in order.
     void describe(const QStringList &names);
-    void finishSearch(const QList<SearchResult> &results);
+    void finishSearch(const QList<Package> &results);
     void failSearch();
 
     const Paths m_paths;
     const QString m_runningText;
     QString m_lastOutputLine;
-    QList<SearchResult> m_results;
+    QList<Package> m_results;
 };
 
 }

@@ -5,6 +5,7 @@
 #include "../output/packagetable.h"
 #include "../output/progress.h"
 #include "../output/terminal.h"
+#include "../../lib/packages/ranking.h"
 #include "../../lib/sources/brew/jobs/searchjob.h"
 #include "../../lib/sources/flatpak/jobs/searchjob.h"
 
@@ -58,7 +59,7 @@ int runSearch(const QStringList &arguments)
     waitForJobs(jobs);
 
     // What the sources that answered found, before what failed.
-    QList<SearchResult> results;
+    QList<Package> results;
     bool hasAnySucceeded = false;
     for (const SearchJob *job : std::as_const(searchJobs)) {
         if (job->error() == 0) {
@@ -69,7 +70,7 @@ int runSearch(const QStringList &arguments)
     if (hasAnySucceeded && results.isEmpty()) {
         std::printf("%s\n", qPrintable(i18n("No results for \"%1\".", term)));
     } else if (hasAnySucceeded) {
-        std::fputs(qPrintable(formatResults(rankResults(term, results), Terminal::isTerminal(stdout), Terminal::columns(stdout))),
+        std::fputs(qPrintable(formatPackageTable(rankPackages(term, results), Terminal::isTerminal(stdout), Terminal::columns(stdout))),
                    stdout);
     }
     std::fflush(stdout);

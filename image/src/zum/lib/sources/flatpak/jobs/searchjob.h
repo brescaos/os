@@ -16,11 +16,11 @@ public:
     explicit SearchJob(const QString &term, const Paths &paths = {}, QObject *parent = nullptr);
 
     void start() override;
-    QList<SearchResult> results() const override;
+    QList<Package> results() const override;
 
 private:
     const Paths m_paths;
-    QList<SearchResult> m_results;
+    QList<Package> m_results;
 };
 
 }

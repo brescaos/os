@@ -80,7 +80,7 @@ private Q_SLOTS:
         const auto job = runJob();
         QCOMPARE(job->error(), 0);
         QCOMPARE(calls(), QStringList{u"flatpak[search][--system][--columns=application,name,version,description][gimp]"_s});
-        const QList<SearchResult> results = job->results();
+        const QList<Package> results = job->results();
         QCOMPARE(results.size(), 2);
         QCOMPARE(results.at(0).source, u"flatpak"_s);
         QCOMPARE(results.at(0).id, u"org.gimp.GIMP"_s);

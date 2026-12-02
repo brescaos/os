@@ -43,7 +43,7 @@ int runInstall(const QStringList &arguments)
         exitWithError(i18n("run it as your user, with or without sudo."));
     }
     const QString &term = positionalArguments.first();
-    const SearchResult package = findPackageOrExit(term, u"zum install"_s, parser.isSet(brewOption), parser.isSet(flatpakOption));
+    const Package package = findPackageOrExit(term, u"zum install"_s, parser.isSet(brewOption), parser.isSet(flatpakOption));
     const PackageInfo info = findInfoOrExit(package);
     if (info.isInstalled) {
         std::printf("%s\n", qPrintable(i18n("%1 (%2) is already installed.", package.name, package.id)));

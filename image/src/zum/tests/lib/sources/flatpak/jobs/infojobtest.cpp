@@ -45,7 +45,7 @@ private:
 
     std::unique_ptr<Flatpak::InfoJob> runJob()
     {
-        const SearchResult firefox{.source = u"flatpak"_s, .id = u"org.mozilla.firefox"_s, .name = u"Firefox"_s,
+        const Package firefox{.source = u"flatpak"_s, .id = u"org.mozilla.firefox"_s, .name = u"Firefox"_s,
                                    .version = u"132.0"_s, .description = u"Fast, Private & Safe Web Browser"_s, .shortId = u"firefox"_s};
         auto job = std::make_unique<Flatpak::InfoJob>(firefox, m_paths);
         job->setAutoDelete(false);

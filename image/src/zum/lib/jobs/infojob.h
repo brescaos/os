@@ -1,37 +1,9 @@
-// What every source's information about a package shares: its job and what
-// it finds, normalized.
+// What every source's information about a package shares: its job, which
+// finds its PackageInfo (../packages/package.h).
 #pragma once
 
-#include "searchjob.h"
-
-#include <QStringList>
-
-#include <optional>
-
-struct PackageInfo {
-    // What searching found of it.
-    SearchResult package;
-    bool isInstalled = false;
-    // If the source says them: the installed one's version, and whether a
-    // newer one is there to update to.
-    QString installedVersion;
-    std::optional<bool> isUpdateAvailable;
-    QString license;
-    // What its source knows, else empty: how much installing downloads (not
-    // Homebrew), its website, and what installs with it for it to run
-    // (Homebrew: its formulae; Flatpak: its runtime and version).
-    QString downloadSize;
-    QString homepage;
-    // What it is, longer than its description, as plain text: paragraphs
-    // separated by an empty line, a list's items each "• item" on its line
-    // (Flatpak's AppStream catalog, its untranslated text); else empty.
-    QString fullDescription;
-    QStringList dependencies;
-    // Its screenshots' images, where its source has them (Flatpak's
-    // AppStream catalog: each one's smallest thumbnail at least 624 pixels
-    // wide, else its original), in the catalog's order.
-    QStringList screenshots;
-};
+#include "../core/job.h"
+#include "../packages/package.h"
 
 // Finds out about package, which searching its source found, as the user:
 // never as root.
@@ -44,7 +16,7 @@ public:
     virtual PackageInfo info() const = 0;
 
 protected:
-    InfoJob(const SearchResult &package, QObject *parent);
+    InfoJob(const Package &package, QObject *parent);
 
-    const SearchResult m_package;
+    const Package m_package;
 };

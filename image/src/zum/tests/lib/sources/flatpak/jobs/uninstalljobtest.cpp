@@ -64,7 +64,7 @@ private:
 
     std::unique_ptr<Flatpak::UninstallJob> runJob(const std::function<void(Flatpak::UninstallJob *)> &whileRunning = {})
     {
-        const SearchResult kate{.source = u"flatpak"_s, .id = u"org.kde.kate"_s, .name = u"Kate"_s, .version = {}, .description = {},
+        const Package kate{.source = u"flatpak"_s, .id = u"org.kde.kate"_s, .name = u"Kate"_s, .version = {}, .description = {},
                                 .shortId = u"kate"_s};
         auto job = std::make_unique<Flatpak::UninstallJob>(kate, m_paths);
         job->setAutoDelete(false);

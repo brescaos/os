@@ -4,7 +4,7 @@
 #pragma once
 
 #include "job.h"
-#include "../../../jobs/searchjob.h"
+#include "../../../packages/package.h"
 
 namespace Brew
 {
@@ -15,14 +15,14 @@ class InstallFormulaJob : public Job
 
 public:
     // formula, as searching Homebrew found it.
-    explicit InstallFormulaJob(const SearchResult &formula, const Paths &paths = {}, QObject *parent = nullptr);
+    explicit InstallFormulaJob(const Package &formula, const Paths &paths = {}, QObject *parent = nullptr);
 
     void start() override;
 
 private:
     void installFormula();
 
-    const SearchResult m_formula;
+    const Package m_formula;
 };
 
 }

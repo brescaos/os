@@ -39,7 +39,7 @@ QList<FeaturedPackage> readFeaturedApps(const QString &folder, const QStringList
             reader.skipCurrentElement();
             continue;
         }
-        SearchResult app{.source = u"flatpak"_s, .id = {}, .name = {}, .version = {}, .description = {}, .shortId = {}};
+        Package app{.source = u"flatpak"_s, .id = {}, .name = {}, .version = {}, .description = {}, .shortId = {}};
         QString iconPath;
         int iconSize = 0;
         while (reader.readNextStartElement()) {
@@ -122,7 +122,7 @@ void ListFeaturedJob::findInstalled()
             return;
         }
         QStringList installedIds;
-        for (const SearchResult &installed : parseApps(printed)) {
+        for (const Package &installed : parseApps(printed)) {
             installedIds.append(installed.id);
         }
         for (FeaturedPackage &app : m_packages) {

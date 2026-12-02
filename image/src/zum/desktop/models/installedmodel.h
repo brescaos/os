@@ -77,7 +77,7 @@ private:
     QString m_filterText;
     Kind m_kind = AllKinds;
     // Every package found, by name.
-    QList<SearchResult> m_packages;
+    QList<Package> m_packages;
     // Those shown.
-    QList<SearchResult> m_rows;
+    QList<Package> m_rows;
 };

@@ -13,7 +13,7 @@ class InfoJob : public ::InfoJob
     Q_OBJECT
 
 public:
-    explicit InfoJob(const SearchResult &package, const Paths &paths = {}, QObject *parent = nullptr);
+    explicit InfoJob(const Package &package, const Paths &paths = {}, QObject *parent = nullptr);
 
     void start() override;
     PackageInfo info() const override;

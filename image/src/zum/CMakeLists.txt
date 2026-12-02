@@ -37,6 +37,8 @@ add_library(zum-core STATIC
     lib/jobs/listfeaturedjob.cpp
     lib/jobs/listinstalledjob.cpp
     lib/jobs/searchjob.cpp
+    lib/packages/featuredlist.cpp
+    lib/packages/ranking.cpp
     lib/sources/brew/checks.cpp
     lib/sources/brew/jobs/analyticsjob.cpp
     lib/sources/brew/jobs/infojob.cpp

@@ -80,7 +80,7 @@ private Q_SLOTS:
         const auto job = runJob();
         QCOMPARE(job->error(), 0);
         QCOMPARE(calls(), QStringList{u"flatpak[list][--system][--app][--columns=application,name,version,description]"_s});
-        const QList<SearchResult> packages = job->packages();
+        const QList<Package> packages = job->packages();
         QCOMPARE(packages.size(), 1);
         QCOMPARE(packages.at(0).id, u"org.kde.kate"_s);
         QCOMPARE(packages.at(0).version, u"25.08.3"_s);

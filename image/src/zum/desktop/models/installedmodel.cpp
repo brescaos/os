@@ -62,7 +62,7 @@ void InstalledModel::load(const QList<ListInstalledJob *> &jobs)
                 m_packages << job->packages();
                 QCollator collator;
                 collator.setCaseSensitivity(Qt::CaseInsensitive);
-                std::stable_sort(m_packages.begin(), m_packages.end(), [&collator](const SearchResult &a, const SearchResult &b) {
+                std::stable_sort(m_packages.begin(), m_packages.end(), [&collator](const Package &a, const Package &b) {
                     return collator.compare(a.name, b.name) < 0;
                 });
                 updateRows();
@@ -79,7 +79,7 @@ void InstalledModel::updateRows()
 {
     beginResetModel();
     m_rows.clear();
-    for (const SearchResult &package : std::as_const(m_packages)) {
+    for (const Package &package : std::as_const(m_packages)) {
         const bool isTool = package.source == u"brew"_s;
         if ((m_kind == Apps && isTool) || (m_kind == Tools && !isTool)) {
             continue;
@@ -101,7 +101,7 @@ QVariant InstalledModel::data(const QModelIndex &index, int role) const
     if (!checkIndex(index, CheckIndexOption::IndexIsValid)) {
         return {};
     }
-    const SearchResult &package = m_rows.at(index.row());
+    const Package &package = m_rows.at(index.row());
     switch (role) {
     case SourceRole:
         return package.source;

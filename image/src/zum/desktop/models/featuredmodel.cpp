@@ -1,6 +1,7 @@
 #include "featuredmodel.h"
 
 #include "../../lib/core/settings.h"
+#include "../../lib/packages/featuredlist.h"
 #include "../../lib/sources/brew/jobs/listfeaturedjob.h"
 #include "../../lib/sources/flatpak/jobs/listfeaturedjob.h"
 

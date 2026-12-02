@@ -5,7 +5,7 @@
 #pragma once
 
 #include "job.h"
-#include "../../../jobs/searchjob.h"
+#include "../../../packages/package.h"
 
 namespace Brew
 {
@@ -16,7 +16,7 @@ class UninstallFormulaJob : public Job
 
 public:
     // formula, as listing what's installed found it.
-    explicit UninstallFormulaJob(const SearchResult &formula, const Paths &paths = {}, QObject *parent = nullptr);
+    explicit UninstallFormulaJob(const Package &formula, const Paths &paths = {}, QObject *parent = nullptr);
 
     void start() override;
 
@@ -25,7 +25,7 @@ private:
     void removeFormula();
     void removeUnneededFormulae();
 
-    const SearchResult m_formula;
+    const Package m_formula;
 };
 
 }

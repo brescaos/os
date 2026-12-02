@@ -53,9 +53,9 @@ class FeaturedModelTest : public QObject
 private Q_SLOTS:
     void testShowsThePackagesOnceTheJobFinishes()
     {
-        const SearchResult kate{.source = u"flatpak"_s, .id = u"org.kde.kate"_s, .name = u"Kate"_s,
+        const Package kate{.source = u"flatpak"_s, .id = u"org.kde.kate"_s, .name = u"Kate"_s,
                                 .version = u"25.08.3"_s, .description = u"Advanced text editor"_s, .shortId = u"kate"_s};
-        const SearchResult git{.source = u"brew"_s, .id = u"git"_s, .name = u"git"_s, .version = {}, .description = {}, .shortId = {}};
+        const Package git{.source = u"brew"_s, .id = u"git"_s, .name = u"git"_s, .version = {}, .description = {}, .shortId = {}};
         FeaturedModel model;
         QSignalSpy loading(&model, &FeaturedModel::isLoadingChanged);
         model.load(new FakeListFeaturedJob({{.package = kate, .iconPath = u"/icons/kate.png"_s, .isInstalled = true},

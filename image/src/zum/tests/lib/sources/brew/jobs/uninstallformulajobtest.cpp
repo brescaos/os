@@ -21,7 +21,7 @@ public:
 private:
     std::unique_ptr<Brew::UninstallFormulaJob> runJob(const std::function<void(Brew::UninstallFormulaJob *)> &whileRunning = {})
     {
-        const SearchResult wget{.source = u"brew"_s, .id = u"wget"_s, .name = u"wget"_s, .version = {}, .description = {}, .shortId = {}};
+        const Package wget{.source = u"brew"_s, .id = u"wget"_s, .name = u"wget"_s, .version = {}, .description = {}, .shortId = {}};
         return FakeSystemTest::runJob<Brew::UninstallFormulaJob>(whileRunning, wget);
     }
 

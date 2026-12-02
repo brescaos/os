@@ -25,7 +25,7 @@ namespace
 // The installed package called term, among what the sources asked for (every
 // one if neither) have installed: not what their catalogs have, which may no
 // longer have it. Exits as choosePackageOrExit() does.
-SearchResult findInstalledPackageOrExit(const QString &term, bool isBrewAsked, bool isFlatpakAsked)
+Package findInstalledPackageOrExit(const QString &term, bool isBrewAsked, bool isFlatpakAsked)
 {
     const bool isEverySource = !isBrewAsked && !isFlatpakAsked;
     // Disabled sources too: what's installed from one is still removed.
@@ -49,7 +49,7 @@ SearchResult findInstalledPackageOrExit(const QString &term, bool isBrewAsked, b
     }
     runJobs(QList<Job *>(listJobs.cbegin(), listJobs.cend()), progress);
 
-    QList<SearchResult> packages;
+    QList<Package> packages;
     for (const ListInstalledJob *job : std::as_const(listJobs)) {
         packages << job->packages();
     }
@@ -81,7 +81,7 @@ int runUninstall(const QStringList &arguments)
     if (geteuid() == 0 && qEnvironmentVariableIsEmpty("SUDO_UID")) {
         exitWithError(i18n("run it as your user, with or without sudo."));
     }
-    const SearchResult package =
+    const Package package =
         findInstalledPackageOrExit(positionalArguments.first(), parser.isSet(brewOption), parser.isSet(flatpakOption));
     if (!parser.isSet(yesOption)) {
         if (!Terminal::isTerminal(stdin)) {

@@ -6,11 +6,11 @@
 
 using namespace Qt::StringLiterals;
 
-QString formatResults(const QList<SearchResult> &results, bool isTerminal, int columns)
+QString formatPackageTable(const QList<Package> &packages, bool isTerminal, int columns)
 {
     QList<QStringList> rows{{i18n("Name"), i18n("Id"), i18n("Version"), i18n("Source"), i18n("Description")}};
-    for (const SearchResult &result : results) {
-        rows << QStringList{result.name, result.id, result.version, result.source, result.description};
+    for (const Package &package : packages) {
+        rows << QStringList{package.name, package.id, package.version, package.source, package.description};
         for (QString &field : rows.last()) {
             field = Terminal::cleanLine(field);
         }

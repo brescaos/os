@@ -51,7 +51,7 @@ private:
 
     std::unique_ptr<Flatpak::InstallJob> runJob(const std::function<void(Flatpak::InstallJob *)> &whileRunning = {})
     {
-        const SearchResult kate{.source = u"flatpak"_s, .id = u"org.kde.kate"_s, .name = u"Kate"_s, .version = {}, .description = {},
+        const Package kate{.source = u"flatpak"_s, .id = u"org.kde.kate"_s, .name = u"Kate"_s, .version = {}, .description = {},
                                 .shortId = u"kate"_s};
         auto job = std::make_unique<Flatpak::InstallJob>(kate, m_paths);
         job->setAutoDelete(false);

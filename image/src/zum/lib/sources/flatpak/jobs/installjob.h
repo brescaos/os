@@ -5,7 +5,7 @@
 
 #include "../paths.h"
 #include "../../../core/job.h"
-#include "../../../jobs/searchjob.h"
+#include "../../../packages/package.h"
 
 namespace Flatpak
 {
@@ -16,12 +16,12 @@ class InstallJob : public ::Job
 
 public:
     // app, as searching Flatpak found it.
-    explicit InstallJob(const SearchResult &app, const Paths &paths = {}, QObject *parent = nullptr);
+    explicit InstallJob(const Package &app, const Paths &paths = {}, QObject *parent = nullptr);
 
     void start() override;
 
 private:
-    const SearchResult m_app;
+    const Package m_app;
     const Paths m_paths;
 };
 

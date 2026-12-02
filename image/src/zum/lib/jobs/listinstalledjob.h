@@ -1,8 +1,11 @@
-// What every source's list of what's installed shares: its job and the
-// packages, normalized as searching finds them (searchjob.h).
+// What every source's list of what's installed shares: its job, which finds
+// packages (../packages/package.h).
 #pragma once
 
-#include "searchjob.h"
+#include "../core/job.h"
+#include "../packages/package.h"
+
+#include <QList>
 
 // Lists what its source has installed, as the user: never as root.
 class ListInstalledJob : public Job
@@ -12,7 +15,7 @@ class ListInstalledJob : public Job
 public:
     // What it found, once it has finished without an error; each one's
     // version the installed one's.
-    virtual QList<SearchResult> packages() const = 0;
+    virtual QList<Package> packages() const = 0;
 
 protected:
     explicit ListInstalledJob(QObject *parent);

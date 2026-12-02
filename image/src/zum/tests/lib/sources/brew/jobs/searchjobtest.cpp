@@ -100,7 +100,7 @@ private Q_SLOTS:
         QCOMPARE(job->error(), 0);
         QCOMPARE(calls(), (QStringList{u"brew[search][--formula][node]"_s,
                                        u"brew[info][--json=v2][--formula][node][node@20][user/tap/nodenv]"_s}));
-        const QList<SearchResult> results = job->results();
+        const QList<Package> results = job->results();
         QCOMPARE(results.size(), 3);
         QCOMPARE(results.at(2).source, u"brew"_s);
         QCOMPARE(results.at(2).id, u"user/tap/nodenv"_s);

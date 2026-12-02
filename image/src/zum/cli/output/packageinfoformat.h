@@ -1,7 +1,7 @@
 // How zum shows what a package is (zum info, zum install).
 #pragma once
 
-#include "../../lib/jobs/infojob.h"
+#include "../../lib/packages/package.h"
 
 #include <QString>
 

@@ -110,7 +110,7 @@ void PackageDetails::classBegin()
 
 void PackageDetails::componentComplete()
 {
-    const SearchResult package{.source = m_source, .id = m_packageId, .name = m_name, .version = {},
+    const Package package{.source = m_source, .id = m_packageId, .name = m_name, .version = {},
                                .description = m_description, .shortId = {}};
     if (m_source == u"brew"_s) {
         load(new Brew::InfoJob(package));

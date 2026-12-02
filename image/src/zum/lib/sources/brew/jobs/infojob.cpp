@@ -14,7 +14,7 @@ using namespace Qt::StringLiterals;
 namespace Brew
 {
 
-InfoJob::InfoJob(const SearchResult &package, const Paths &paths, QObject *parent)
+InfoJob::InfoJob(const Package &package, const Paths &paths, QObject *parent)
     : ::InfoJob(package, parent)
     , m_paths(paths)
 {

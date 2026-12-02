@@ -34,7 +34,7 @@ void ListInstalledJob::start()
                 return;
             }
             for (const QJsonValue &formula : info[u"formulae"_s].toArray()) {
-                m_packages << SearchResult{
+                m_packages << Package{
                     .source = u"brew"_s,
                     .id = formula[u"full_name"_s].toString(),
                     .name = formula[u"name"_s].toString(),
@@ -49,7 +49,7 @@ void ListInstalledJob::start()
     });
 }
 
-QList<SearchResult> ListInstalledJob::packages() const
+QList<Package> ListInstalledJob::packages() const
 {
     return m_packages;
 }

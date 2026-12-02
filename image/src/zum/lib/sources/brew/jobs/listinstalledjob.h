@@ -16,11 +16,11 @@ public:
     explicit ListInstalledJob(const Paths &paths = {}, QObject *parent = nullptr);
 
     void start() override;
-    QList<SearchResult> packages() const override;
+    QList<Package> packages() const override;
 
 private:
     const Paths m_paths;
-    QList<SearchResult> m_packages;
+    QList<Package> m_packages;
 };
 
 }

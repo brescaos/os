@@ -37,7 +37,7 @@ void ListInstalledJob::start()
     });
 }
 
-QList<SearchResult> ListInstalledJob::packages() const
+QList<Package> ListInstalledJob::packages() const
 {
     return m_packages;
 }

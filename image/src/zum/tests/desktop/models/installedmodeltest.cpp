@@ -16,7 +16,7 @@ namespace
 class FakeListInstalledJob : public ListInstalledJob
 {
 public:
-    explicit FakeListInstalledJob(const QList<SearchResult> &packages, int delay, const QString &errorText = {})
+    explicit FakeListInstalledJob(const QList<Package> &packages, int delay, const QString &errorText = {})
         : ListInstalledJob(nullptr)
         , m_packages(packages)
         , m_delay(delay)
@@ -35,25 +35,25 @@ public:
         });
     }
 
-    QList<SearchResult> packages() const override
+    QList<Package> packages() const override
     {
         return m_packages;
     }
 
 private:
-    const QList<SearchResult> m_packages;
+    const QList<Package> m_packages;
     const int m_delay;
     const QString m_errorText;
 };
 
-SearchResult package(const QString &source, const QString &id, const QString &name)
+Package package(const QString &source, const QString &id, const QString &name)
 {
     return {.source = source, .id = id, .name = name, .version = u"1.0"_s, .description = {}, .shortId = {}};
 }
 
-const QList<SearchResult> flatpakApps{package(u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s),
+const QList<Package> flatpakApps{package(u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s),
                                       package(u"flatpak"_s, u"org.mozilla.firefox"_s, u"Firefox"_s)};
-const QList<SearchResult> brewFormulae{package(u"brew"_s, u"git"_s, u"git"_s), package(u"brew"_s, u"htop"_s, u"htop"_s)};
+const QList<Package> brewFormulae{package(u"brew"_s, u"git"_s, u"git"_s), package(u"brew"_s, u"htop"_s, u"htop"_s)};
 
 QStringList names(const InstalledModel &model)
 {

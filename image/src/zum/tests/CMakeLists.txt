@@ -38,7 +38,7 @@ target_compile_definitions(brewlistinstalledtest PRIVATE FAKES_DIR="${CMAKE_CURR
 ecm_add_test(lib/sources/brew/jobs/infojobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewinfotest)
 target_compile_definitions(brewinfotest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Each source's featured packages: zum's list and one of the test's.
-ecm_add_test(lib/jobs/listfeaturedjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME featuredtest)
+ecm_add_test(lib/packages/featuredlisttest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME featuredtest)
 target_compile_definitions(featuredtest PRIVATE CONFIG_DIR="${CMAKE_SOURCE_DIR}/config")
 # Finding the featured formulae, with a fake of its shim.
 ecm_add_test(lib/sources/brew/jobs/listfeaturedjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME brewlistfeaturedtest)
@@ -49,7 +49,7 @@ target_compile_definitions(flatpaklistfeaturedtest PRIVATE FAKES_DIR="${CMAKE_CU
 # Which sources are enabled, in settings of the test's.
 ecm_add_test(lib/core/settingstest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME settingstest)
 # How search results rank and which are called a name, whatever their source.
-ecm_add_test(lib/jobs/searchjobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME searchtest)
+ecm_add_test(lib/packages/rankingtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME searchtest)
 # Updating Flatpak's catalog, with fakes of systemd-run and flatpak.
 ecm_add_test(lib/sources/flatpak/jobs/updatejobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakupdatetest)
 target_compile_definitions(flatpakupdatetest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")

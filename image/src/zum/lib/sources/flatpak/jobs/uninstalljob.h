@@ -6,7 +6,7 @@
 
 #include "../paths.h"
 #include "../../../core/job.h"
-#include "../../../jobs/searchjob.h"
+#include "../../../packages/package.h"
 
 namespace Flatpak
 {
@@ -17,7 +17,7 @@ class UninstallJob : public ::Job
 
 public:
     // app, as listing what's installed found it.
-    explicit UninstallJob(const SearchResult &app, const Paths &paths = {}, QObject *parent = nullptr);
+    explicit UninstallJob(const Package &app, const Paths &paths = {}, QObject *parent = nullptr);
 
     void start() override;
 
@@ -29,7 +29,7 @@ private:
     // whether it exited with 0.
     void runInUnit(const QStringList &arguments, const std::function<void(bool succeeded)> &next);
 
-    const SearchResult m_app;
+    const Package m_app;
     const Paths m_paths;
     int m_unitCount = 0;
 };

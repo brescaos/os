@@ -150,7 +150,7 @@ CatalogEntry readCatalogEntry(const QString &path, const QString &id)
 
 }
 
-InfoJob::InfoJob(const SearchResult &package, const Paths &paths, QObject *parent)
+InfoJob::InfoJob(const Package &package, const Paths &paths, QObject *parent)
     : ::InfoJob(package, parent)
     , m_paths(paths)
 {

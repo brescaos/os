@@ -7,9 +7,9 @@ using namespace Qt::StringLiterals;
 namespace Flatpak
 {
 
-QList<SearchResult> parseApps(const QString &printed)
+QList<Package> parseApps(const QString &printed)
 {
-    QList<SearchResult> apps;
+    QList<Package> apps;
     QSet<QString> ids;
     for (const QString &line : printed.split(u'\n', Qt::SkipEmptyParts)) {
         const QStringList columns = line.split(u'\t');
@@ -17,7 +17,7 @@ QList<SearchResult> parseApps(const QString &printed)
             continue;
         }
         ids.insert(columns.at(0));
-        apps << SearchResult{
+        apps << Package{
             .source = u"flatpak"_s,
             .id = columns.at(0),
             .name = columns.at(1),

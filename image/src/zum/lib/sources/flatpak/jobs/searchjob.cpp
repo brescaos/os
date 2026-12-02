@@ -36,7 +36,7 @@ void SearchJob::start()
     });
 }
 
-QList<SearchResult> SearchJob::results() const
+QList<Package> SearchJob::results() const
 {
     return m_results;
 }

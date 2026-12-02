@@ -9,7 +9,7 @@ using namespace Qt::StringLiterals;
 namespace Brew
 {
 
-UninstallFormulaJob::UninstallFormulaJob(const SearchResult &formula, const Paths &paths, QObject *parent)
+UninstallFormulaJob::UninstallFormulaJob(const Package &formula, const Paths &paths, QObject *parent)
     : Job(paths, u"zum-brew-uninstall-formula"_s, parent)
     , m_formula(formula)
 {

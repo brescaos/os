@@ -39,7 +39,7 @@ void ListFeaturedJob::start()
             }
             for (const QJsonValue &formula : formulae.toArray()) {
                 const QString name = formula[u"name"_s].toString();
-                const SearchResult package{.source = u"brew"_s,
+                const Package package{.source = u"brew"_s,
                                            .id = name,
                                            .name = name,
                                            .version = formula[u"versions"_s][u"stable"_s].toString(),

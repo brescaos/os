@@ -43,7 +43,7 @@ private:
 
     std::unique_ptr<Brew::InfoJob> runJob()
     {
-        const SearchResult node{.source = u"brew"_s, .id = u"node"_s, .name = u"node"_s, .version = u"23.0.0"_s, .description = {}, .shortId = {}};
+        const Package node{.source = u"brew"_s, .id = u"node"_s, .name = u"node"_s, .version = u"23.0.0"_s, .description = {}, .shortId = {}};
         auto job = std::make_unique<Brew::InfoJob>(node, m_paths);
         job->setAutoDelete(false);
         QSignalSpy result(job.get(), &KJob::result);

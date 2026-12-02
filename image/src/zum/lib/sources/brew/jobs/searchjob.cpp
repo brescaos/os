@@ -68,7 +68,7 @@ void SearchJob::start()
     });
 }
 
-QList<SearchResult> SearchJob::results() const
+QList<Package> SearchJob::results() const
 {
     return m_results;
 }
@@ -86,9 +86,9 @@ void SearchJob::describe(const QStringList &names)
                 failSearch();
                 return;
             }
-            QList<SearchResult> results;
+            QList<Package> results;
             for (const QJsonValue &formula : info[u"formulae"_s].toArray()) {
-                results << SearchResult{
+                results << Package{
                     .source = u"brew"_s,
                     .id = formula[u"full_name"_s].toString(),
                     .name = formula[u"name"_s].toString(),
@@ -100,7 +100,7 @@ void SearchJob::describe(const QStringList &names)
         });
 }
 
-void SearchJob::finishSearch(const QList<SearchResult> &results)
+void SearchJob::finishSearch(const QList<Package> &results)
 {
     m_results = results;
     Q_EMIT stepFinished(i18n("Homebrew searched"), true);

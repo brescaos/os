@@ -9,7 +9,7 @@ using namespace Qt::StringLiterals;
 namespace Brew
 {
 
-InstallFormulaJob::InstallFormulaJob(const SearchResult &formula, const Paths &paths, QObject *parent)
+InstallFormulaJob::InstallFormulaJob(const Package &formula, const Paths &paths, QObject *parent)
     : Job(paths, u"zum-brew-install-formula"_s, parent)
     , m_formula(formula)
 {

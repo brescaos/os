@@ -13,7 +13,7 @@ using namespace Qt::StringLiterals;
 namespace Flatpak
 {
 
-InstallJob::InstallJob(const SearchResult &app, const Paths &paths, QObject *parent)
+InstallJob::InstallJob(const Package &app, const Paths &paths, QObject *parent)
     : ::Job(parent)
     , m_app(app)
     , m_paths(paths)
