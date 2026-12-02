@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 18:43+0000\n"
+"POT-Creation-Date: 2026-12-02 18:53+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -21,8 +21,7 @@ msgstr ""
 msgid "Homebrew doesn't run as root: run brew as your user."
 msgstr "Homebrew no se ejecuta como root: ejecuta brew como tu usuario."
 
-#: brew/brew cli/commands/source/source.cpp cli/commands/uninstall.cpp
-#: cli/core/sources.cpp lib/sources/brew/jobs/job.cpp
+#: brew/brew lib/sources/brew/jobs/job.cpp
 msgid ""
 "Homebrew isn't installed. An administrator can install it with: sudo zum "
 "source install brew"
@@ -408,6 +407,14 @@ msgid ""
 msgstr ""
 "%1 está desactivado. Un administrador puede activarlo con: sudo zum source "
 "enable %2"
+
+#: cli/core/sources.cpp
+msgid ""
+"%1 isn't installed. An administrator can install it with: sudo zum source "
+"install %2"
+msgstr ""
+"%1 no está instalado. Un administrador puede instalarlo con: sudo zum source "
+"install %2"
 
 #: cli/core/sources.cpp
 msgid ""

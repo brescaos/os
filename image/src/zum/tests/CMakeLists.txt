@@ -48,7 +48,9 @@ ecm_add_test(lib/sources/flatpak/jobs/listfeaturedjobtest.cpp LINK_LIBRARIES zum
 target_compile_definitions(flatpaklistfeaturedtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 # Which sources are enabled, in settings of the test's.
 ecm_add_test(lib/core/settingstest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME settingstest)
-# How search results rank and which are called a name, whatever their source.
+# Every source, and the jobs each makes.
+ecm_add_test(lib/sources/sourcestest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME sourcestest)
+# How packages rank and which are called a name, whatever their source.
 ecm_add_test(lib/packages/rankingtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME searchtest)
 # Updating Flatpak's catalog, with fakes of systemd-run and flatpak.
 ecm_add_test(lib/sources/flatpak/jobs/updatejobtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME flatpakupdatetest)

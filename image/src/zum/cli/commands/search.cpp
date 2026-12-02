@@ -6,8 +6,6 @@
 #include "../output/progress.h"
 #include "../output/terminal.h"
 #include "../../lib/packages/ranking.h"
-#include "../../lib/sources/brew/jobs/searchjob.h"
-#include "../../lib/sources/flatpak/jobs/searchjob.h"
 
 #include <KLocalizedString>
 
@@ -40,28 +38,20 @@ int runSearch(const QStringList &arguments)
 
     // Only its results stay, on stdout: the steps go to stderr, and go.
     Progress progress(stderr, writeToJournal, Progress::FinishedSteps::Hidden);
-    QList<SearchJob *> searchJobs;
-    const UsedSources sources = usedSourcesOrExit(false, false);
-    if (!sources.isBrewUsed && !sources.isFlatpakUsed) {
+    const QList<const Source *> sources = usedSourcesOrExit({});
+    if (sources.isEmpty()) {
         exitWithError(noSourceEnabledError());
     }
-    Brew::SearchJob brewJob(term);
-    if (sources.isBrewUsed) {
-        progress.follow(brewJob, u"brew"_s);
-        searchJobs << &brewJob;
-    }
-    Flatpak::SearchJob flatpakJob(term);
-    if (sources.isFlatpakUsed) {
-        progress.follow(flatpakJob, u"flatpak"_s);
-        searchJobs << &flatpakJob;
-    }
-    const QList<Job *> jobs(searchJobs.cbegin(), searchJobs.cend());
+    const auto searchJobs = createJobs<SearchJob>(sources, progress, [&term](const Source &source) {
+        return source.createSearchJob(term);
+    });
+    const QList<Job *> jobs = jobList(searchJobs);
     waitForJobs(jobs);
 
     // What the sources that answered found, before what failed.
     QList<Package> results;
     bool hasAnySucceeded = false;
-    for (const SearchJob *job : std::as_const(searchJobs)) {
+    for (const std::unique_ptr<SearchJob> &job : searchJobs) {
         if (job->error() == 0) {
             hasAnySucceeded = true;
             results << job->results();
@@ -70,8 +60,8 @@ int runSearch(const QStringList &arguments)
     if (hasAnySucceeded && results.isEmpty()) {
         std::printf("%s\n", qPrintable(i18n("No results for \"%1\".", term)));
     } else if (hasAnySucceeded) {
-        std::fputs(qPrintable(formatPackageTable(rankPackages(term, results), Terminal::isTerminal(stdout), Terminal::columns(stdout))),
-                   stdout);
+        const QString table = formatPackageTable(rankPackages(term, results), Terminal::isTerminal(stdout), Terminal::columns(stdout));
+        std::fputs(qPrintable(table), stdout);
     }
     std::fflush(stdout);
     exitIfAnyFailed(jobs, progress);

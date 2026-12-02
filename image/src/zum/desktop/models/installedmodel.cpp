@@ -1,8 +1,6 @@
 #include "installedmodel.h"
 
-#include "../../lib/core/settings.h"
-#include "../../lib/sources/brew/jobs/listinstalledjob.h"
-#include "../../lib/sources/flatpak/jobs/listinstalledjob.h"
+#include "../../lib/sources/sources.h"
 
 #include <QCollator>
 
@@ -138,11 +136,8 @@ void InstalledModel::classBegin()
 void InstalledModel::componentComplete()
 {
     QList<ListInstalledJob *> jobs;
-    if (Settings::isSourceEnabled(u"flatpak"_s)) {
-        jobs << new Flatpak::ListInstalledJob;
-    }
-    if (Brew::isInstalled() && Settings::isSourceEnabled(u"brew"_s)) {
-        jobs << new Brew::ListInstalledJob;
+    for (const Source *source : Sources::used()) {
+        jobs << source->createListInstalledJob().release();
     }
     load(jobs);
 }

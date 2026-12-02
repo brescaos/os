@@ -5,10 +5,7 @@
 #include "../core/sources.h"
 #include "../output/progress.h"
 #include "../output/terminal.h"
-#include "../../lib/sources/brew/jobs/listinstalledjob.h"
-#include "../../lib/sources/brew/jobs/uninstallformulajob.h"
-#include "../../lib/sources/flatpak/jobs/listinstalledjob.h"
-#include "../../lib/sources/flatpak/jobs/uninstalljob.h"
+#include "../../lib/sources/sources.h"
 
 #include <KLocalizedString>
 
@@ -23,34 +20,29 @@ namespace
 {
 
 // The installed package called term, among what the sources asked for (every
-// one if neither) have installed: not what their catalogs have, which may no
-// longer have it. Exits as choosePackageOrExit() does.
-Package findInstalledPackageOrExit(const QString &term, bool isBrewAsked, bool isFlatpakAsked)
+// installed one if none is) have installed: not what their catalogs have,
+// which may no longer have it. Exits as choosePackageOrExit() does.
+Package findInstalledPackageOrExit(const QString &term, const QList<const Source *> &askedSources)
 {
-    const bool isEverySource = !isBrewAsked && !isFlatpakAsked;
     // Disabled sources too: what's installed from one is still removed.
-    const bool isBrewThere = isBrewInstalled();
-    if (isBrewAsked && !isBrewThere) {
-        exitWithError(i18n("Homebrew isn't installed. An administrator can install it with: sudo zum source install brew"));
+    QList<const Source *> sources;
+    for (const Source *source : askedSources.isEmpty() ? Sources::all() : askedSources) {
+        if (source->isInstalled()) {
+            sources << source;
+        } else if (!askedSources.isEmpty()) {
+            exitWithError(notInstalledError(*source));
+        }
     }
 
     // The steps go to stderr, and go.
     Progress progress(stderr, writeToJournal, Progress::FinishedSteps::Hidden);
-    QList<ListInstalledJob *> listJobs;
-    Brew::ListInstalledJob brewJob;
-    if (isBrewAsked || (isEverySource && isBrewThere)) {
-        progress.follow(brewJob, u"brew"_s);
-        listJobs << &brewJob;
-    }
-    Flatpak::ListInstalledJob flatpakJob;
-    if (isFlatpakAsked || isEverySource) {
-        progress.follow(flatpakJob, u"flatpak"_s);
-        listJobs << &flatpakJob;
-    }
-    runJobs(QList<Job *>(listJobs.cbegin(), listJobs.cend()), progress);
+    const auto listJobs = createJobs<ListInstalledJob>(sources, progress, [](const Source &source) {
+        return source.createListInstalledJob();
+    });
+    runJobs(jobList(listJobs), progress);
 
     QList<Package> packages;
-    for (const ListInstalledJob *job : std::as_const(listJobs)) {
+    for (const std::unique_ptr<ListInstalledJob> &job : listJobs) {
         packages << job->packages();
     }
     return choosePackageOrExit(term, u"zum uninstall"_s, packages, i18n("nothing installed is called \"%1\".", term));
@@ -82,12 +74,13 @@ int runUninstall(const QStringList &arguments)
         exitWithError(i18n("run it as your user, with or without sudo."));
     }
     const Package package =
-        findInstalledPackageOrExit(positionalArguments.first(), parser.isSet(brewOption), parser.isSet(flatpakOption));
+        findInstalledPackageOrExit(positionalArguments.first(), sourcesAskedIn(parser));
     if (!parser.isSet(yesOption)) {
         if (!Terminal::isTerminal(stdin)) {
             exitWithError(i18n("there's no terminal to ask on: run it with --yes to remove it without asking."));
         }
-        if (!Terminal::confirm(i18n("Remove %1 (%2) with %3? [y/N]", package.name, package.id, sourceName(package.source)))) {
+        const QString sourceName = Sources::find(package.source)->name();
+        if (!Terminal::confirm(i18n("Remove %1 (%2) with %3? [y/N]", package.name, package.id, sourceName))) {
             return 1;
         }
     }
@@ -100,12 +93,7 @@ int runUninstall(const QStringList &arguments)
     // After asking: a question left open doesn't keep zum's timer waiting.
     lockOrExit();
     Progress progress;
-    std::unique_ptr<Job> job;
-    if (package.source == u"brew"_s) {
-        job = std::make_unique<Brew::UninstallFormulaJob>(package);
-    } else {
-        job = std::make_unique<Flatpak::UninstallJob>(package);
-    }
+    const std::unique_ptr<Job> job = Sources::find(package.source)->createUninstallJob(package);
     progress.follow(*job);
     runJobs({job.get()}, progress);
     return 0;

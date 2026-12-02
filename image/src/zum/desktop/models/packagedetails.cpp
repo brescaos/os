@@ -1,7 +1,6 @@
 #include "packagedetails.h"
 
-#include "../../lib/sources/brew/jobs/infojob.h"
-#include "../../lib/sources/flatpak/jobs/infojob.h"
+#include "../../lib/sources/sources.h"
 
 using namespace Qt::StringLiterals;
 
@@ -112,9 +111,8 @@ void PackageDetails::componentComplete()
 {
     const Package package{.source = m_source, .id = m_packageId, .name = m_name, .version = {},
                                .description = m_description, .shortId = {}};
-    if (m_source == u"brew"_s) {
-        load(new Brew::InfoJob(package));
-    } else {
-        load(new Flatpak::InfoJob(package));
+    // An unknown source has no job: nothing loads.
+    if (const Source *source = Sources::find(m_source)) {
+        load(source->createInfoJob(package).release());
     }
 }

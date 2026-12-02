@@ -1,46 +1,45 @@
 #include "sources.h"
 
 #include "commandline.h"
-#include "../../lib/core/settings.h"
-#include "../../lib/sources/brew/paths.h"
+#include "../../lib/sources/sources.h"
 
 #include <KLocalizedString>
 
-using namespace Qt::StringLiterals;
+#include <QCommandLineParser>
 
-UsedSources usedSourcesOrExit(bool isBrewAsked, bool isFlatpakAsked)
+QList<const Source *> sourcesAskedIn(const QCommandLineParser &parser)
 {
-    if (isBrewAsked && !isBrewInstalled()) {
-        exitWithError(i18n("Homebrew isn't installed. An administrator can install it with: sudo zum source install brew"));
+    QList<const Source *> asked;
+    for (const Source *source : Sources::all()) {
+        if (parser.isSet(source->id())) {
+            asked << source;
+        }
     }
-    const bool isBrewEnabled = Settings::isSourceEnabled(u"brew"_s);
-    const bool isFlatpakEnabled = Settings::isSourceEnabled(u"flatpak"_s);
-    if (isBrewAsked && !isBrewEnabled) {
-        exitWithError(disabledError(u"brew"_s));
-    }
-    if (isFlatpakAsked && !isFlatpakEnabled) {
-        exitWithError(disabledError(u"flatpak"_s));
-    }
-    const bool isEverySource = !isBrewAsked && !isFlatpakAsked;
-    return {
-        .isBrewUsed = isBrewAsked || (isEverySource && isBrewEnabled && isBrewInstalled()),
-        .isFlatpakUsed = isFlatpakAsked || (isEverySource && isFlatpakEnabled),
-    };
+    return asked;
 }
 
-bool isBrewInstalled()
+QList<const Source *> usedSourcesOrExit(const QList<const Source *> &askedSources)
 {
-    return Brew::isInstalled();
+    for (const Source *source : askedSources) {
+        if (!source->isInstalled()) {
+            exitWithError(notInstalledError(*source));
+        }
+        if (!source->isEnabled()) {
+            exitWithError(disabledError(*source));
+        }
+    }
+    return askedSources.isEmpty() ? Sources::used() : askedSources;
 }
 
-QString sourceName(const QString &source)
+QString notInstalledError(const Source &source)
 {
-    return source == u"brew"_s ? u"Homebrew"_s : u"Flatpak"_s;
+    return i18n("%1 isn't installed. An administrator can install it with: sudo zum source install %2", source.name(),
+                source.id());
 }
 
-QString disabledError(const QString &source)
+QString disabledError(const Source &source)
 {
-    return i18n("%1 is disabled. An administrator can enable it with: sudo zum source enable %2", sourceName(source), source);
+    return i18n("%1 is disabled. An administrator can enable it with: sudo zum source enable %2", source.name(), source.id());
 }
 
 QString noSourceEnabledError()

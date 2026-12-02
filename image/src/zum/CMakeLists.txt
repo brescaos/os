@@ -39,6 +39,7 @@ add_library(zum-core STATIC
     lib/jobs/searchjob.cpp
     lib/packages/featuredlist.cpp
     lib/packages/ranking.cpp
+    lib/sources/brew/brewsource.cpp
     lib/sources/brew/checks.cpp
     lib/sources/brew/jobs/analyticsjob.cpp
     lib/sources/brew/jobs/infojob.cpp
@@ -53,6 +54,7 @@ add_library(zum-core STATIC
     lib/sources/brew/jobs/updatejob.cpp
     lib/sources/brew/sandbox.cpp
     lib/sources/flatpak/appsparser.cpp
+    lib/sources/flatpak/flatpaksource.cpp
     lib/sources/flatpak/jobs/infojob.cpp
     lib/sources/flatpak/jobs/installjob.cpp
     lib/sources/flatpak/jobs/listfeaturedjob.cpp
@@ -60,7 +62,9 @@ add_library(zum-core STATIC
     lib/sources/flatpak/jobs/searchjob.cpp
     lib/sources/flatpak/jobs/uninstalljob.cpp
     lib/sources/flatpak/jobs/updatejob.cpp
-    lib/sources/flatpak/unit.cpp)
+    lib/sources/flatpak/unit.cpp
+    lib/sources/source.cpp
+    lib/sources/sources.cpp)
 set_target_properties(zum-core PROPERTIES AUTOMOC ON)
 target_link_libraries(zum-core PUBLIC Qt6::Core KF6::CoreAddons PRIVATE Qt6::Concurrent KF6::I18n)
 

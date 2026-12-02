@@ -1,9 +1,7 @@
 #include "featuredmodel.h"
 
-#include "../../lib/core/settings.h"
 #include "../../lib/packages/featuredlist.h"
-#include "../../lib/sources/brew/jobs/listfeaturedjob.h"
-#include "../../lib/sources/flatpak/jobs/listfeaturedjob.h"
+#include "../../lib/sources/sources.h"
 
 #include <QUrl>
 
@@ -24,20 +22,13 @@ void FeaturedModel::setSource(const QString &source)
     if (!isSourceUsed()) {
         return;
     }
-    const QStringList ids = Featured::ids(source);
-    if (source == u"brew"_s) {
-        load(new Brew::ListFeaturedJob(ids));
-    } else {
-        load(new Flatpak::ListFeaturedJob(ids));
-    }
+    load(Sources::find(source)->createListFeaturedJob(Featured::ids(source)).release());
 }
 
 bool FeaturedModel::isSourceUsed() const
 {
-    if (m_source == u"brew"_s && !Brew::isInstalled()) {
-        return false;
-    }
-    return !m_source.isEmpty() && Settings::isSourceEnabled(m_source);
+    const Source *source = Sources::find(m_source);
+    return source && source->isUsed();
 }
 
 bool FeaturedModel::isLoading() const

@@ -3,8 +3,6 @@
 #include "../core/commandline.h"
 #include "../core/sources.h"
 #include "../output/progress.h"
-#include "../../lib/sources/brew/jobs/updatejob.h"
-#include "../../lib/sources/flatpak/jobs/updatejob.h"
 
 #include <KLocalizedString>
 
@@ -31,8 +29,8 @@ int runUpdate(const QStringList &arguments)
     if (geteuid() != 0) {
         exitWithError(i18n("run it with sudo: sudo zum update"));
     }
-    const UsedSources sources = usedSourcesOrExit(parser.isSet(brewOption), parser.isSet(flatpakOption));
-    if (!sources.isBrewUsed && !sources.isFlatpakUsed) {
+    const QList<const Source *> sources = usedSourcesOrExit(sourcesAskedIn(parser));
+    if (sources.isEmpty()) {
         // Not an error: zum's timer runs it whatever is enabled.
         std::puts(qPrintable(i18n("Every source is disabled: nothing to update.")));
         return 0;
@@ -40,17 +38,9 @@ int runUpdate(const QStringList &arguments)
     lockOrExit();
 
     Progress progress;
-    QList<Job *> jobs;
-    Brew::UpdateJob brewJob;
-    if (sources.isBrewUsed) {
-        progress.follow(brewJob, u"brew"_s);
-        jobs << &brewJob;
-    }
-    Flatpak::UpdateJob flatpakJob;
-    if (sources.isFlatpakUsed) {
-        progress.follow(flatpakJob, u"flatpak"_s);
-        jobs << &flatpakJob;
-    }
-    runJobs(jobs, progress);
+    const auto updateJobs = createJobs<Job>(sources, progress, [](const Source &source) {
+        return source.createUpdateJob();
+    });
+    runJobs(jobList(updateJobs), progress);
     return 0;
 }

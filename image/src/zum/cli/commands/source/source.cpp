@@ -7,6 +7,7 @@
 #include "../../core/commandline.h"
 #include "../../core/sources.h"
 #include "../../../lib/core/settings.h"
+#include "../../../lib/sources/sources.h"
 
 #include <KLocalizedString>
 
@@ -70,17 +71,22 @@ int switchSource(const QStringList &arguments, bool isEnabled, const QString &de
     parser.setApplicationDescription(description);
     parser.addPositionalArgument(u"source"_s, i18n("The source: brew (Homebrew) or flatpak (Flatpak)."));
     parseArguments(parser, arguments, usage);
-    const QString source = checkSource(parser.positionalArguments(), {u"brew"_s, u"flatpak"_s});
+    QStringList ids;
+    for (const Source *source : Sources::all()) {
+        ids << source->id();
+    }
+    const Source *source = Sources::find(checkSource(parser.positionalArguments(), ids));
     if (geteuid() != 0) {
-        exitWithError(i18n("run it with sudo: %1", u"sudo zum source %1 %2"_s.arg(isEnabled ? u"enable"_s : u"disable"_s, source)));
+        exitWithError(
+            i18n("run it with sudo: %1", u"sudo zum source %1 %2"_s.arg(isEnabled ? u"enable"_s : u"disable"_s, source->id())));
     }
     // Installing it enables it, and removing it disables it.
-    if (source == u"brew"_s && !isBrewInstalled()) {
-        exitWithError(i18n("Homebrew isn't installed. An administrator can install it with: sudo zum source install brew"));
+    if (!source->isInstalled()) {
+        exitWithError(notInstalledError(*source));
     }
-    if (!Settings::setSourceEnabled(source, isEnabled)) {
+    if (!Settings::setSourceEnabled(source->id(), isEnabled)) {
         exitWithError(i18n("%1 couldn't be written.", Settings::systemPath));
     }
-    std::puts(qPrintable(isEnabled ? i18n("%1 enabled.", sourceName(source)) : i18n("%1 disabled.", sourceName(source))));
+    std::puts(qPrintable(isEnabled ? i18n("%1 enabled.", source->name()) : i18n("%1 disabled.", source->name())));
     return 0;
 }

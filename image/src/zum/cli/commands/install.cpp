@@ -6,8 +6,7 @@
 #include "../output/packageinfoformat.h"
 #include "../output/progress.h"
 #include "../output/terminal.h"
-#include "../../lib/sources/brew/jobs/installformulajob.h"
-#include "../../lib/sources/flatpak/jobs/installjob.h"
+#include "../../lib/sources/sources.h"
 
 #include <KLocalizedString>
 
@@ -43,7 +42,7 @@ int runInstall(const QStringList &arguments)
         exitWithError(i18n("run it as your user, with or without sudo."));
     }
     const QString &term = positionalArguments.first();
-    const Package package = findPackageOrExit(term, u"zum install"_s, parser.isSet(brewOption), parser.isSet(flatpakOption));
+    const Package package = findPackageOrExit(term, u"zum install"_s, sourcesAskedIn(parser));
     const PackageInfo info = findInfoOrExit(package);
     if (info.isInstalled) {
         std::printf("%s\n", qPrintable(i18n("%1 (%2) is already installed.", package.name, package.id)));
@@ -55,7 +54,8 @@ int runInstall(const QStringList &arguments)
         if (!Terminal::isTerminal(stdin)) {
             exitWithError(i18n("there's no terminal to ask on: run it with --yes to install it without asking."));
         }
-        if (!Terminal::confirm(i18n("Install %1 (%2) with %3? [y/N]", package.name, package.id, sourceName(package.source)))) {
+        const QString sourceName = Sources::find(package.source)->name();
+        if (!Terminal::confirm(i18n("Install %1 (%2) with %3? [y/N]", package.name, package.id, sourceName))) {
             return 1;
         }
     }
@@ -68,12 +68,7 @@ int runInstall(const QStringList &arguments)
     // After asking: a question left open doesn't keep zum's timer waiting.
     lockOrExit();
     Progress progress;
-    std::unique_ptr<Job> job;
-    if (package.source == u"brew"_s) {
-        job = std::make_unique<Brew::InstallFormulaJob>(package);
-    } else {
-        job = std::make_unique<Flatpak::InstallJob>(package);
-    }
+    const std::unique_ptr<Job> job = Sources::find(package.source)->createInstallJob(package);
     progress.follow(*job);
     runJobs({job.get()}, progress);
     return 0;
