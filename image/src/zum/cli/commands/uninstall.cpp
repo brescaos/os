@@ -7,6 +7,7 @@
 #include "../core/lock.h"
 #include "../core/privileges.h"
 #include "../core/sources.h"
+#include "../output/installjson.h"
 #include "../output/progress.h"
 #include "../output/terminal.h"
 #include "../../lib/sources/sources.h"
@@ -14,7 +15,10 @@
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
+#include <QDateTime>
 
+#include <csignal>
+#include <cstdio>
 #include <memory>
 #include <unistd.h>
 
@@ -64,8 +68,19 @@ int runUninstall(const QStringList &arguments)
     addSourceOptions(parser);
     const QCommandLineOption yesOption({u"y"_s, u"yes"_s}, i18n("Removes it without asking first."));
     parser.addOption(yesOption);
+    addFormatOption(parser);
     parseArguments(parser, arguments, i18n("Usage: zum uninstall [options] <name>"));
     const QString term = takeOnlyArgument(parser, i18n("missing name: what to remove."));
+    const QString format = formatAskedIn(parser);
+    const bool isJson = format == u"json"_s;
+    if (isJson && !parser.isSet(yesOption)) {
+        throw ZumError{i18n("--format=json needs --yes: it can't ask.")};
+    }
+    if (isJson) {
+        // As install's: if zum-desktop ends while zum removes, the removal
+        // goes on to its end.
+        std::signal(SIGPIPE, [](int) {});
+    }
     // It lists as the user who ran sudo.
     requireUserOrSudo();
     const Package package = findInstalledPackage(term, sourcesAskedIn(parser));
@@ -81,14 +96,26 @@ int runUninstall(const QStringList &arguments)
     if (geteuid() != 0) {
         // sudo asks for the password; the zum it runs finds the package
         // again by its source and id, and doesn't ask again.
-        runWithSudo({u"uninstall"_s, u"--yes"_s, u"--"_s + package.source, u"--"_s, package.id});
+        runWithSudo({u"uninstall"_s, u"--yes"_s, u"--format="_s + format, u"--"_s + package.source, u"--"_s, package.id});
     }
 
     // After asking: a question left open doesn't keep zum's timer waiting.
     acquireLock();
-    Progress progress;
+    // stdout is the JSON's: the steps go to stderr then.
+    Progress progress(isJson ? stderr : stdout);
     const std::unique_ptr<Job> job = Sources::find(package.source)->createUninstallJob(package);
     progress.follow(*job);
-    runJobs({job.get()}, progress);
+    if (!isJson) {
+        runJobs({job.get()}, progress);
+        return 0;
+    }
+    writeUninstallProgress(*job);
+    waitForJobs({job.get()});
+    if (job->error() != 0) {
+        writeUninstallError(package, QDateTime::currentDateTimeUtc(), job->errorText());
+    } else {
+        writeUninstalled(package, QDateTime::currentDateTimeUtc());
+    }
+    throwIfAnyFailed({job.get()}, progress);
     return 0;
 }

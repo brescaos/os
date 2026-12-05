@@ -1,6 +1,6 @@
-// What zum install --format=json prints: JSON Lines, one compact object a
-// line, flushed at once, for a program to read as they come (zum-desktop's
-// progress bar). Keys and phases aren't translated.
+// What zum install and zum uninstall print with --format=json: JSON Lines,
+// one compact object a line, flushed at once, for a program to read as they
+// come (zum-desktop's progress bar). Keys and phases aren't translated.
 #pragma once
 
 #include <QDateTime>
@@ -25,3 +25,16 @@ void writeInstalled(const Package &package, const QDateTime &installedAt, bool i
 // "id", "name", "error"}.
 void writeInstallError(const Package &package, const QDateTime &installedAt, const QString &error,
                        std::FILE *screen = stdout);
+
+// Writes {"phase":"uninstalling"} on screen at once, then
+// {"phase":"uninstalling","percent":<0-100>} each time job's percent changes.
+void writeUninstallProgress(KJob &job, std::FILE *screen = stdout);
+
+// Writes the result of an uninstall that succeeded: {"uninstalled_at",
+// "source", "id", "name"}. uninstalledAt: when it finished, in UTC.
+void writeUninstalled(const Package &package, const QDateTime &uninstalledAt, std::FILE *screen = stdout);
+
+// Writes the result of an uninstall that failed: {"uninstalled_at",
+// "source", "id", "name", "error"}.
+void writeUninstallError(const Package &package, const QDateTime &uninstalledAt, const QString &error,
+                         std::FILE *screen = stdout);

@@ -34,17 +34,10 @@ int runInstall(const QStringList &arguments)
     addSourceOptions(parser);
     const QCommandLineOption yesOption({u"y"_s, u"yes"_s}, i18n("Installs it without showing what it is or asking first."));
     parser.addOption(yesOption);
-    const QCommandLineOption formatOption(
-        u"format"_s,
-        i18n("Output format: text or json."),
-        u"format"_s, u"text"_s);
-    parser.addOption(formatOption);
+    addFormatOption(parser);
     parseArguments(parser, arguments, i18n("Usage: zum install [options] <name>"));
     const QString term = takeOnlyArgument(parser, i18n("missing name: what to install."));
-    const QString format = parser.value(formatOption);
-    if (format != u"json"_s && format != u"text"_s) {
-        throw ZumError{i18n("unknown format: %1. Formats: json, text", format)};
-    }
+    const QString format = formatAskedIn(parser);
     const bool isJson = format == u"json"_s;
     if (isJson && !parser.isSet(yesOption)) {
         throw ZumError{i18n("--format=json needs --yes: it can't ask.")};

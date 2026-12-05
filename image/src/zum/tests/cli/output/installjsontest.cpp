@@ -1,4 +1,4 @@
-// What zum install --format=json writes: JSON Lines, one object a line.
+// What zum install and zum uninstall --format=json write: JSON Lines, one object a line.
 #include "../../../cli/output/installjson.h"
 #include "../../../lib/packages/package.h"
 
@@ -88,6 +88,23 @@ private Q_SLOTS:
         QCOMPARE(objects[2], (QJsonObject{{u"phase"_s, u"installing"_s}, {u"percent"_s, 61}}));
     }
 
+    void testWritesTheUninstallPhaseThenEachPercent()
+    {
+        std::FILE *screen = std::tmpfile();
+        TestJob job;
+        writeUninstallProgress(job, screen);
+        job.setPercent(23);
+        job.setPercent(23);
+        job.setPercent(61);
+
+        const QList<QJsonObject> objects = readObjects(screen);
+        std::fclose(screen);
+        QCOMPARE(objects.size(), 3);
+        QCOMPARE(objects[0], (QJsonObject{{u"phase"_s, u"uninstalling"_s}}));
+        QCOMPARE(objects[1], (QJsonObject{{u"phase"_s, u"uninstalling"_s}, {u"percent"_s, 23}}));
+        QCOMPARE(objects[2], (QJsonObject{{u"phase"_s, u"uninstalling"_s}, {u"percent"_s, 61}}));
+    }
+
     void testWritesTheResult()
     {
         std::FILE *screen = std::tmpfile();
@@ -121,6 +138,37 @@ private Q_SLOTS:
                               {u"id"_s, u"org.kde.kate"_s},
                               {u"name"_s, u"Kate"_s},
                               {u"error"_s, u"Kate couldn't be installed."_s}}));
+    }
+
+    void testWritesTheUninstallResult()
+    {
+        std::FILE *screen = std::tmpfile();
+        writeUninstalled(m_kate, m_time, screen);
+
+        const QList<QJsonObject> objects = readObjects(screen);
+        std::fclose(screen);
+        QCOMPARE(objects.size(), 1);
+        QCOMPARE(objects[0],
+                 (QJsonObject{{u"uninstalled_at"_s, u"2026-12-05T10:00:00Z"_s},
+                              {u"source"_s, u"flatpak"_s},
+                              {u"id"_s, u"org.kde.kate"_s},
+                              {u"name"_s, u"Kate"_s}}));
+    }
+
+    void testWritesTheUninstallError()
+    {
+        std::FILE *screen = std::tmpfile();
+        writeUninstallError(m_kate, m_time, u"Kate couldn't be removed."_s, screen);
+
+        const QList<QJsonObject> objects = readObjects(screen);
+        std::fclose(screen);
+        QCOMPARE(objects.size(), 1);
+        QCOMPARE(objects[0],
+                 (QJsonObject{{u"uninstalled_at"_s, u"2026-12-05T10:00:00Z"_s},
+                              {u"source"_s, u"flatpak"_s},
+                              {u"id"_s, u"org.kde.kate"_s},
+                              {u"name"_s, u"Kate"_s},
+                              {u"error"_s, u"Kate couldn't be removed."_s}}));
     }
 };
 

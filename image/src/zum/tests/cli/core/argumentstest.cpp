@@ -89,6 +89,27 @@ private Q_SLOTS:
         QCOMPARE(asked.first()->id(), u"flatpak"_s);
     }
 
+    void testAsksForTheFormat()
+    {
+        QCommandLineParser none;
+        addFormatOption(none);
+        parse(none, {});
+        QCOMPARE(formatAskedIn(none), u"text"_s);
+
+        QCommandLineParser json;
+        addFormatOption(json);
+        parse(json, {u"--format=json"_s});
+        QCOMPARE(formatAskedIn(json), u"json"_s);
+
+        QCommandLineParser unknown;
+        addFormatOption(unknown);
+        parse(unknown, {u"--format=xml"_s});
+        QCOMPARE(errorOf([&unknown] {
+                     formatAskedIn(unknown);
+                 }),
+                 u"unknown format: xml. Formats: json, text"_s);
+    }
+
     void testRunsTheSubcommandWithWhatFollowsIt()
     {
         const QList<Subcommand> subcommands{{u"first"_s, u"The first."_s, runFirst}, {u"second"_s, u"The second."_s, runSecond}};

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 09:34+0000\n"
+"POT-Creation-Date: 2026-12-05 10:07+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -78,7 +78,7 @@ msgstr "zum info no necessita sudo: executa-ho com el teu usuari."
 msgid "%1 (%2) is already installed."
 msgstr "%1 (%2) ja està instal·lat."
 
-#: cli/commands/install.cpp
+#: cli/commands/install.cpp cli/commands/uninstall.cpp
 msgid "--format=json needs --yes: it can't ask."
 msgstr "--format=json necessita --yes: no pot preguntar."
 
@@ -99,10 +99,6 @@ msgid "Installs it without showing what it is or asking first."
 msgstr "L'instal·la sense mostrar què és ni preguntar abans."
 
 #: cli/commands/install.cpp
-msgid "Output format: text or json."
-msgstr "Format de sortida: text o json."
-
-#: cli/commands/install.cpp
 msgid "Usage: zum install [options] <name>"
 msgstr "Ús: zum install [opcions] <nom>"
 
@@ -117,10 +113,6 @@ msgid ""
 msgstr ""
 "no hi ha cap terminal on preguntar: executa-ho amb --yes per instal·lar-lo "
 "sense preguntar."
-
-#: cli/commands/install.cpp
-msgid "unknown format: %1. Formats: json, text"
-msgstr "format desconegut: %1. Formats: json, text"
 
 #: cli/commands/search.cpp
 msgid "No results for \"%1\"."
@@ -381,12 +373,20 @@ msgid "Only Homebrew's formulae."
 msgstr "Només les fórmules de Homebrew."
 
 #: cli/core/arguments.cpp
+msgid "Output format: text or json."
+msgstr "Format de sortida: text o json."
+
+#: cli/core/arguments.cpp
 msgid "missing command: run '%1 --help' to see them."
 msgstr "falta l'ordre: executa '%1 --help' per veure-les."
 
 #: cli/core/arguments.cpp
 msgid "unknown command: %1. Commands: %2"
 msgstr "ordre desconeguda: %1. Ordres: %2"
+
+#: cli/core/arguments.cpp
+msgid "unknown format: %1. Formats: json, text"
+msgstr "format desconegut: %1. Formats: json, text"
 
 #: cli/core/jobrunner.cpp
 msgid "Ctrl+C can't be handled: %1"
@@ -575,7 +575,9 @@ msgctxt "@info"
 msgid ""
 "%1 couldn't be installed: only administrators can install apps and terminal "
 "tools."
-msgstr "No s'ha pogut instal·lar %1: només els administradors poden instal·lar apps i eines de terminal."
+msgstr ""
+"No s'ha pogut instal·lar %1: només els administradors poden instal·lar apps "
+"i eines de terminal."
 
 #: desktop/qml/Main.qml
 msgctxt "@title:window, %1 is the page's title"

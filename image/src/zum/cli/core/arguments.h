@@ -1,6 +1,6 @@
 // What every level of zum's command line does with its arguments: its own
-// --help, its subcommands (zum, zum source), its one argument and the sources
-// asked for.
+// --help, its subcommands (zum, zum source), its one argument, the sources
+// asked for and the output's format.
 #pragma once
 
 #include <QList>
@@ -24,6 +24,13 @@ void addSourceOptions(QCommandLineParser &parser);
 
 // The sources whose option (--brew, --flatpak: their ids) parser has.
 QList<const Source *> sourcesAskedIn(const QCommandLineParser &parser);
+
+// Adds --format, the output's: json or text, the default.
+void addFormatOption(QCommandLineParser &parser);
+
+// parser's --format (addFormatOption()): json or text; throws ZumError if
+// it's another.
+QString formatAskedIn(const QCommandLineParser &parser);
 
 // A command of a level of zum's command line, which runs with what follows
 // its name, and returns its exit status.

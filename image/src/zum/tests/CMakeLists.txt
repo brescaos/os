@@ -108,7 +108,7 @@ add_zum_test(version ARGUMENTS --version OUTPUT "^zum ${escaped_version}\n$")
 add_zum_test(help ARGUMENTS --help
     OUTPUT "^Usage: zum \\[options\\] <command>\nBrescaOS's software manager\\.\n.*info.*install.*search.*source.*uninstall.*update")
 add_zum_test(uninstall-help ARGUMENTS uninstall --help
-    OUTPUT "^Usage: zum uninstall \\[options\\] <name>\nRemoves an installed package, found by its id or its name.*--brew.*--flatpak.*--yes.*name")
+    OUTPUT "^Usage: zum uninstall \\[options\\] <name>\nRemoves an installed package, found by its id or its name.*--brew.*--flatpak.*--yes.*--format.*name")
 add_zum_test(install-help ARGUMENTS install --help
     OUTPUT "^Usage: zum install \\[options\\] <name>\nInstalls a package, found as zum info finds it, with its source\\..*--brew.*--flatpak.*--yes.*--format.*name")
 add_zum_test(info-help ARGUMENTS info --help
@@ -157,6 +157,10 @@ add_zum_test(install-json-without-yes FAILS ARGUMENTS install --format=json node
     OUTPUT "^zum: --format=json needs --yes: it can't ask\\.\n$")
 add_zum_test(uninstall-no-name FAILS ARGUMENTS uninstall OUTPUT "^zum: missing name: what to remove\\.\n$")
 add_zum_test(uninstall-unexpected-argument FAILS ARGUMENTS uninstall node extra OUTPUT "^zum: unexpected argument: extra\n$")
+add_zum_test(uninstall-unknown-format FAILS ARGUMENTS uninstall --format=xml node
+    OUTPUT "^zum: unknown format: xml\\. Formats: json, text\n$")
+add_zum_test(uninstall-json-without-yes FAILS ARGUMENTS uninstall --format=json node
+    OUTPUT "^zum: --format=json needs --yes: it can't ask\\.\n$")
 add_zum_test(update-unexpected-argument FAILS ARGUMENTS update brew OUTPUT "^zum: unexpected argument: brew\n$")
 add_zum_test(update-unknown-option FAILS ARGUMENTS update --nonexistent OUTPUT "^zum: Unknown option 'nonexistent'\\.\n$")
 add_zum_test(source-uninstall-unknown-source FAILS ARGUMENTS source uninstall nonexistent

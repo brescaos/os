@@ -22,6 +22,7 @@ private:
     std::unique_ptr<QTemporaryDir> m_root;
     Flatpak::Paths m_paths;
     QStringList m_steps;
+    QList<unsigned long> m_percents;
 
     QString fake(const QString &name) const
     {
@@ -71,6 +72,9 @@ private:
         connect(job.get(), &Job::stepFinished, this, [this](const QString &text, bool succeeded) {
             m_steps << (succeeded ? u"✓ "_s : u"✗ "_s) + text;
         });
+        connect(job.get(), &KJob::percentChanged, this, [this](KJob *, unsigned long percent) {
+            m_percents << percent;
+        });
         if (whileRunning) {
             whileRunning(job.get());
         }
@@ -99,26 +103,69 @@ private Q_SLOTS:
             .systemctl = fake(u"systemctl"_s),
         };
         m_steps.clear();
+        m_percents.clear();
     }
 
     void testRemovesItThenWhatNothingUsesAsRootInUnits()
     {
         const auto job = runJob();
         QCOMPARE(job->error(), 0);
-        QCOMPARE(calls(), (QStringList{systemdRun(1, {u"uninstall"_s, u"--system"_s, u"--noninteractive"_s, u"org.kde.kate"_s}),
-                                       u"flatpak[uninstall][--system][--noninteractive][org.kde.kate]"_s,
-                                       systemdRun(2, {u"uninstall"_s, u"--system"_s, u"--noninteractive"_s, u"--unused"_s}),
-                                       u"flatpak[uninstall][--system][--noninteractive][--unused]"_s}));
+        QCOMPARE(calls(), (QStringList{systemdRun(1, {u"uninstall"_s, u"--system"_s, u"--assumeyes"_s, u"org.kde.kate"_s}),
+                                       u"flatpak[uninstall][--system][--assumeyes][org.kde.kate]"_s,
+                                       systemdRun(2, {u"uninstall"_s, u"--system"_s, u"--assumeyes"_s, u"--unused"_s}),
+                                       u"flatpak[uninstall][--system][--assumeyes][--unused]"_s}));
         QCOMPARE(m_steps, (QStringList{u"✓ Kate removed"_s, u"✓ Runtimes nothing uses removed"_s}));
     }
 
     void testFailsWhenFlatpakDoes()
     {
         writeFile(fake(u"fail-flatpak-uninstall"_s));
+        writeFile(fake(u"flatpak-uninstall.out"_s), "Uninstalling 2/2…\n");
 
         const auto job = runJob();
         QCOMPARE(job->errorText(), u"Kate couldn't be removed."_s);
         QCOMPARE(m_steps, QStringList{u"✗ Removing Kate (org.kde.kate) with Flatpak..."_s});
+        // Its operations are followed, but it never gets to half.
+        QCOMPARE(m_percents, QList<unsigned long>{25});
+    }
+
+    void testFollowsTheOperationsStarted()
+    {
+        // What flatpak uninstall --system --assumeyes prints off a terminal.
+        writeFile(fake(u"flatpak-uninstall.out"_s),
+                  "\n"
+                  "\n"
+                  " 1.             org.kde.kcalc   stable  r\n"
+                  " 2.             org.kde.kcalc.Locale    stable  r\n"
+                  "\n"
+                  "\n"
+                  "Uninstalling 1/2…\n"
+                  "Uninstalling 2/2…\n"
+                  "Uninstall complete.\n");
+
+        const auto job = runJob();
+        QCOMPARE(job->error(), 0);
+        QCOMPARE(m_percents, (QList<unsigned long>{25, 50, 75}));
+    }
+
+    void testIsHalfDoneOnceTheAppIsRemoved()
+    {
+        writeFile(fake(u"flatpak-uninstall.out"_s), "Nothing unused to uninstall\n");
+
+        const auto job = runJob();
+        QCOMPARE(job->error(), 0);
+        QCOMPARE(m_percents, (QList<unsigned long>{50}));
+    }
+
+    void testIgnoresWhatIsntAnOperationStarting()
+    {
+        writeFile(fake(u"flatpak-uninstall.out"_s),
+                  "Uninstalling…\nUninstalling 3/2…\nUninstalling 0/0…\nUninstall complete.\n"
+                  " 1.             org.kde.kcalc   stable  r\nInstalling 2/2… 100%\n");
+
+        const auto job = runJob();
+        QCOMPARE(job->error(), 0);
+        QCOMPARE(m_percents, (QList<unsigned long>{50}));
     }
 
     void testCancellingStopsItsUnit()

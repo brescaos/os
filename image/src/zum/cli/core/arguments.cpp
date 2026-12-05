@@ -71,6 +71,20 @@ QList<const Source *> sourcesAskedIn(const QCommandLineParser &parser)
     return asked;
 }
 
+void addFormatOption(QCommandLineParser &parser)
+{
+    parser.addOption(QCommandLineOption(u"format"_s, i18n("Output format: text or json."), u"format"_s, u"text"_s));
+}
+
+QString formatAskedIn(const QCommandLineParser &parser)
+{
+    const QString format = parser.value(u"format"_s);
+    if (format != u"json"_s && format != u"text"_s) {
+        throw ZumError{i18n("unknown format: %1. Formats: json, text", format)};
+    }
+    return format;
+}
+
 void addSubcommands(QCommandLineParser &parser, const QList<Subcommand> &subcommands)
 {
     for (const Subcommand &subcommand : subcommands) {
