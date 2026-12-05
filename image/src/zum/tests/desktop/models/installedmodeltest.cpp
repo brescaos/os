@@ -1,11 +1,18 @@
 // The Installed page's model: its jobs run while the event loop does, then
 // what they found is one list by name, whatever the source, filtered by text
-// and kind; a source that fails says why, and the others' packages show.
+// and kind; a source that fails says why, and the others' packages show;
+// with the app's task queue (a fake pkexec), a package's uninstall shows on
+// its row, and it leaves the list once uninstalled.
 #include "../../../desktop/models/installedmodel.h"
 
+#include <QDir>
+#include <QFile>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+
+#include <memory>
 
 using namespace Qt::StringLiterals;
 
@@ -70,7 +77,26 @@ class InstalledModelTest : public QObject
 {
     Q_OBJECT
 
+    std::unique_ptr<QTemporaryDir> m_fakes;
+
+    QString fake(const QString &name) const
+    {
+        return m_fakes->filePath(name);
+    }
+
 private Q_SLOTS:
+    void init()
+    {
+        qputenv("LANGUAGE", "en");
+        // The fakes keep their state in their own folder: a copy of them.
+        m_fakes = std::make_unique<QTemporaryDir>();
+        QVERIFY(m_fakes->isValid());
+        const QDir sources(QStringLiteral(FAKES_DIR));
+        for (const QString &name : sources.entryList(QDir::Files)) {
+            QVERIFY(QFile::copy(sources.filePath(name), fake(name)));
+        }
+    }
+
     void testShowsEverySourcesPackagesByName()
     {
         InstalledModel model;
@@ -119,6 +145,83 @@ private Q_SLOTS:
         QVERIFY(errors.wait());
         QTRY_VERIFY(!model.isLoading());
         QCOMPARE(model.errorTexts(), QStringList({u"Homebrew couldn't list what it has installed."_s}));
+        QCOMPARE(names(model), QStringList({u"Firefox"_s, u"Kate"_s}));
+    }
+
+    void testFollowsItsUninstall()
+    {
+        InstalledModel model;
+        model.load({new FakeListInstalledJob(flatpakApps, 0)});
+        QTRY_VERIFY(!model.isLoading());
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        model.setTaskQueue(&queue);
+        QList<int> percents;
+        connect(&model, &QAbstractItemModel::dataChanged, this, [&](const QModelIndex &topLeft, const QModelIndex &, const QList<int> &roles) {
+            if (topLeft.row() == 1 && roles.contains(InstalledModel::TaskPercentRole)) {
+                percents << topLeft.data(InstalledModel::TaskPercentRole).toInt();
+            }
+        });
+        QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
+        QSignalSpy modelReset(&model, &QAbstractItemModel::modelReset);
+        QSignalSpy rowsRemoved(&model, &QAbstractItemModel::rowsRemoved);
+
+        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s);
+        QVERIFY(model.index(1).data(InstalledModel::IsQueuedRole).toBool());
+        QVERIFY(!model.index(0).data(InstalledModel::IsQueuedRole).toBool());
+        QCOMPARE(model.index(1).data(InstalledModel::TaskPercentRole).toInt(), -1);
+        QVERIFY(uninstalled.wait(10000));
+
+        QCOMPARE(names(model), QStringList({u"Firefox"_s}));
+        QCOMPARE(percents, (QList<int>{-1, -1, 40, 100}));
+        QVERIFY(modelReset.isEmpty());
+        QCOMPARE(rowsRemoved.size(), 1);
+        QCOMPARE(rowsRemoved.first().at(1).toInt(), 1);
+        QCOMPARE(rowsRemoved.first().at(2).toInt(), 1);
+    }
+
+    void testUninstalledWhileHidden()
+    {
+        InstalledModel model;
+        model.load({new FakeListInstalledJob(flatpakApps, 0)});
+        QTRY_VERIFY(!model.isLoading());
+        model.setFilterText(u"fire"_s);
+        QCOMPARE(names(model), QStringList({u"Firefox"_s}));
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        model.setTaskQueue(&queue);
+        QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
+        QSignalSpy rowsRemoved(&model, &QAbstractItemModel::rowsRemoved);
+
+        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s);
+        QVERIFY(uninstalled.wait(10000));
+
+        QVERIFY(rowsRemoved.isEmpty());
+        QCOMPARE(names(model), QStringList({u"Firefox"_s}));
+        model.setFilterText({});
+        QCOMPARE(names(model), QStringList({u"Firefox"_s}));
+    }
+
+    void testWithoutAQueue()
+    {
+        InstalledModel model;
+        model.load({new FakeListInstalledJob(flatpakApps, 0)});
+        QTRY_VERIFY(!model.isLoading());
+
+        QVERIFY(!model.index(1).data(InstalledModel::IsQueuedRole).toBool());
+        QCOMPARE(model.index(1).data(InstalledModel::TaskPercentRole).toInt(), -1);
+    }
+
+    void testInstallsLeaveItAsItIs()
+    {
+        InstalledModel model;
+        model.load({new FakeListInstalledJob(flatpakApps, 0)});
+        QTRY_VERIFY(!model.isLoading());
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        model.setTaskQueue(&queue);
+        QSignalSpy installed(&queue, &TaskQueue::installed);
+
+        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s);
+        QVERIFY(installed.wait(10000));
+
         QCOMPARE(names(model), QStringList({u"Firefox"_s, u"Kate"_s}));
     }
 };

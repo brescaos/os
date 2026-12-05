@@ -46,6 +46,49 @@ void InstalledModel::setKind(Kind kind)
     updateRows();
 }
 
+TaskQueue *InstalledModel::taskQueue() const
+{
+    return m_taskQueue;
+}
+
+void InstalledModel::setTaskQueue(TaskQueue *taskQueue)
+{
+    if (taskQueue == m_taskQueue) {
+        return;
+    }
+    if (m_taskQueue) {
+        m_taskQueue->disconnect(this);
+    }
+    m_taskQueue = taskQueue;
+    if (m_taskQueue) {
+        connect(m_taskQueue, &TaskQueue::packageChanged, this, [this](const QString &source, const QString &packageId) {
+            const int row = rowOf(source, packageId);
+            if (row >= 0) {
+                Q_EMIT dataChanged(index(row), index(row), {IsQueuedRole, TaskPercentRole});
+            }
+        });
+        // Uninstalled: it leaves the list, without asking its source again.
+        // Only its row is removed: a reset (updateRows()) would scroll the
+        // list back to its top.
+        connect(m_taskQueue, &TaskQueue::uninstalled, this, [this](const QString &source, const QString &packageId) {
+            m_packages.removeIf([&](const Package &package) {
+                return package.source == source && package.id == packageId;
+            });
+            const int row = rowOf(source, packageId);
+            if (row < 0) {
+                return;
+            }
+            beginRemoveRows({}, row, row);
+            m_rows.removeAt(row);
+            endRemoveRows();
+        });
+    }
+    Q_EMIT taskQueueChanged();
+    if (!m_rows.isEmpty()) {
+        Q_EMIT dataChanged(index(0), index(m_rows.size() - 1), {IsQueuedRole, TaskPercentRole});
+    }
+}
+
 void InstalledModel::load(const QList<ListInstalledJob *> &jobs)
 {
     for (ListInstalledJob *job : jobs) {
@@ -69,6 +112,16 @@ void InstalledModel::load(const QList<ListInstalledJob *> &jobs)
         job->start();
     }
     Q_EMIT isLoadingChanged();
+}
+
+int InstalledModel::rowOf(const QString &source, const QString &packageId) const
+{
+    for (int row = 0; row < m_rows.size(); ++row) {
+        if (m_rows.at(row).source == source && m_rows.at(row).id == packageId) {
+            return row;
+        }
+    }
+    return -1;
 }
 
 void InstalledModel::updateRows()
@@ -111,6 +164,10 @@ QVariant InstalledModel::data(const QModelIndex &index, int role) const
         return package.description;
     case IconSourceRole:
         return Sources::find(package.source)->themeIconName(package);
+    case IsQueuedRole:
+        return m_taskQueue && m_taskQueue->contains(package.source, package.id);
+    case TaskPercentRole:
+        return m_taskQueue ? m_taskQueue->percent(package.source, package.id) : -1;
     }
     return {};
 }
@@ -124,6 +181,8 @@ QHash<int, QByteArray> InstalledModel::roleNames() const
         {VersionRole, "version"},
         {DescriptionRole, "description"},
         {IconSourceRole, "iconSource"},
+        {IsQueuedRole, "isQueued"},
+        {TaskPercentRole, "taskPercent"},
     };
 }
 

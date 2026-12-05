@@ -124,8 +124,8 @@ qt_add_qml_module(zum-desktop-ui
         desktop/models/featuredmodel.h
         desktop/models/installedmodel.cpp
         desktop/models/installedmodel.h
-        desktop/models/installqueue.cpp
-        desktop/models/installqueue.h
+        desktop/models/taskqueue.cpp
+        desktop/models/taskqueue.h
         desktop/models/packagedetails.cpp
         desktop/models/packagedetails.h
         desktop/models/sourceinfo.cpp

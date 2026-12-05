@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 10:07+0000\n"
+"POT-Creation-Date: 2026-12-05 15:19+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -560,17 +560,17 @@ msgstr "Cerca, instal·la i actualitza apps i eines de terminal."
 msgid "run it as your user, not as root."
 msgstr "executa'l com el teu usuari, no com a root."
 
-#: desktop/models/installqueue.cpp
+#: desktop/models/taskqueue.cpp
 msgctxt "@info"
 msgid "%1 couldn't be installed."
 msgstr "No s'ha pogut instal·lar %1."
 
-#: desktop/models/installqueue.cpp
+#: desktop/models/taskqueue.cpp
 msgctxt "@info, %2 is zum's error"
 msgid "%1 couldn't be installed: %2"
 msgstr "No s'ha pogut instal·lar %1: %2"
 
-#: desktop/models/installqueue.cpp
+#: desktop/models/taskqueue.cpp
 msgctxt "@info"
 msgid ""
 "%1 couldn't be installed: only administrators can install apps and terminal "
@@ -578,6 +578,25 @@ msgid ""
 msgstr ""
 "No s'ha pogut instal·lar %1: només els administradors poden instal·lar apps "
 "i eines de terminal."
+
+#: desktop/models/taskqueue.cpp
+msgctxt "@info"
+msgid "%1 couldn't be uninstalled."
+msgstr "No s'ha pogut desinstal·lar %1."
+
+#: desktop/models/taskqueue.cpp
+msgctxt "@info, %2 is zum's error"
+msgid "%1 couldn't be uninstalled: %2"
+msgstr "No s'ha pogut desinstal·lar %1: %2"
+
+#: desktop/models/taskqueue.cpp
+msgctxt "@info"
+msgid ""
+"%1 couldn't be uninstalled: only administrators can uninstall apps and "
+"terminal tools."
+msgstr ""
+"No s'ha pogut desinstal·lar %1: només els administradors poden "
+"desinstal·lar apps i eines de terminal."
 
 #: desktop/qml/Main.qml
 msgctxt "@title:window, %1 is the page's title"
@@ -640,9 +659,23 @@ msgid "Installed"
 msgstr "Instal·lades"
 
 #: desktop/qml/Main.qml
+msgctxt "@info, %1 is a package's name"
+msgid "Installing %1"
+msgstr "S'està instal·lant %1"
+
+#: desktop/qml/Main.qml
 msgctxt "@action:inmenu"
 msgid "Internet"
 msgstr "Internet"
+
+#: desktop/qml/Main.qml
+msgctxt "@info"
+msgid ""
+"It's removed for every user of this computer. What it keeps in each user's "
+"home stays."
+msgstr ""
+"Es treu per a tots els usuaris d'aquest ordinador. El que desa a la "
+"carpeta personal de cada usuari s'hi queda."
 
 #: desktop/qml/Main.qml
 msgctxt "@action:inmenu"
@@ -656,7 +689,7 @@ msgstr "Oficina"
 
 #: desktop/qml/Main.qml
 msgctxt "@action:button"
-msgid "Quit When Installed"
+msgid "Quit When Done"
 msgstr "Surt en acabar"
 
 #: desktop/qml/Main.qml
@@ -666,8 +699,8 @@ msgstr "Voleu sortir del Zum?"
 
 #: desktop/qml/Main.qml
 msgctxt "@title:window"
-msgid "Quitting After the Install"
-msgstr "Sortint després de la instal·lació"
+msgid "Quitting When Done"
+msgstr "Sortint en acabar"
 
 #: desktop/qml/Main.qml
 msgid "Search apps and tools…"
@@ -677,6 +710,22 @@ msgstr "Cerca apps i eines…"
 msgctxt "@action:inmenu"
 msgid "Terminal Tools"
 msgstr "Eines de terminal"
+
+#: desktop/qml/Main.qml desktop/qml/components/InstalledRow.qml
+#: desktop/qml/components/PackageActions.qml
+msgctxt "@action:button"
+msgid "Uninstall"
+msgstr "Desinstal·la"
+
+#: desktop/qml/Main.qml
+msgctxt "@title:window, %1 is a package's name"
+msgid "Uninstall %1?"
+msgstr "Voleu desinstal·lar %1?"
+
+#: desktop/qml/Main.qml
+msgctxt "@info, %1 is a package's name"
+msgid "Uninstalling %1"
+msgstr "S'està desinstal·lant %1"
 
 #: desktop/qml/Main.qml
 msgctxt "@action:inmenu"
@@ -690,17 +739,17 @@ msgstr "Utilitats"
 
 #: desktop/qml/Main.qml
 msgctxt "@info"
-msgid "Zum quits once this is installed."
-msgstr "El Zum sortirà quan això estigui instal·lat."
+msgid ""
+"Zum quits once it finishes what it's installing or uninstalling now. Those "
+"waiting are removed from the queue."
+msgstr ""
+"El Zum sortirà quan acabi el que està instal·lant o desinstal·lant ara. El "
+"que està en espera es treu de la cua."
 
 #: desktop/qml/Main.qml
 msgctxt "@info"
-msgid ""
-"Zum quits once what it's installing now is installed. Those waiting are "
-"removed from the queue."
-msgstr ""
-"El Zum sortirà quan acabi d'instal·lar el que està instal·lant ara. El que "
-"està en espera es treu de la cua."
+msgid "Zum quits once this is done."
+msgstr "El Zum sortirà quan això acabi."
 
 #: desktop/qml/components/InstalledRow.qml
 msgctxt "@info %1 is the kind of package, %2 its version"
@@ -716,12 +765,6 @@ msgstr "Aplicació"
 msgctxt "@info kind of package"
 msgid "Terminal tool"
 msgstr "Eina de terminal"
-
-#: desktop/qml/components/InstalledRow.qml
-#: desktop/qml/components/PackageActions.qml
-msgctxt "@action:button"
-msgid "Uninstall"
-msgstr "Desinstal·la"
 
 #: desktop/qml/components/PackageActions.qml
 msgctxt "@action:button"
@@ -1280,3 +1323,11 @@ msgstr "Instal·lar apps i eines de terminal"
 #: polkit/com.brescaos.zum.policy.in
 msgid "Authentication is required to install apps and terminal tools."
 msgstr "Cal autenticar-se per a instal·lar apps i eines de terminal."
+
+#: polkit/com.brescaos.zum.policy.in
+msgid "Uninstall apps and terminal tools"
+msgstr "Desinstal·lar apps i eines de terminal"
+
+#: polkit/com.brescaos.zum.policy.in
+msgid "Authentication is required to uninstall apps and terminal tools."
+msgstr "Cal autenticar-se per a desinstal·lar apps i eines de terminal."

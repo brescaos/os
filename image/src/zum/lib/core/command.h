@@ -22,9 +22,9 @@ public:
                            const QString &unit, QObject *parent);
     // program as the user zum runs as, or, run with sudo or pkexec, as the
     // user who ran it (invokingUserId(), with runuser), with the same
-    // environment as root's and their HOME: its stdout is only data
-    // (printed()), its stderr the output. Never as root: as root without
-    // sudo or pkexec, the command line refuses first.
+    // environment as root's and their HOME, run from it: its stdout is only
+    // data (printed()), its stderr the output. Never as root: as root
+    // without sudo or pkexec, the command line refuses first.
     static Command *asUser(const QString &program, const QStringList &arguments, QObject *parent);
 
     void start();

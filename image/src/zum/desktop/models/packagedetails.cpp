@@ -80,47 +80,55 @@ QList<QUrl> PackageDetails::screenshots() const
     return screenshots;
 }
 
-InstallQueue *PackageDetails::installQueue() const
+TaskQueue *PackageDetails::taskQueue() const
 {
-    return m_installQueue;
+    return m_taskQueue;
 }
 
-void PackageDetails::setInstallQueue(InstallQueue *installQueue)
+void PackageDetails::setTaskQueue(TaskQueue *taskQueue)
 {
-    if (installQueue == m_installQueue) {
+    if (taskQueue == m_taskQueue) {
         return;
     }
-    if (m_installQueue) {
-        m_installQueue->disconnect(this);
+    if (m_taskQueue) {
+        m_taskQueue->disconnect(this);
     }
-    m_installQueue = installQueue;
-    if (m_installQueue) {
-        connect(m_installQueue, &InstallQueue::packageChanged, this, [this](const QString &source, const QString &packageId) {
+    m_taskQueue = taskQueue;
+    if (m_taskQueue) {
+        connect(m_taskQueue, &TaskQueue::packageChanged, this, [this](const QString &source, const QString &packageId) {
             if (source == m_source && packageId == m_packageId) {
-                Q_EMIT installStateChanged();
+                Q_EMIT taskStateChanged();
             }
         });
-        // Installed: what the page shows of it follows, without asking its
-        // source again.
-        connect(m_installQueue, &InstallQueue::installed, this, [this](const QString &source, const QString &packageId) {
+        // Installed or uninstalled: what the page shows of it follows,
+        // without asking its source again.
+        connect(m_taskQueue, &TaskQueue::installed, this, [this](const QString &source, const QString &packageId) {
             if (source == m_source && packageId == m_packageId) {
                 m_info.isInstalled = true;
                 Q_EMIT infoChanged();
             }
         });
+        connect(m_taskQueue, &TaskQueue::uninstalled, this, [this](const QString &source, const QString &packageId) {
+            if (source == m_source && packageId == m_packageId) {
+                m_info.isInstalled = false;
+                m_info.installedVersion.clear();
+                m_info.isUpdateAvailable = false;
+                Q_EMIT infoChanged();
+            }
+        });
     }
-    Q_EMIT installQueueChanged();
-    Q_EMIT installStateChanged();
+    Q_EMIT taskQueueChanged();
+    Q_EMIT taskStateChanged();
 }
 
 bool PackageDetails::isQueued() const
 {
-    return m_installQueue && m_installQueue->contains(m_source, m_packageId);
+    return m_taskQueue && m_taskQueue->contains(m_source, m_packageId);
 }
 
-int PackageDetails::installPercent() const
+int PackageDetails::taskPercent() const
 {
-    return m_installQueue ? m_installQueue->percent(m_source, m_packageId) : -1;
+    return m_taskQueue ? m_taskQueue->percent(m_source, m_packageId) : -1;
 }
 
 void PackageDetails::load(InfoJob *job)

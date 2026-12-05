@@ -10,6 +10,7 @@
 #include <QTest>
 #include <QTimer>
 
+#include <pwd.h>
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
@@ -40,7 +41,16 @@ private:
         return run(Command::asRoot(u"/usr/bin/bash"_s, {u"-c"_s, script}, this));
     }
 
+    // A user's command runs from HOME: it must exist, so the tests that
+    // change it give it back.
+    const QByteArray m_home = qgetenv("HOME");
+
 private Q_SLOTS:
+    void cleanup()
+    {
+        qputenv("HOME", m_home);
+    }
+
     void testGetsNothingOfZumsEnvironment()
     {
         qputenv("BASH_ENV", "/tmp/evil");
@@ -93,7 +103,9 @@ private Q_SLOTS:
 
     void testGivesAUsersHomeAndNothingElse()
     {
-        qputenv("HOME", "/home/someone");
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        qputenv("HOME", QFile::encodeName(home.path()));
         qputenv("LD_PRELOAD", "/tmp/evil.so");
         auto *command = Command::asUser(u"/usr/bin/env"_s, {}, this);
         QSignalSpy finished(command, &Command::finished);
@@ -101,7 +113,19 @@ private Q_SLOTS:
         QVERIFY(finished.wait(10000));
         QStringList environment = command->printed().split(u'\n', Qt::SkipEmptyParts);
         environment.sort();
-        QCOMPARE(environment, (QStringList{u"HOME=/home/someone"_s, u"LANG=C.UTF-8"_s, u"PATH=/usr/bin:/usr/sbin"_s}));
+        QCOMPARE(environment, (QStringList{u"HOME="_s + home.path(), u"LANG=C.UTF-8"_s, u"PATH=/usr/bin:/usr/sbin"_s}));
+    }
+
+    void testRunsInTheUsersHome()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        qputenv("HOME", QFile::encodeName(home.path()));
+        auto *command = Command::asUser(u"/usr/bin/pwd"_s, {}, this);
+        QSignalSpy finished(command, &Command::finished);
+        command->start();
+        QVERIFY(finished.wait(10000));
+        QCOMPARE(command->printed(), home.path() + u'\n');
     }
 
     void testKeepsAUsersStdoutAsData()
@@ -143,6 +167,21 @@ private Q_SLOTS:
         QVERIFY(finished.wait(10000));
         qunsetenv("PKEXEC_UID");
         QCOMPARE(command->printed(), u"65534\n"_s);
+    }
+
+    // pkexec starts zum in root's home, which the user can't read.
+    void testRunsInTheHomeOfTheUserOfPkexecWhenRoot()
+    {
+        if (geteuid() != 0) {
+            QSKIP("only as root");
+        }
+        qputenv("PKEXEC_UID", "65534");
+        auto *command = Command::asUser(u"/usr/bin/pwd"_s, {}, this);
+        QSignalSpy finished(command, &Command::finished);
+        command->start();
+        QVERIFY(finished.wait(10000));
+        qunsetenv("PKEXEC_UID");
+        QCOMPARE(command->printed(), QFile::decodeName(getpwuid(65534)->pw_dir) + u'\n');
     }
 
     void testStopsOneAsTheUser()

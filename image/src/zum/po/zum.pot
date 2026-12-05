@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 10:07+0000\n"
+"POT-Creation-Date: 2026-12-05 15:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -519,21 +519,38 @@ msgstr ""
 msgid "run it as your user, not as root."
 msgstr ""
 
-#: desktop/models/installqueue.cpp
+#: desktop/models/taskqueue.cpp
 msgctxt "@info"
 msgid "%1 couldn't be installed."
 msgstr ""
 
-#: desktop/models/installqueue.cpp
+#: desktop/models/taskqueue.cpp
 msgctxt "@info, %2 is zum's error"
 msgid "%1 couldn't be installed: %2"
 msgstr ""
 
-#: desktop/models/installqueue.cpp
+#: desktop/models/taskqueue.cpp
 msgctxt "@info"
 msgid ""
 "%1 couldn't be installed: only administrators can install apps and terminal "
 "tools."
+msgstr ""
+
+#: desktop/models/taskqueue.cpp
+msgctxt "@info"
+msgid "%1 couldn't be uninstalled."
+msgstr ""
+
+#: desktop/models/taskqueue.cpp
+msgctxt "@info, %2 is zum's error"
+msgid "%1 couldn't be uninstalled: %2"
+msgstr ""
+
+#: desktop/models/taskqueue.cpp
+msgctxt "@info"
+msgid ""
+"%1 couldn't be uninstalled: only administrators can uninstall apps and "
+"terminal tools."
 msgstr ""
 
 #: desktop/qml/Main.qml
@@ -597,8 +614,20 @@ msgid "Installed"
 msgstr ""
 
 #: desktop/qml/Main.qml
+msgctxt "@info, %1 is a package's name"
+msgid "Installing %1"
+msgstr ""
+
+#: desktop/qml/Main.qml
 msgctxt "@action:inmenu"
 msgid "Internet"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@info"
+msgid ""
+"It's removed for every user of this computer. What it keeps in each user's "
+"home stays."
 msgstr ""
 
 #: desktop/qml/Main.qml
@@ -613,7 +642,7 @@ msgstr ""
 
 #: desktop/qml/Main.qml
 msgctxt "@action:button"
-msgid "Quit When Installed"
+msgid "Quit When Done"
 msgstr ""
 
 #: desktop/qml/Main.qml
@@ -623,7 +652,7 @@ msgstr ""
 
 #: desktop/qml/Main.qml
 msgctxt "@title:window"
-msgid "Quitting After the Install"
+msgid "Quitting When Done"
 msgstr ""
 
 #: desktop/qml/Main.qml
@@ -633,6 +662,22 @@ msgstr ""
 #: desktop/qml/Main.qml
 msgctxt "@action:inmenu"
 msgid "Terminal Tools"
+msgstr ""
+
+#: desktop/qml/Main.qml desktop/qml/components/InstalledRow.qml
+#: desktop/qml/components/PackageActions.qml
+msgctxt "@action:button"
+msgid "Uninstall"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@title:window, %1 is a package's name"
+msgid "Uninstall %1?"
+msgstr ""
+
+#: desktop/qml/Main.qml
+msgctxt "@info, %1 is a package's name"
+msgid "Uninstalling %1"
 msgstr ""
 
 #: desktop/qml/Main.qml
@@ -647,14 +692,14 @@ msgstr ""
 
 #: desktop/qml/Main.qml
 msgctxt "@info"
-msgid "Zum quits once this is installed."
+msgid ""
+"Zum quits once it finishes what it's installing or uninstalling now. Those "
+"waiting are removed from the queue."
 msgstr ""
 
 #: desktop/qml/Main.qml
 msgctxt "@info"
-msgid ""
-"Zum quits once what it's installing now is installed. Those waiting are "
-"removed from the queue."
+msgid "Zum quits once this is done."
 msgstr ""
 
 #: desktop/qml/components/InstalledRow.qml
@@ -670,12 +715,6 @@ msgstr ""
 #: desktop/qml/components/InstalledRow.qml
 msgctxt "@info kind of package"
 msgid "Terminal tool"
-msgstr ""
-
-#: desktop/qml/components/InstalledRow.qml
-#: desktop/qml/components/PackageActions.qml
-msgctxt "@action:button"
-msgid "Uninstall"
 msgstr ""
 
 #: desktop/qml/components/PackageActions.qml
@@ -1224,4 +1263,12 @@ msgstr ""
 
 #: polkit/com.brescaos.zum.policy.in
 msgid "Authentication is required to install apps and terminal tools."
+msgstr ""
+
+#: polkit/com.brescaos.zum.policy.in
+msgid "Uninstall apps and terminal tools"
+msgstr ""
+
+#: polkit/com.brescaos.zum.policy.in
+msgid "Authentication is required to uninstall apps and terminal tools."
 msgstr ""

@@ -1,12 +1,16 @@
 // What's installed from every used source (listinstalledjob.h), for the Installed
 // page (qml/InstalledPage.qml): one list, by name, whatever the source, of
 // those whose name or id has filterText and of the kind asked for. Each
-// source's job runs in the background once it's declared.
+// source's job runs in the background once it's declared. Whether each is
+// queued in the app's TaskQueue to be uninstalled, and its percent; one
+// uninstalled leaves the list.
 #pragma once
 
 #include "../../lib/jobs/listinstalledjob.h"
+#include "taskqueue.h"
 
 #include <QAbstractListModel>
+#include <QPointer>
 #include <QQmlParserStatus>
 #include <QtQml/qqmlregistration.h>
 
@@ -21,6 +25,9 @@ class InstalledModel : public QAbstractListModel, public QQmlParserStatus
     // Shown only those whose name or id has it, without case; all if empty.
     Q_PROPERTY(QString filterText READ filterText WRITE setFilterText NOTIFY filterTextChanged)
     Q_PROPERTY(Kind kind READ kind WRITE setKind NOTIFY kindChanged)
+    // The queue that uninstalls them: the app's (TaskQueue), set where it's
+    // declared.
+    Q_PROPERTY(TaskQueue *taskQueue READ taskQueue WRITE setTaskQueue NOTIFY taskQueueChanged)
 
 public:
     // Which packages show, by their source's kind (Source::Kind).
@@ -40,6 +47,11 @@ public:
         // Its icon's name in the icon theme (Source::themeIconName());
         // empty where its source has none.
         IconSourceRole,
+        // Whether its task (an uninstall) is waiting in taskQueue or running.
+        IsQueuedRole,
+        // Its task's percent, 0 to 100; -1 while it's unknown or it has none
+        // (TaskQueue's PercentRole).
+        TaskPercentRole,
     };
 
     using QAbstractListModel::QAbstractListModel;
@@ -50,6 +62,8 @@ public:
     void setFilterText(const QString &filterText);
     Kind kind() const;
     void setKind(Kind kind);
+    TaskQueue *taskQueue() const;
+    void setTaskQueue(TaskQueue *taskQueue);
 
     // Runs jobs, which delete themselves, and shows what each finds as it
     // finishes: componentComplete() does it with the used sources'.
@@ -67,8 +81,12 @@ Q_SIGNALS:
     void errorTextsChanged();
     void filterTextChanged();
     void kindChanged();
+    void taskQueueChanged();
 
 private:
+    // The row of the package; -1 if it isn't shown.
+    int rowOf(const QString &source, const QString &packageId) const;
+
     // Fills the rows again from every package found, after one of them changed.
     void updateRows();
 
@@ -76,6 +94,7 @@ private:
     QStringList m_errorTexts;
     QString m_filterText;
     Kind m_kind = AllKinds;
+    QPointer<TaskQueue> m_taskQueue;
     // Every package found, by name.
     QList<Package> m_packages;
     // Those shown.

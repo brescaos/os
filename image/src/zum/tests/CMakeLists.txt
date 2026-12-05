@@ -205,16 +205,18 @@ set_tests_properties(desktopqmltest PROPERTIES
 
 # Its Explore page's model, with a fake job.
 ecm_add_test(desktop/models/featuredmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME featuredmodeltest)
-# Its Installed page's model, with fake jobs.
+# Its Installed page's model, with fake jobs and a fake pkexec.
 ecm_add_test(desktop/models/installedmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME installedmodeltest)
+target_compile_definitions(installedmodeltest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+set_tests_properties(installedmodeltest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 # A package's page's details, with a fake job and a fake pkexec.
 ecm_add_test(desktop/models/packagedetailstest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME packagedetailstest)
 target_compile_definitions(packagedetailstest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
 set_tests_properties(packagedetailstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
-# Its installs, one at a time, with a fake pkexec.
-ecm_add_test(desktop/models/installqueuetest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME installqueuetest)
-target_compile_definitions(installqueuetest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
-set_tests_properties(installqueuetest PROPERTIES ENVIRONMENT "LANGUAGE=en")
+# Its installs and uninstalls, one at a time, with a fake pkexec.
+ecm_add_test(desktop/models/taskqueuetest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME taskqueuetest)
+target_compile_definitions(taskqueuetest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+set_tests_properties(taskqueuetest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 # What its QML knows of each source.
 ecm_add_test(desktop/models/sourceinfotest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME sourceinfotest)
 # Its Help > About Zum, offscreen.

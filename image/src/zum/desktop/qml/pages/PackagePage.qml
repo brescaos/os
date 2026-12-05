@@ -1,7 +1,8 @@
 // What every package's page shows, AppPage's and ToolPage's: its icon, name
 // and description, as the card that opens it has them, its actions at the
-// right of the name (PackageActions.qml), then, once its
-// source has said (PackageDetails), whether it's installed, About (its full
+// right of the name (PackageActions.qml: Install queues its install
+// (TaskQueue), Uninstall asks first (Main.qml's confirmUninstall())), then,
+// once its source has said (PackageDetails), whether it's installed, About (its full
 // description, else its one-line one) and the rest, a field each, those it
 // doesn't say left out, the website last, a link; until it has, a
 // Skeleton.qml for each of those: the badge, About's heading and lines and
@@ -36,7 +37,7 @@ ContentPage {
         packageId: page.packageId
         name: page.name
         description: page.description
-        installQueue: InstallQueue
+        taskQueue: TaskQueue
     }
 
     // The fields with a value, in order.
@@ -129,8 +130,9 @@ ContentPage {
                         isLoading: page.details.isLoading
                         isInstalled: page.details.isInstalled
                         isQueued: page.details.isQueued
-                        installPercent: page.details.installPercent
-                        onInstallRequested: InstallQueue.enqueue(page.source, page.packageId, page.name)
+                        taskPercent: page.details.taskPercent
+                        onInstallRequested: TaskQueue.enqueue(TaskQueue.Install, page.source, page.packageId, page.name)
+                        onUninstallRequested: applicationWindow().confirmUninstall(page.source, page.packageId, page.name)
                     }
                 }
 

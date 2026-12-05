@@ -2,7 +2,8 @@
 // shows its page, titled as the entry, and titles the window, and without a
 // global menu (offscreen) the window has its own, with File > Quit and
 // Help > About Zum; a page opened from another takes its place, titles the
-// window, and an entry of the sidebar goes back to its own.
+// window, and an entry of the sidebar goes back to its own; Uninstall's
+// question names the package, and Cancel queues nothing.
 import QtQuick
 import QtTest
 import org.kde.kirigami as Kirigami
@@ -81,5 +82,17 @@ TestCase {
         const about = findChild(window.menuBar, "about");
         verify(about, "Help > About Zum is missing from the window's menu bar");
         compare(about.text, "&About Zum");
+    }
+
+    function test_uninstallAsksFirst() {
+        const window = createWindow();
+        window.confirmUninstall("flatpak", "org.kde.kate", "Kate");
+        const dialog = findChild(window, "uninstallDialog");
+        verify(dialog, "no uninstallDialog");
+        tryVerify(() => dialog.opened);
+        compare(dialog.title, "Uninstall Kate?");
+        dialog.close();
+        tryVerify(() => !dialog.visible);
+        compare(TaskQueue.count, 0);
     }
 }

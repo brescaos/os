@@ -1,12 +1,12 @@
 // What a package's page (qml/PackagePage.qml) shows of it: its source, id,
 // name and description, as the card that opens it has them, and, once its
 // source's InfoJob (infojob.h) has run in the background, the rest.
-// Whether it's waiting or installing in the app's InstallQueue, and its
-// percent.
+// Whether its install or uninstall is waiting or running in the app's
+// TaskQueue, and its percent; installed or not as those end.
 #pragma once
 
 #include "../../lib/jobs/infojob.h"
-#include "installqueue.h"
+#include "taskqueue.h"
 
 #include <QObject>
 #include <QPointer>
@@ -48,14 +48,15 @@ class PackageDetails : public QObject, public QQmlParserStatus
     // them, which tells their server which app is looked at.
     Q_PROPERTY(QList<QUrl> screenshots READ screenshots NOTIFY infoChanged)
 
-    // The queue that installs it: the app's (InstallQueue), set where it's
-    // declared.
-    Q_PROPERTY(InstallQueue *installQueue READ installQueue WRITE setInstallQueue NOTIFY installQueueChanged)
-    // Whether it's waiting in installQueue or installing.
-    Q_PROPERTY(bool isQueued READ isQueued NOTIFY installStateChanged)
-    // Its install's percent, 0 to 100; -1 while it's unknown (InstallQueue's
+    // The queue that installs and uninstalls it: the app's (TaskQueue), set
+    // where it's declared.
+    Q_PROPERTY(TaskQueue *taskQueue READ taskQueue WRITE setTaskQueue NOTIFY taskQueueChanged)
+    // Whether its task, an install or an uninstall, is waiting in taskQueue
+    // or running.
+    Q_PROPERTY(bool isQueued READ isQueued NOTIFY taskStateChanged)
+    // Its task's percent, 0 to 100; -1 while it's unknown (TaskQueue's
     // PercentRole).
-    Q_PROPERTY(int installPercent READ installPercent NOTIFY installStateChanged)
+    Q_PROPERTY(int taskPercent READ taskPercent NOTIFY taskStateChanged)
 
 public:
     using QObject::QObject;
@@ -74,10 +75,10 @@ public:
     QStringList dependencies() const;
     QString fullDescription() const;
     QList<QUrl> screenshots() const;
-    InstallQueue *installQueue() const;
-    void setInstallQueue(InstallQueue *installQueue);
+    TaskQueue *taskQueue() const;
+    void setTaskQueue(TaskQueue *taskQueue);
     bool isQueued() const;
-    int installPercent() const;
+    int taskPercent() const;
 
     // Runs job, which deletes itself, and shows what it finds:
     // componentComplete() does it with the source's on the system.
@@ -91,8 +92,8 @@ Q_SIGNALS:
     void isLoadingChanged();
     void errorTextChanged();
     void infoChanged();
-    void installQueueChanged();
-    void installStateChanged();
+    void taskQueueChanged();
+    void taskStateChanged();
 
 private:
     QString m_source;
@@ -102,5 +103,5 @@ private:
     QPointer<InfoJob> m_job;
     QString m_errorText;
     PackageInfo m_info;
-    QPointer<InstallQueue> m_installQueue;
+    QPointer<TaskQueue> m_taskQueue;
 };

@@ -1,4 +1,4 @@
-#include "installqueue.h"
+#include "taskqueue.h"
 
 #include <KLocalizedString>
 
@@ -9,45 +9,63 @@
 
 using namespace Qt::StringLiterals;
 
-InstallQueue::InstallQueue(QObject *parent)
-    : InstallQueue({u"/usr/bin/pkexec"_s, u"/usr/bin/zum"_s}, parent)
+namespace
+{
+
+// The sentence for action failing on the package called name, with zum's
+// error after it if there's one.
+QString failedText(TaskQueue::Action action, const QString &name, const QString &zumError)
+{
+    if (action == TaskQueue::Install) {
+        return zumError.isEmpty() ? i18nc("@info", "%1 couldn't be installed.", name)
+                                  : i18nc("@info, %2 is zum's error", "%1 couldn't be installed: %2", name, zumError);
+    }
+    return zumError.isEmpty() ? i18nc("@info", "%1 couldn't be uninstalled.", name)
+                              : i18nc("@info, %2 is zum's error", "%1 couldn't be uninstalled: %2", name, zumError);
+}
+
+}
+
+TaskQueue::TaskQueue(QObject *parent)
+    : TaskQueue({u"/usr/bin/pkexec"_s, u"/usr/bin/zum"_s}, parent)
 {
 }
 
-InstallQueue::InstallQueue(const QStringList &zumCommand, QObject *parent)
+TaskQueue::TaskQueue(const QStringList &zumCommand, QObject *parent)
     : QAbstractListModel(parent)
     , m_zumCommand(zumCommand)
 {
 }
 
-InstallQueue::~InstallQueue()
+TaskQueue::~TaskQueue()
 {
-    // Zum quits only once its install ends (Main.qml); if it ends otherwise,
-    // the install still goes on (Atomicity). Its zum runs as root: it can't
-    // be stopped from here, and QProcess's destructor would try, then wait
-    // for it, up to 30 s. Left, never deleted, it finishes the install;
-    // what it writes then is lost (zum install --format=json survives that).
+    // Zum quits only once its task ends (Main.qml); if it ends otherwise,
+    // the task still goes on (Atomicity). Its zum runs as root: it can't be
+    // stopped from here, and QProcess's destructor would try, then wait for
+    // it, up to 30 s. Left, never deleted, it finishes the task; what it
+    // writes then is lost (zum install and zum uninstall --format=json
+    // survive that).
     if (m_zum) {
         m_zum->setParent(nullptr);
     }
 }
 
-void InstallQueue::enqueue(const QString &source, const QString &packageId, const QString &name)
+void TaskQueue::enqueue(TaskQueue::Action action, const QString &source, const QString &packageId, const QString &name)
 {
     if (rowOf(source, packageId) >= 0) {
         return;
     }
     beginInsertRows({}, m_entries.size(), m_entries.size());
-    m_entries.append({.source = source, .packageId = packageId, .name = name, .isInstalling = false, .percent = -1});
+    m_entries.append({.action = action, .source = source, .packageId = packageId, .name = name, .isRunning = false, .percent = -1});
     endInsertRows();
     Q_EMIT countChanged();
     Q_EMIT packageChanged(source, packageId);
     startNext();
 }
 
-void InstallQueue::clearWaiting()
+void TaskQueue::clearWaiting()
 {
-    // The one installing, while there's one, is the first.
+    // The one running, while there's one, is the first.
     const int firstWaiting = m_zum ? 1 : 0;
     if (m_entries.size() <= firstWaiting) {
         return;
@@ -62,18 +80,18 @@ void InstallQueue::clearWaiting()
     }
 }
 
-bool InstallQueue::contains(const QString &source, const QString &packageId) const
+bool TaskQueue::contains(const QString &source, const QString &packageId) const
 {
     return rowOf(source, packageId) >= 0;
 }
 
-int InstallQueue::percent(const QString &source, const QString &packageId) const
+int TaskQueue::percent(const QString &source, const QString &packageId) const
 {
     const int row = rowOf(source, packageId);
     return row < 0 ? -1 : m_entries.at(row).percent;
 }
 
-int InstallQueue::rowOf(const QString &source, const QString &packageId) const
+int TaskQueue::rowOf(const QString &source, const QString &packageId) const
 {
     for (int row = 0; row < m_entries.size(); ++row) {
         if (m_entries.at(row).source == source && m_entries.at(row).packageId == packageId) {
@@ -83,42 +101,44 @@ int InstallQueue::rowOf(const QString &source, const QString &packageId) const
     return -1;
 }
 
-void InstallQueue::startNext()
+void TaskQueue::startNext()
 {
     if (m_zum || m_entries.isEmpty()) {
         return;
     }
     Entry &entry = m_entries.first();
-    entry.isInstalling = true;
-    Q_EMIT dataChanged(index(0), index(0), {IsInstallingRole});
+    entry.isRunning = true;
+    Q_EMIT dataChanged(index(0), index(0), {IsRunningRole});
     Q_EMIT packageChanged(entry.source, entry.packageId);
 
     m_hasResult = false;
     m_resultError.clear();
     m_hasFailedToStart = false;
     m_zum = new QProcess(this);
-    connect(m_zum, &QProcess::readyReadStandardOutput, this, &InstallQueue::readResultLines);
-    connect(m_zum, &QProcess::finished, this, &InstallQueue::finishInstall);
+    connect(m_zum, &QProcess::readyReadStandardOutput, this, &TaskQueue::readResultLines);
+    connect(m_zum, &QProcess::finished, this, &TaskQueue::finishTask);
     connect(m_zum, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         // Otherwise finished follows.
         if (error == QProcess::FailedToStart) {
             m_hasFailedToStart = true;
-            finishInstall(-1, QProcess::CrashExit);
+            finishTask(-1, QProcess::CrashExit);
         }
     });
     // A session of its own, as Command's: the signals of the terminal Zum
-    // was started from (Ctrl+C, closing it) don't reach it, so the install
+    // was started from (Ctrl+C, closing it) don't reach it, so the task
     // goes on to its end.
     m_zum->setChildProcessModifier([] {
         setsid();
     });
+    const QString zumCommand = entry.action == Install ? u"install"_s : u"uninstall"_s;
     m_zum->start(m_zumCommand.first(),
                  m_zumCommand.mid(1)
-                     + QStringList{u"install"_s, u"--yes"_s, u"--format=json"_s, u"--"_s + entry.source, u"--"_s, entry.packageId});
+                     + QStringList{zumCommand, u"--yes"_s, u"--format=json"_s, u"--"_s + entry.source, u"--"_s, entry.packageId});
 }
 
-void InstallQueue::readResultLines()
+void TaskQueue::readResultLines()
 {
+    const QString resultKey = m_entries.first().action == Install ? u"installed_at"_s : u"uninstalled_at"_s;
     while (m_zum->canReadLine()) {
         const QJsonObject line = QJsonDocument::fromJson(m_zum->readLine()).object();
         if (line.contains(u"percent"_s)) {
@@ -129,18 +149,18 @@ void InstallQueue::readResultLines()
                 Q_EMIT dataChanged(index(0), index(0), {PercentRole});
                 Q_EMIT packageChanged(entry.source, entry.packageId);
             }
-        } else if (line.contains(u"installed_at"_s)) {
+        } else if (line.contains(resultKey)) {
             m_hasResult = true;
             m_resultError = line.value(u"error"_s).toString();
         }
     }
 }
 
-void InstallQueue::finishInstall(int exitCode, QProcess::ExitStatus exitStatus)
+void TaskQueue::finishTask(int exitCode, QProcess::ExitStatus exitStatus)
 {
     readResultLines();
-    const bool isInstalled = m_hasResult && m_resultError.isEmpty();
-    const QString errorText = isInstalled ? QString() : failureText(exitCode, exitStatus);
+    const bool hasSucceeded = m_hasResult && m_resultError.isEmpty();
+    const QString errorText = hasSucceeded ? QString() : failureText(exitCode, exitStatus);
     m_zum->deleteLater();
     m_zum.clear();
 
@@ -148,8 +168,10 @@ void InstallQueue::finishInstall(int exitCode, QProcess::ExitStatus exitStatus)
     const Entry entry = m_entries.takeFirst();
     endRemoveRows();
     Q_EMIT countChanged();
-    if (isInstalled) {
+    if (hasSucceeded && entry.action == Install) {
         Q_EMIT installed(entry.source, entry.packageId);
+    } else if (hasSucceeded) {
+        Q_EMIT uninstalled(entry.source, entry.packageId);
     } else if (!errorText.isEmpty()) {
         Q_EMIT failed(errorText);
     }
@@ -157,37 +179,39 @@ void InstallQueue::finishInstall(int exitCode, QProcess::ExitStatus exitStatus)
     startNext();
 }
 
-QString InstallQueue::failureText(int exitCode, QProcess::ExitStatus exitStatus) const
+QString TaskQueue::failureText(int exitCode, QProcess::ExitStatus exitStatus) const
 {
-    const QString name = m_entries.first().name;
-    // The install itself failed: its error only says so (the why is in
-    // zum's log, the journal).
+    const Entry &entry = m_entries.first();
+    // The task itself failed: its error only says so (the why is in zum's
+    // log, the journal).
     if (m_hasResult || m_hasFailedToStart || exitStatus != QProcess::NormalExit) {
-        return i18nc("@info", "%1 couldn't be installed.", name);
+        return failedText(entry.action, entry.name, {});
     }
     // pkexec: its dialog was dismissed (126), or not allowed (127): not an administrator (zum.rules).
     if (exitCode == 126) {
         return {};
     }
     if (exitCode == 127) {
-        return i18nc("@info", "%1 couldn't be installed: only administrators can install apps and terminal tools.", name);
+        return entry.action == Install
+            ? i18nc("@info", "%1 couldn't be installed: only administrators can install apps and terminal tools.", entry.name)
+            : i18nc("@info", "%1 couldn't be uninstalled: only administrators can uninstall apps and terminal tools.", entry.name);
     }
-    // zum failed before installing: "zum: <why>", its last line of that kind.
+    // zum failed before its task: "zum: <why>", its last line of that kind.
     const QStringList lines = QString::fromUtf8(m_zum->readAllStandardError()).split(u'\n');
     for (auto line = lines.crbegin(); line != lines.crend(); ++line) {
         if (line->startsWith(u"zum: "_s)) {
-            return i18nc("@info, %2 is zum's error", "%1 couldn't be installed: %2", name, line->mid(5));
+            return failedText(entry.action, entry.name, line->mid(5));
         }
     }
-    return i18nc("@info", "%1 couldn't be installed.", name);
+    return failedText(entry.action, entry.name, {});
 }
 
-int InstallQueue::rowCount(const QModelIndex &parent) const
+int TaskQueue::rowCount(const QModelIndex &parent) const
 {
     return parent.isValid() ? 0 : m_entries.size();
 }
 
-QVariant InstallQueue::data(const QModelIndex &index, int role) const
+QVariant TaskQueue::data(const QModelIndex &index, int role) const
 {
     if (!checkIndex(index, CheckIndexOption::IndexIsValid)) {
         return {};
@@ -200,21 +224,24 @@ QVariant InstallQueue::data(const QModelIndex &index, int role) const
         return entry.packageId;
     case NameRole:
         return entry.name;
-    case IsInstallingRole:
-        return entry.isInstalling;
+    case ActionRole:
+        return int(entry.action);
+    case IsRunningRole:
+        return entry.isRunning;
     case PercentRole:
         return entry.percent;
     }
     return {};
 }
 
-QHash<int, QByteArray> InstallQueue::roleNames() const
+QHash<int, QByteArray> TaskQueue::roleNames() const
 {
     return {
         {SourceRole, "source"},
         {PackageIdRole, "packageId"},
         {NameRole, "name"},
-        {IsInstallingRole, "isInstalling"},
+        {ActionRole, "action"},
+        {IsRunningRole, "isRunning"},
         {PercentRole, "percent"},
     };
 }

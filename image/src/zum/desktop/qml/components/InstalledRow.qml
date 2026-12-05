@@ -1,6 +1,9 @@
 // A row of what's installed (InstalledPage.qml): the icon, the name, its kind
-// and version, and Uninstall (no function yet). As wide as it's made, its
-// content no wider than maximumContentWidth, centered (ContentPage.qml).
+// and version, and Uninstall, which asks for it (uninstallRequested); while
+// its uninstall is queued (isQueued), a progress bar as wide as Uninstall in
+// its place, indeterminate until the uninstall says its percent. As wide as
+// it's made, its content no wider than maximumContentWidth, centered
+// (ContentPage.qml).
 // Its texts come from the package: shown as plain text. Clicking it emits
 // clicked(): the page opens the package. As a skeleton (isSkeleton), while
 // what's installed loads, a Skeleton.qml for each of its parts, where they'd
@@ -20,12 +23,17 @@ Item {
     required property string version
     required property string iconSource
     required property real maximumContentWidth
+    // Its uninstall is waiting or running (TaskQueue).
+    required property bool isQueued
+    // 0 to 100; -1 while it's unknown.
+    required property int taskPercent
     property bool isSkeleton: false
 
     readonly property string kindText: SourceInfo.isTerminalTool(row.source) ? KI18n.i18nc("@info kind of package", "Terminal tool")
                                                                               : KI18n.i18nc("@info kind of package", "App")
 
     signal clicked()
+    signal uninstallRequested()
 
     implicitHeight: rowDelegate.implicitHeight
 
@@ -105,12 +113,23 @@ Item {
                 }
             }
 
-            // No function yet. Its skeleton as big as it is.
+            // Its skeleton and its progress bar as big as it is.
             QQC2.Button {
                 id: removeButton
                 objectName: "remove"
-                visible: !row.isSkeleton
+                visible: !row.isSkeleton && !row.isQueued
                 text: KI18n.i18nc("@action:button", "Uninstall")
+                onClicked: row.uninstallRequested()
+            }
+
+            QQC2.ProgressBar {
+                objectName: "removeProgress"
+                Layout.preferredWidth: removeButton.implicitWidth
+                visible: !row.isSkeleton && row.isQueued
+                from: 0
+                to: 100
+                indeterminate: row.taskPercent < 0
+                value: Math.max(0, row.taskPercent)
             }
 
             Skeleton {

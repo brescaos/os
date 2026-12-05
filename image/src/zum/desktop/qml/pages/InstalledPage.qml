@@ -2,7 +2,9 @@
 // (InstalledModel), filtered by what's typed in the search field and by the
 // kind chosen in the list beside it, both at the top of the list. Each row
 // an InstalledRow.qml; clicking it opens the package's page (Main.qml's
-// openPackage()). While nothing has loaded, five skeleton rows below the
+// openPackage()). Its Uninstall asks first (Main.qml's confirmUninstall());
+// while that's queued the row shows its progress, and once uninstalled it
+// leaves the list (InstalledModel follows TaskQueue). While nothing has loaded, five skeleton rows below the
 // header. Its title comes from its entry in the sidebar (Main.qml).
 pragma ComponentBehavior: Bound
 
@@ -21,6 +23,7 @@ ContentPage {
 
         model: InstalledModel {
             id: installed
+            taskQueue: TaskQueue
         }
 
         // The search field and the kind's list, the errors of the sources that
@@ -99,6 +102,7 @@ ContentPage {
                 description: row.description,
                 iconSource: row.iconSource,
             })
+            onUninstallRequested: applicationWindow().confirmUninstall(row.source, row.packageId, row.name)
         }
 
         footer: Column {
@@ -115,6 +119,8 @@ ContentPage {
                     name: ""
                     version: ""
                     iconSource: ""
+                    isQueued: false
+                    taskPercent: -1
                 }
             }
         }

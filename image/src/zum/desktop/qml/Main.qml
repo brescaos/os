@@ -1,9 +1,10 @@
 // zum-desktop's window: the sidebar (the search field, the sections and the
 // categories) and the page of the entry chosen, or the one opened from it (a
 // package's), one at a time, with a back button; the page shown gives the
-// window its title. An install that fails shows why in a passive
-// notification; closing or quitting while there are installs (InstallQueue)
-// asks first, then waits for the one installing.
+// window its title. An install or uninstall that fails shows why in a
+// passive notification; Uninstall asks first (confirmUninstall()); closing
+// or quitting while there are tasks (TaskQueue) asks first, then waits for
+// the one running.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -34,8 +35,8 @@ Kirigami.ApplicationWindow {
         { name: "terminal-tools", text: KI18n.i18nc("@action:inmenu", "Terminal Tools"), icon: "utilities-terminal-symbolic", page: "pages/CategoryPage.qml" },
     ]
     property var currentEntry: sections[0]
-    // The user chose to quit once the install in progress ends
-    // (quitDialog); false again if they choose not to (finishingDialog).
+    // The user chose to quit once the task in progress ends (quitDialog);
+    // false again if they choose not to (finishingDialog).
     property bool isQuitting: false
 
     // Shows the page of entry, titled as it, in place of the current one.
@@ -53,6 +54,16 @@ Kirigami.ApplicationWindow {
     // (PackagePage.qml), as a card or a list shows them.
     function openPackage(package) {
         pageStack.push(Qt.resolvedUrl(SourceInfo.isTerminalTool(package.source) ? "pages/ToolPage.qml" : "pages/AppPage.qml"), package);
+    }
+
+    // Asks whether to uninstall the package (a package's page's Uninstall,
+    // and the Installed page's), and queues its uninstall (TaskQueue) if
+    // the user says so.
+    function confirmUninstall(source, packageId, name) {
+        uninstallDialog.source = source;
+        uninstallDialog.packageId = packageId;
+        uninstallDialog.name = name;
+        uninstallDialog.open();
     }
 
     // One entry of the sidebar, highlighted in the accent color while it's shown.
@@ -84,9 +95,9 @@ Kirigami.ApplicationWindow {
     Component.onCompleted: open(currentEntry)
 
     // Every way to quit closes the window first (File > Quit's Qt.quit()
-    // too, and the session's logout): with installs, it asks, and waits.
+    // too, and the session's logout): with tasks, it asks, and waits.
     onClosing: close => {
-        if (InstallQueue.count === 0) {
+        if (TaskQueue.count === 0) {
             return;
         }
         close.accepted = false;
@@ -96,38 +107,73 @@ Kirigami.ApplicationWindow {
     }
 
     Connections {
-        target: InstallQueue
+        target: TaskQueue
 
         function onFailed(errorText: string) {
             root.showPassiveNotification(errorText, "long");
         }
 
         function onCountChanged() {
-            if (root.isQuitting && InstallQueue.count === 0) {
+            if (root.isQuitting && TaskQueue.count === 0) {
                 Qt.quit();
             }
         }
     }
 
-    // An install that started always ends (InstallQueue): quitting removes
-    // those waiting and waits for it.
+    // Uninstall's question (confirmUninstall()), as the command line's
+    // [y/N]. A Kirigami.Dialog, whose title is plain text (PromptDialog's
+    // isn't): the name comes from the package's source.
+    Kirigami.Dialog {
+        id: uninstallDialog
+
+        property string source
+        property string packageId
+        property string name
+
+        objectName: "uninstallDialog"
+        title: KI18n.i18nc("@title:window, %1 is a package's name", "Uninstall %1?", uninstallDialog.name)
+        padding: Kirigami.Units.largeSpacing
+        preferredWidth: Kirigami.Units.gridUnit * 20
+        standardButtons: Kirigami.Dialog.Cancel
+        customFooterActions: [
+            Kirigami.Action {
+                icon.name: "edit-delete"
+                text: KI18n.i18nc("@action:button", "Uninstall")
+                onTriggered: {
+                    TaskQueue.enqueue(TaskQueue.Uninstall, uninstallDialog.source, uninstallDialog.packageId, uninstallDialog.name);
+                    uninstallDialog.close();
+                }
+            }
+        ]
+
+        ColumnLayout {
+            QQC2.Label {
+                Layout.fillWidth: true
+                text: KI18n.i18nc("@info", "It's removed for every user of this computer. What it keeps in each user's home stays.")
+                wrapMode: Text.Wrap
+            }
+        }
+    }
+
+    // An install or uninstall that started always ends (TaskQueue): quitting
+    // removes those waiting and waits for it.
     Kirigami.PromptDialog {
         id: quitDialog
 
         objectName: "quitDialog"
         title: KI18n.i18nc("@title:window", "Quit Zum?")
-        subtitle: KI18n.i18nc("@info", "Zum quits once what it's installing now is installed. Those waiting are removed from the queue.")
+        subtitle: KI18n.i18nc("@info", "Zum quits once it finishes what it's installing or uninstalling now. Those waiting are removed from the queue.")
         standardButtons: Kirigami.Dialog.Cancel
         customFooterActions: [
             Kirigami.Action {
                 icon.name: "application-exit"
-                text: KI18n.i18nc("@action:button", "Quit When Installed")
+                text: KI18n.i18nc("@action:button", "Quit When Done")
                 onTriggered: {
-                    InstallQueue.clearWaiting();
+                    TaskQueue.clearWaiting();
                     root.isQuitting = true;
                     quitDialog.close();
                     // It may have ended meanwhile.
-                    if (InstallQueue.count === 0) {
+                    if (TaskQueue.count === 0) {
                         Qt.quit();
                     } else {
                         finishingDialog.open();
@@ -137,13 +183,14 @@ Kirigami.ApplicationWindow {
         ]
     }
 
-    // While quitting waits for the install in progress (InstallQueue's only
-    // row then): its name and progress. Closing it doesn't quit.
+    // While quitting waits for the task in progress (TaskQueue's only row
+    // then): what it does to which package, and its progress. Closing it
+    // doesn't quit.
     Kirigami.Dialog {
         id: finishingDialog
 
         objectName: "finishingDialog"
-        title: KI18n.i18nc("@title:window", "Quitting After the Install")
+        title: KI18n.i18nc("@title:window", "Quitting When Done")
         padding: Kirigami.Units.largeSpacing
         preferredWidth: Kirigami.Units.gridUnit * 20
         standardButtons: Kirigami.Dialog.NoButton
@@ -161,15 +208,16 @@ Kirigami.ApplicationWindow {
 
             QQC2.Label {
                 Layout.fillWidth: true
-                text: KI18n.i18nc("@info", "Zum quits once this is installed.")
+                text: KI18n.i18nc("@info", "Zum quits once this is done.")
                 wrapMode: Text.Wrap
             }
 
             Repeater {
-                model: InstallQueue
+                model: TaskQueue
                 delegate: ColumnLayout {
-                    id: install
+                    id: task
 
+                    required property int action
                     required property string name
                     required property int percent
 
@@ -178,7 +226,8 @@ Kirigami.ApplicationWindow {
 
                     QQC2.Label {
                         Layout.fillWidth: true
-                        text: install.name
+                        text: task.action === TaskQueue.Install ? KI18n.i18nc("@info, %1 is a package's name", "Installing %1", task.name)
+                                                                : KI18n.i18nc("@info, %1 is a package's name", "Uninstalling %1", task.name)
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                     }
@@ -187,8 +236,8 @@ Kirigami.ApplicationWindow {
                         Layout.fillWidth: true
                         from: 0
                         to: 100
-                        indeterminate: install.percent < 0
-                        value: Math.max(0, install.percent)
+                        indeterminate: task.percent < 0
+                        value: Math.max(0, task.percent)
                     }
                 }
             }

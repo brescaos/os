@@ -1,7 +1,9 @@
 // A package's actions: a skeleton while it isn't known whether it's installed,
-// then Install if it isn't, Uninstall if it is; while it's queued, a progress
-// bar in Install's place, indeterminate until it has a percent.
+// then Install if it isn't, Uninstall if it is; each asks for its task, and
+// while that's queued a progress bar takes the button's place, indeterminate
+// until it has a percent.
 import QtQuick
+import QtQuick.Layouts
 import QtTest
 import com.brescaos.zum
 
@@ -25,12 +27,12 @@ TestCase {
         SignalSpy {}
     }
 
-    function createActions(isLoading, isInstalled, isQueued = false, installPercent = -1) {
+    function createActions(isLoading, isInstalled, isQueued = false, taskPercent = -1) {
         const actions = createTemporaryObject(actionsComponent, testCase, {
             isLoading: isLoading,
             isInstalled: isInstalled,
             isQueued: isQueued,
-            installPercent: installPercent,
+            taskPercent: taskPercent,
         });
         verify(actions, "PackageActions.qml didn't load");
         return actions;
@@ -41,7 +43,7 @@ TestCase {
         verify(findChild(actions, "actionsSkeleton").visible);
         verify(!findChild(actions, "install").visible);
         verify(!findChild(actions, "uninstall").visible);
-        verify(!findChild(actions, "installProgress").visible);
+        verify(!findChild(actions, "taskProgress").visible);
     }
 
     function test_notInstalledInstall() {
@@ -49,7 +51,7 @@ TestCase {
         verify(findChild(actions, "install").visible);
         verify(!findChild(actions, "uninstall").visible);
         verify(!findChild(actions, "actionsSkeleton").visible);
-        verify(!findChild(actions, "installProgress").visible);
+        verify(!findChild(actions, "taskProgress").visible);
     }
 
     function test_installedUninstall() {
@@ -57,14 +59,15 @@ TestCase {
         verify(findChild(actions, "uninstall").visible);
         verify(!findChild(actions, "install").visible);
         verify(!findChild(actions, "actionsSkeleton").visible);
-        verify(!findChild(actions, "installProgress").visible);
+        verify(!findChild(actions, "taskProgress").visible);
     }
 
     function test_queuedIndeterminate() {
         const actions = createActions(false, false, true, -1);
-        const progress = findChild(actions, "installProgress");
+        const progress = findChild(actions, "taskProgress");
         verify(progress.visible);
         verify(progress.indeterminate);
+        compare(progress.Layout.preferredWidth, findChild(actions, "install").implicitWidth);
         verify(!findChild(actions, "install").visible);
         verify(!findChild(actions, "uninstall").visible);
         verify(!findChild(actions, "actionsSkeleton").visible);
@@ -72,7 +75,7 @@ TestCase {
 
     function test_installingItsPercent() {
         const actions = createActions(false, false, true, 40);
-        const progress = findChild(actions, "installProgress");
+        const progress = findChild(actions, "taskProgress");
         verify(progress.visible);
         verify(!progress.indeterminate);
         compare(progress.value, 40);
@@ -80,7 +83,7 @@ TestCase {
 
     function test_queuedWhileLoading() {
         const actions = createActions(true, false, true, -1);
-        verify(findChild(actions, "installProgress").visible);
+        verify(findChild(actions, "taskProgress").visible);
         verify(!findChild(actions, "actionsSkeleton").visible);
     }
 
@@ -88,6 +91,24 @@ TestCase {
         const actions = createActions(false, false);
         const spy = createTemporaryObject(spyComponent, testCase, { target: actions, signalName: "installRequested" });
         mouseClick(findChild(actions, "install"));
+        compare(spy.count, 1);
+    }
+
+    function test_queuedToUninstall() {
+        const actions = createActions(false, true, true, -1);
+        const progress = findChild(actions, "taskProgress");
+        verify(progress.visible);
+        verify(progress.indeterminate);
+        compare(progress.Layout.preferredWidth, findChild(actions, "uninstall").implicitWidth);
+        verify(!findChild(actions, "install").visible);
+        verify(!findChild(actions, "uninstall").visible);
+        verify(!findChild(actions, "actionsSkeleton").visible);
+    }
+
+    function test_uninstallAsksForIt() {
+        const actions = createActions(false, true);
+        const spy = createTemporaryObject(spyComponent, testCase, { target: actions, signalName: "uninstallRequested" });
+        mouseClick(findChild(actions, "uninstall"));
         compare(spy.count, 1);
     }
 }

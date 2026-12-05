@@ -56,6 +56,9 @@ Command *Command::asUser(const QString &program, const QStringList &arguments, Q
     QProcessEnvironment environment = fixedEnvironment();
     environment.insert(u"HOME"_s, home);
     command->m_process.setProcessEnvironment(environment);
+    // Not zum's working folder: pkexec starts zum in root's home, which the
+    // user can't read, and Homebrew refuses to run there.
+    command->m_process.setWorkingDirectory(home);
     command->m_process.setProcessChannelMode(QProcess::SeparateChannels);
     return command;
 }

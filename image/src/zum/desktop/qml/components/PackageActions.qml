@@ -1,9 +1,9 @@
 // A package's actions, at the right of its name on its page (PackagePage.qml):
 // once it's known whether it's installed, Install if it isn't, Uninstall if
-// it is (no function yet); until then, a Skeleton.qml as big as Install.
-// Install asks for it (installRequested); while it's queued, waiting or
-// installing, a progress bar as wide as Install takes its place,
-// indeterminate until the install says its percent.
+// it is; until then, a Skeleton.qml as big as Install. Each asks for its
+// task (installRequested, uninstallRequested); while the task is queued,
+// waiting or running, a progress bar as wide as the button it replaces
+// takes its place, indeterminate until the task says its percent.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -15,12 +15,13 @@ RowLayout {
 
     required property bool isLoading
     required property bool isInstalled
-    // Waiting to be installed, or installing (InstallQueue).
+    // Its install or uninstall is waiting or running (TaskQueue).
     required property bool isQueued
     // 0 to 100; -1 while it's unknown.
-    required property int installPercent
+    required property int taskPercent
 
     signal installRequested()
+    signal uninstallRequested()
 
     objectName: "actions"
     spacing: Kirigami.Units.smallSpacing
@@ -36,19 +37,22 @@ RowLayout {
     }
 
     QQC2.Button {
+        id: uninstallButton
         objectName: "uninstall"
         visible: !actions.isLoading && actions.isInstalled && !actions.isQueued
         text: KI18n.i18nc("@action:button", "Uninstall")
+        onClicked: actions.uninstallRequested()
     }
 
+    // Installed, its task is an uninstall: Uninstall's place.
     QQC2.ProgressBar {
-        objectName: "installProgress"
-        Layout.preferredWidth: installButton.implicitWidth
+        objectName: "taskProgress"
+        Layout.preferredWidth: actions.isInstalled ? uninstallButton.implicitWidth : installButton.implicitWidth
         visible: actions.isQueued
         from: 0
         to: 100
-        indeterminate: actions.installPercent < 0
-        value: Math.max(0, actions.installPercent)
+        indeterminate: actions.taskPercent < 0
+        value: Math.max(0, actions.taskPercent)
     }
 
     Skeleton {

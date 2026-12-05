@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Fake pkexec, for zum-desktop's InstallQueue: plays the zum it runs,
-# "pkexec /usr/bin/zum install --yes --format=json --<source> -- <id>", by
-# the id: dismissed (polkit's dialog dismissed), unauthorized (no
-# administrator's password), missing (zum fails before installing), broken
-# (the install fails); any other is installed, with two percents.
+# Fake pkexec, for zum-desktop's TaskQueue: plays the zum it runs,
+# "pkexec /usr/bin/zum install|uninstall --yes --format=json --<source> --
+# <id>", by the id: dismissed (polkit's dialog dismissed), unauthorized (no
+# administrator's password), missing (zum fails before its task), broken
+# (the task fails); any other is installed or uninstalled, with two
+# percents.
 set -euo pipefail
 # shellcheck source=SCRIPTDIR/common.sh
 . "$(dirname "$0")/common.sh"
@@ -11,6 +12,7 @@ record "$@"
 # Its session (/proc's sixth field), for the test that it has its own.
 read -r _ _ _ _ _ session _ <"/proc/$$/stat"
 echo "$session" >"$fakes/pkexec.session"
+zum_command=$2
 id=${!#}
 package_source=${5#--}
 if [[ $id == dismissed ]]; then
@@ -24,13 +26,22 @@ elif [[ $id == missing ]]; then
     echo "zum: nothing is called missing." >&2
     exit 1
 fi
-echo '{"phase":"installing"}'
+# The phase and the result's time key of zum install --format=json, or of
+# zum uninstall's.
+if [[ $zum_command == install ]]; then
+    phase=installing
+    time_key=installed_at
+else
+    phase=uninstalling
+    time_key=uninstalled_at
+fi
+printf '{"phase":"%s"}\n' "$phase"
 if [[ $id == broken ]]; then
-    printf '{"error":"%s couldn'\''t be installed.","id":"%s","installed_at":"2026-12-05T10:00:00Z","name":"%s","source":"%s"}\n' \
-        "$id" "$id" "$id" "$package_source"
+    printf '{"error":"%s failed.","id":"%s","%s":"2026-12-05T10:00:00Z","name":"%s","source":"%s"}\n' \
+        "$id" "$id" "$time_key" "$id" "$package_source"
     exit 1
 fi
-echo '{"percent":40,"phase":"installing"}'
-echo '{"percent":100,"phase":"installing"}'
-printf '{"already_installed":false,"id":"%s","installed_at":"2026-12-05T10:00:00Z","name":"%s","source":"%s"}\n' \
-    "$id" "$id" "$package_source"
+printf '{"percent":40,"phase":"%s"}\n' "$phase"
+printf '{"percent":100,"phase":"%s"}\n' "$phase"
+printf '{"id":"%s","%s":"2026-12-05T10:00:00Z","name":"%s","source":"%s"}\n' \
+    "$id" "$time_key" "$id" "$package_source"

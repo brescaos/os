@@ -1,7 +1,7 @@
 // A package's page's details: its job runs while the event loop does, then
 // what it found is theirs, or its error; a homepage only if it's the web's,
 // and screenshots only if they're Flathub's; whether its package is queued
-// to install, and its percent, with a fake pkexec.
+// to install or uninstall, and its percent, with a fake pkexec.
 #include "../../../desktop/models/packagedetails.h"
 
 #include <QDir>
@@ -78,12 +78,12 @@ class PackageDetailsTest : public QObject
     }
 
     // The package of the fake pkexec's queue, whose details follow it.
-    void setUpKate(PackageDetails &details, InstallQueue &queue)
+    void setUpKate(PackageDetails &details, TaskQueue &queue)
     {
         details.setProperty("source", u"flatpak"_s);
         details.setProperty("packageId", u"org.kde.kate"_s);
         details.setProperty("name", u"Kate"_s);
-        details.setInstallQueue(&queue);
+        details.setTaskQueue(&queue);
     }
 
 private Q_SLOTS:
@@ -172,19 +172,19 @@ private Q_SLOTS:
 
     void testFollowsItsInstall()
     {
-        InstallQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
         PackageDetails details;
         setUpKate(details, queue);
         QList<int> percents;
         QList<bool> queued;
-        connect(&details, &PackageDetails::installStateChanged, this, [&] {
-            percents << details.installPercent();
+        connect(&details, &PackageDetails::taskStateChanged, this, [&] {
+            percents << details.taskPercent();
             queued << details.isQueued();
         });
         QSignalSpy infoChanged(&details, &PackageDetails::infoChanged);
         QVERIFY(!details.isQueued());
 
-        queue.enqueue(u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s);
+        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s);
         QVERIFY(details.isQueued());
         QVERIFY(infoChanged.wait(10000));
         QTRY_VERIFY_WITH_TIMEOUT(!details.isQueued(), 10000);
@@ -192,22 +192,50 @@ private Q_SLOTS:
         QCOMPARE(percents, (QList<int>{-1, -1, 40, 100, -1}));
         QCOMPARE(queued, (QList<bool>{true, true, true, true, false}));
         QVERIFY(details.isInstalled());
-        QCOMPARE(details.installPercent(), -1);
+        QCOMPARE(details.taskPercent(), -1);
     }
 
-    void testIgnoresOtherPackagesInstalls()
+    void testFollowsItsUninstall()
     {
-        InstallQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        PackageDetails details;
+        details.setProperty("source", u"brew"_s);
+        details.setProperty("packageId", u"git"_s);
+        details.setProperty("name", u"git"_s);
+        details.setTaskQueue(&queue);
+        QSignalSpy infoChanged(&details, &PackageDetails::infoChanged);
+        details.load(new FakeInfoJob(gitInfo({})));
+        QVERIFY(infoChanged.wait());
+        QVERIFY(details.isInstalled());
+        QList<int> percents;
+        connect(&details, &PackageDetails::taskStateChanged, this, [&] {
+            percents << details.taskPercent();
+        });
+
+        queue.enqueue(TaskQueue::Uninstall, u"brew"_s, u"git"_s, u"git"_s);
+        QVERIFY(details.isQueued());
+        QVERIFY(infoChanged.wait(10000));
+        QTRY_VERIFY_WITH_TIMEOUT(!details.isQueued(), 10000);
+
+        QCOMPARE(percents, (QList<int>{-1, -1, 40, 100, -1}));
+        QVERIFY(!details.isInstalled());
+        QVERIFY(details.installedVersion().isEmpty());
+        QVERIFY(!details.isUpdateAvailable());
+    }
+
+    void testIgnoresOtherPackagesTasks()
+    {
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
         PackageDetails details;
         setUpKate(details, queue);
-        QSignalSpy installStateChanged(&details, &PackageDetails::installStateChanged);
+        QSignalSpy taskStateChanged(&details, &PackageDetails::taskStateChanged);
         QSignalSpy infoChanged(&details, &PackageDetails::infoChanged);
-        QSignalSpy installed(&queue, &InstallQueue::installed);
+        QSignalSpy installed(&queue, &TaskQueue::installed);
 
-        queue.enqueue(u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s);
+        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s);
         QVERIFY(installed.wait(10000));
 
-        QVERIFY(installStateChanged.isEmpty());
+        QVERIFY(taskStateChanged.isEmpty());
         QVERIFY(infoChanged.isEmpty());
         QVERIFY(!details.isInstalled());
     }
@@ -216,7 +244,7 @@ private Q_SLOTS:
     {
         PackageDetails details;
         QVERIFY(!details.isQueued());
-        QCOMPARE(details.installPercent(), -1);
+        QCOMPARE(details.taskPercent(), -1);
     }
 };
 
