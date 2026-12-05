@@ -85,6 +85,7 @@ add_library(zum-cli STATIC
     cli/core/lock.cpp
     cli/core/privileges.cpp
     cli/core/sources.cpp
+    cli/output/installjson.cpp
     cli/output/packageinfoformat.cpp
     cli/output/packagetable.cpp
     cli/output/progress.cpp

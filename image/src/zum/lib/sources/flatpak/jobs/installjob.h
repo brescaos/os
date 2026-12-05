@@ -1,6 +1,7 @@
 // Installs an app of the system's Flatpak remote (flatpak install --system),
 // with the runtimes it needs, as root, which doesn't go through polkit, in a
-// unit of its own. Run as root.
+// unit of its own. Its percent (KJob::percent()) follows the transaction's,
+// from flatpak's progress lines. Run as root.
 #pragma once
 
 #include "../paths.h"

@@ -22,6 +22,7 @@ private:
     std::unique_ptr<QTemporaryDir> m_root;
     Flatpak::Paths m_paths;
     QStringList m_steps;
+    QList<unsigned long> m_percents;
 
     QString fake(const QString &name) const
     {
@@ -58,6 +59,9 @@ private:
         connect(job.get(), &Job::stepFinished, this, [this](const QString &text, bool succeeded) {
             m_steps << (succeeded ? u"✓ "_s : u"✗ "_s) + text;
         });
+        connect(job.get(), &KJob::percentChanged, this, [this](KJob *, unsigned long percent) {
+            m_percents << percent;
+        });
         if (whileRunning) {
             whileRunning(job.get());
         }
@@ -86,6 +90,7 @@ private Q_SLOTS:
             .systemctl = fake(u"systemctl"_s),
         };
         m_steps.clear();
+        m_percents.clear();
     }
 
     void testInstallsItAsRootInAUnit()
@@ -96,11 +101,64 @@ private Q_SLOTS:
         for (const QString &argument : {u"--unit="_s + unit(), u"--pipe"_s, u"--wait"_s, u"--collect"_s, u"--quiet"_s,
                                         u"--property=WorkingDirectory=/"_s, u"--setenv=PATH=/usr/bin:/usr/sbin"_s,
                                         u"--setenv=LANG=C.UTF-8"_s, u"--"_s, m_paths.flatpak, u"install"_s, u"--system"_s,
-                                        u"--noninteractive"_s, u"flathub"_s, u"org.kde.kate"_s}) {
+                                        u"--assumeyes"_s, u"flathub"_s, u"org.kde.kate"_s}) {
             systemdRun += u'[' + argument + u']';
         }
-        QCOMPARE(calls(), (QStringList{systemdRun, u"flatpak[install][--system][--noninteractive][flathub][org.kde.kate]"_s}));
+        QCOMPARE(calls(), (QStringList{systemdRun, u"flatpak[install][--system][--assumeyes][flathub][org.kde.kate]"_s}));
         QCOMPARE(m_steps, QStringList{u"✓ Kate installed"_s});
+    }
+
+    void testFollowsTheTransactionsPercent()
+    {
+        // What flatpak install --system --assumeyes prints off a terminal, with
+        // a partial percent added.
+        writeFile(fake(u"flatpak-install.out"_s),
+                  "Looking for matches…\n"
+                  "\n"
+                  "org.kde.kcalc permissions:\n"
+                  "    ipc fallback-x11    wayland dri\n"
+                  "    file access [1]     dbus access [2]\n"
+                  "\n"
+                  "    [1] xdg-config/kdeglobals:ro\n"
+                  "    [2] com.canonical.AppMenu.Registrar, org.kde.KGlobalSettings,\n"
+                  "        org.kde.kconfig.notify\n"
+                  "\n"
+                  "\n"
+                  " 1.             org.kde.kcalc.Locale    stable  i       flathub < 582.2 kB (partial)\n"
+                  " 2.             org.kde.kcalc   stable  i       flathub < 827.0 kB\n"
+                  "\n"
+                  "\n"
+                  "Installing 1/2…\n"
+                  "Installing 1/2…                        0%  0 bytes/s\n"
+                  "Installing 1/2… ████████████████████ 100%\n"
+                  "Installing 2/2…\n"
+                  "Installing 2/2…                        0%  0 bytes/s\n"
+                  "Installing 2/2… ██████████            50%  412.3 kB/s\n"
+                  "Installing 2/2… ████████████████████ 100%\n"
+                  "Installing 2/2… ████████████████████ 100%\n"
+                  "Installation complete.\n");
+
+        const auto job = runJob();
+        QCOMPARE(job->error(), 0);
+        QCOMPARE(m_percents, (QList<unsigned long>{50, 75, 100}));
+    }
+
+    void testFollowsASingleOperationsPercent()
+    {
+        writeFile(fake(u"flatpak-install.out"_s), "Installing…  42%\nInstalling… 100%\n");
+
+        runJob();
+        QCOMPARE(m_percents, (QList<unsigned long>{42, 100}));
+    }
+
+    void testIgnoresWhatIsntAProgressLine()
+    {
+        writeFile(fake(u"flatpak-install.out"_s),
+                  "Installing 3/2… 10%\nInstalling 0/0… 10%\nInstalling… 101%\n  1. org.kde.Kate  50%\nInstalling 1/2…\nWarning: only 85% of the deltas could be used\n");
+
+        const auto job = runJob();
+        QVERIFY(m_percents.isEmpty());
+        QCOMPARE(job->percent(), 0ul);
     }
 
     void testFailsWhenFlatpakDoes()

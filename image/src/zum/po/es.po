@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 18:59+0000\n"
+"POT-Creation-Date: 2026-12-05 08:17+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -79,6 +79,10 @@ msgid "%1 (%2) is already installed."
 msgstr "%1 (%2) ya está instalado."
 
 #: cli/commands/install.cpp
+msgid "--format=json needs --yes: it can't ask."
+msgstr "--format=json necesita --yes: no puede preguntar."
+
+#: cli/commands/install.cpp
 msgid "Install %1 (%2) with %3? [y/N]"
 msgstr "¿Instalar %1 (%2) con %3? [s/N]"
 
@@ -95,6 +99,10 @@ msgid "Installs it without showing what it is or asking first."
 msgstr "Lo instala sin mostrar qué es ni preguntar antes."
 
 #: cli/commands/install.cpp
+msgid "Output format: text or json."
+msgstr "Formato de salida: text o json."
+
+#: cli/commands/install.cpp
 msgid "Usage: zum install [options] <name>"
 msgstr "Uso: zum install [opciones] <nombre>"
 
@@ -109,6 +117,10 @@ msgid ""
 msgstr ""
 "no hay ningún terminal en el que preguntar: ejecútalo con --yes para "
 "instalarlo sin preguntar."
+
+#: cli/commands/install.cpp
+msgid "unknown format: %1. Formats: json, text"
+msgstr "formato desconocido: %1. Formatos: json, text"
 
 #: cli/commands/search.cpp
 msgid "No results for \"%1\"."

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 18:59+0000\n"
+"POT-Creation-Date: 2026-12-05 08:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -70,6 +70,10 @@ msgid "%1 (%2) is already installed."
 msgstr ""
 
 #: cli/commands/install.cpp
+msgid "--format=json needs --yes: it can't ask."
+msgstr ""
+
+#: cli/commands/install.cpp
 msgid "Install %1 (%2) with %3? [y/N]"
 msgstr ""
 
@@ -84,6 +88,10 @@ msgid "Installs it without showing what it is or asking first."
 msgstr ""
 
 #: cli/commands/install.cpp
+msgid "Output format: text or json."
+msgstr ""
+
+#: cli/commands/install.cpp
 msgid "Usage: zum install [options] <name>"
 msgstr ""
 
@@ -95,6 +103,10 @@ msgstr ""
 msgid ""
 "there's no terminal to ask on: run it with --yes to install it without "
 "asking."
+msgstr ""
+
+#: cli/commands/install.cpp
+msgid "unknown format: %1. Formats: json, text"
 msgstr ""
 
 #: cli/commands/search.cpp

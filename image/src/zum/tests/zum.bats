@@ -112,7 +112,10 @@ completions() {
 
 @test "bash completes every level's commands, sources and options" {
     [[ $(completions 'zum ') == 'info install search source uninstall update --help --version' ]]
-    [[ $(completions 'zum install ') == '--brew --flatpak --yes --help' ]]
+    [[ $(completions 'zum install ') == '--brew --flatpak --yes --format= --help' ]]
+    [[ $(completions 'zum install --format=') == 'json text' ]]
+    [[ $(completions 'zum install --format=j') == 'json' ]]
+    [[ $(completions 'zum install --format ') == 'json text' ]]
     [[ $(completions 'zum uninstall ') == '--brew --flatpak --yes --help' ]]
     [[ $(completions 'zum info ') == '--brew --flatpak --help' ]]
     [[ $(completions 'zum so') == 'source' ]]

@@ -80,6 +80,7 @@ set_tests_properties(argumentstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 ecm_add_test(cli/commands/infotest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME infotest)
 ecm_add_test(cli/output/progresstest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME progresstest)
 set_tests_properties(progresstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
+ecm_add_test(cli/output/installjsontest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME installjsontest)
 ecm_add_test(cli/output/packagetabletest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME clisearchtest)
 ecm_add_test(cli/output/packageinfoformattest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME cliinfotest)
 
@@ -107,7 +108,7 @@ add_zum_test(help ARGUMENTS --help
 add_zum_test(uninstall-help ARGUMENTS uninstall --help
     OUTPUT "^Usage: zum uninstall \\[options\\] <name>\nRemoves an installed package, found by its id or its name.*--brew.*--flatpak.*--yes.*name")
 add_zum_test(install-help ARGUMENTS install --help
-    OUTPUT "^Usage: zum install \\[options\\] <name>\nInstalls a package, found as zum info finds it, with its source\\..*--brew.*--flatpak.*--yes.*name")
+    OUTPUT "^Usage: zum install \\[options\\] <name>\nInstalls a package, found as zum info finds it, with its source\\..*--brew.*--flatpak.*--yes.*--format.*name")
 add_zum_test(info-help ARGUMENTS info --help
     OUTPUT "^Usage: zum info \\[options\\] <id>\nShows what a package is, found by its id or its name.*--brew.*--flatpak.*id")
 add_zum_test(search-help ARGUMENTS search --help
@@ -148,6 +149,10 @@ add_zum_test(info-no-id FAILS ARGUMENTS info OUTPUT "^zum: missing id: what to s
 add_zum_test(info-unexpected-argument FAILS ARGUMENTS info node extra OUTPUT "^zum: unexpected argument: extra\n$")
 add_zum_test(install-no-name FAILS ARGUMENTS install OUTPUT "^zum: missing name: what to install\\.\n$")
 add_zum_test(install-unexpected-argument FAILS ARGUMENTS install node extra OUTPUT "^zum: unexpected argument: extra\n$")
+add_zum_test(install-unknown-format FAILS ARGUMENTS install --format=xml node
+    OUTPUT "^zum: unknown format: xml\\. Formats: json, text\n$")
+add_zum_test(install-json-without-yes FAILS ARGUMENTS install --format=json node
+    OUTPUT "^zum: --format=json needs --yes: it can't ask\\.\n$")
 add_zum_test(uninstall-no-name FAILS ARGUMENTS uninstall OUTPUT "^zum: missing name: what to remove\\.\n$")
 add_zum_test(uninstall-unexpected-argument FAILS ARGUMENTS uninstall node extra OUTPUT "^zum: unexpected argument: extra\n$")
 add_zum_test(update-unexpected-argument FAILS ARGUMENTS update brew OUTPUT "^zum: unexpected argument: brew\n$")

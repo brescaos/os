@@ -6,6 +6,7 @@
 #include "../core/jobrunner.h"
 #include "../core/lock.h"
 #include "../core/privileges.h"
+#include "../output/installjson.h"
 #include "../output/packageinfoformat.h"
 #include "../output/progress.h"
 #include "../output/terminal.h"
@@ -14,6 +15,7 @@
 #include <KLocalizedString>
 
 #include <QCommandLineParser>
+#include <QDateTime>
 
 #include <cstdio>
 #include <memory>
@@ -31,14 +33,31 @@ int runInstall(const QStringList &arguments)
     addSourceOptions(parser);
     const QCommandLineOption yesOption({u"y"_s, u"yes"_s}, i18n("Installs it without showing what it is or asking first."));
     parser.addOption(yesOption);
+    const QCommandLineOption formatOption(
+        u"format"_s,
+        i18n("Output format: text or json."),
+        u"format"_s, u"text"_s);
+    parser.addOption(formatOption);
     parseArguments(parser, arguments, i18n("Usage: zum install [options] <name>"));
     const QString term = takeOnlyArgument(parser, i18n("missing name: what to install."));
+    const QString format = parser.value(formatOption);
+    if (format != u"json"_s && format != u"text"_s) {
+        throw ZumError{i18n("unknown format: %1. Formats: json, text", format)};
+    }
+    const bool isJson = format == u"json"_s;
+    if (isJson && !parser.isSet(yesOption)) {
+        throw ZumError{i18n("--format=json needs --yes: it can't ask.")};
+    }
     // It searches as the user who ran sudo.
     requireUserOrSudo();
     const Package package = findPackage(term, u"zum install"_s, sourcesAskedIn(parser));
     const PackageInfo info = findInfo(package);
     if (info.isInstalled) {
-        std::printf("%s\n", qPrintable(i18n("%1 (%2) is already installed.", package.name, package.id)));
+        if (isJson) {
+            writeInstalled(package, QDateTime::currentDateTimeUtc(), true);
+        } else {
+            std::printf("%s\n", qPrintable(i18n("%1 (%2) is already installed.", package.name, package.id)));
+        }
         return 0;
     }
     if (!parser.isSet(yesOption)) {
@@ -55,14 +74,26 @@ int runInstall(const QStringList &arguments)
     if (geteuid() != 0) {
         // sudo asks for the password; the zum it runs finds the package
         // again by its source and id, and doesn't ask again.
-        runWithSudo({u"install"_s, u"--yes"_s, u"--"_s + package.source, u"--"_s, package.id});
+        runWithSudo({u"install"_s, u"--yes"_s, u"--format="_s + format, u"--"_s + package.source, u"--"_s, package.id});
     }
 
     // After asking: a question left open doesn't keep zum's timer waiting.
     acquireLock();
-    Progress progress;
+    // stdout is the JSON's: the steps go to stderr then.
+    Progress progress(isJson ? stderr : stdout);
     const std::unique_ptr<Job> job = Sources::find(package.source)->createInstallJob(package);
     progress.follow(*job);
-    runJobs({job.get()}, progress);
+    if (!isJson) {
+        runJobs({job.get()}, progress);
+        return 0;
+    }
+    writeInstallProgress(*job);
+    waitForJobs({job.get()});
+    if (job->error() != 0) {
+        writeInstallError(package, QDateTime::currentDateTimeUtc(), job->errorText());
+    } else {
+        writeInstalled(package, QDateTime::currentDateTimeUtc(), false);
+    }
+    throwIfAnyFailed({job.get()}, progress);
     return 0;
 }
