@@ -11,8 +11,8 @@ void requireUser(const QString &error);
 // Throws ZumError with error unless zum runs as root.
 void requireRoot(const QString &error);
 
-// Throws ZumError if zum runs as root without sudo: what installs and removes
-// looks as the user who ran sudo, and root alone has none.
+// Throws ZumError if zum runs as root without sudo or pkexec: what installs
+// and removes looks as the user who ran them, and root alone has none.
 void requireUserOrSudo();
 
 // Runs zum again as root, with arguments (install --yes …), through sudo,

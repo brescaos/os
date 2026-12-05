@@ -1,9 +1,12 @@
 // What a package's page (qml/PackagePage.qml) shows of it: its source, id,
 // name and description, as the card that opens it has them, and, once its
 // source's InfoJob (infojob.h) has run in the background, the rest.
+// Whether it's waiting or installing in the app's InstallQueue, and its
+// percent.
 #pragma once
 
 #include "../../lib/jobs/infojob.h"
+#include "installqueue.h"
 
 #include <QObject>
 #include <QPointer>
@@ -45,6 +48,15 @@ class PackageDetails : public QObject, public QQmlParserStatus
     // them, which tells their server which app is looked at.
     Q_PROPERTY(QList<QUrl> screenshots READ screenshots NOTIFY infoChanged)
 
+    // The queue that installs it: the app's (InstallQueue), set where it's
+    // declared.
+    Q_PROPERTY(InstallQueue *installQueue READ installQueue WRITE setInstallQueue NOTIFY installQueueChanged)
+    // Whether it's waiting in installQueue or installing.
+    Q_PROPERTY(bool isQueued READ isQueued NOTIFY installStateChanged)
+    // Its install's percent, 0 to 100; -1 while it's unknown (InstallQueue's
+    // PercentRole).
+    Q_PROPERTY(int installPercent READ installPercent NOTIFY installStateChanged)
+
 public:
     using QObject::QObject;
     // Cancels the job if it's still running (its page closed).
@@ -62,6 +74,10 @@ public:
     QStringList dependencies() const;
     QString fullDescription() const;
     QList<QUrl> screenshots() const;
+    InstallQueue *installQueue() const;
+    void setInstallQueue(InstallQueue *installQueue);
+    bool isQueued() const;
+    int installPercent() const;
 
     // Runs job, which deletes itself, and shows what it finds:
     // componentComplete() does it with the source's on the system.
@@ -75,6 +91,8 @@ Q_SIGNALS:
     void isLoadingChanged();
     void errorTextChanged();
     void infoChanged();
+    void installQueueChanged();
+    void installStateChanged();
 
 private:
     QString m_source;
@@ -84,4 +102,5 @@ private:
     QPointer<InfoJob> m_job;
     QString m_errorText;
     PackageInfo m_info;
+    QPointer<InstallQueue> m_installQueue;
 };

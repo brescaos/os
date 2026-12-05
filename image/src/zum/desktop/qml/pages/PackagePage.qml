@@ -36,6 +36,7 @@ ContentPage {
         packageId: page.packageId
         name: page.name
         description: page.description
+        installQueue: InstallQueue
     }
 
     // The fields with a value, in order.
@@ -127,6 +128,9 @@ ContentPage {
                         visible: page.details.errorText === ""
                         isLoading: page.details.isLoading
                         isInstalled: page.details.isInstalled
+                        isQueued: page.details.isQueued
+                        installPercent: page.details.installPercent
+                        onInstallRequested: InstallQueue.enqueue(page.source, page.packageId, page.name)
                     }
                 }
 

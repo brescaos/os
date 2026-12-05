@@ -31,6 +31,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION.txt)
 # The library: what zum does, for its command line and, later, its app.
 add_library(zum-core STATIC
     lib/core/command.cpp
+    lib/core/invokinguser.cpp
     lib/core/job.cpp
     lib/core/settings.cpp
     lib/jobs/infojob.cpp
@@ -104,6 +105,8 @@ install(PROGRAMS brew/brew DESTINATION libexec/zum)
 install(FILES brew/homebrew.sh DESTINATION ${KDE_INSTALL_SYSCONFDIR}/profile.d)
 # The packages zum-desktop's Explore page shows.
 install(FILES config/featured.conf DESTINATION ${KDE_INSTALL_DATADIR}/zum)
+# Who installs with zum-desktop (pkexec): only wheel, with their own password.
+install(FILES polkit/zum.rules DESTINATION ${KDE_INSTALL_DATADIR}/polkit-1/rules.d RENAME 50-brescaos-zum.rules)
 install(FILES cli/completion.bash DESTINATION ${KDE_INSTALL_DATADIR}/bash-completion/completions RENAME zum)
 
 # The app, zum-desktop, but its main(): its QML module, compiled in, for its
@@ -121,6 +124,8 @@ qt_add_qml_module(zum-desktop-ui
         desktop/models/featuredmodel.h
         desktop/models/installedmodel.cpp
         desktop/models/installedmodel.h
+        desktop/models/installqueue.cpp
+        desktop/models/installqueue.h
         desktop/models/packagedetails.cpp
         desktop/models/packagedetails.h
         desktop/models/sourceinfo.cpp

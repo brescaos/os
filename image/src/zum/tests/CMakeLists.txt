@@ -6,6 +6,8 @@ set(CMAKE_AUTOMOC ON)
 # How a program runs, with the fakes of systemd-run and systemctl.
 ecm_add_test(lib/core/commandtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME commandtest)
 target_compile_definitions(commandtest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+# Who ran zum as root: sudo's or pkexec's user.
+ecm_add_test(lib/core/invokingusertest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME invokingusertest)
 ecm_add_test(lib/sources/brew/sandboxtest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME sandboxtest)
 # What root checks before touching anything of Homebrew's.
 ecm_add_test(lib/sources/brew/checkstest.cpp LINK_LIBRARIES zum-core Qt6::Test TEST_NAME checkstest)
@@ -201,8 +203,14 @@ set_tests_properties(desktopqmltest PROPERTIES
 ecm_add_test(desktop/models/featuredmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME featuredmodeltest)
 # Its Installed page's model, with fake jobs.
 ecm_add_test(desktop/models/installedmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME installedmodeltest)
-# A package's page's details, with a fake job.
+# A package's page's details, with a fake job and a fake pkexec.
 ecm_add_test(desktop/models/packagedetailstest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME packagedetailstest)
+target_compile_definitions(packagedetailstest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+set_tests_properties(packagedetailstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
+# Its installs, one at a time, with a fake pkexec.
+ecm_add_test(desktop/models/installqueuetest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME installqueuetest)
+target_compile_definitions(installqueuetest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+set_tests_properties(installqueuetest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 # What its QML knows of each source.
 ecm_add_test(desktop/models/sourceinfotest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME sourceinfotest)
 # Its Help > About Zum, offscreen.

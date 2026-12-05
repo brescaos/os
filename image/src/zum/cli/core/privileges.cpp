@@ -1,6 +1,7 @@
 #include "privileges.h"
 
 #include "error.h"
+#include "../../lib/core/invokinguser.h"
 
 #include <KLocalizedString>
 
@@ -28,7 +29,7 @@ void requireRoot(const QString &error)
 
 void requireUserOrSudo()
 {
-    if (geteuid() == 0 && qEnvironmentVariableIsEmpty("SUDO_UID")) {
+    if (geteuid() == 0 && !invokingUserId()) {
         throw ZumError{i18n("run it as your user, with or without sudo.")};
     }
 }

@@ -42,6 +42,7 @@ TestCase {
         });
         compare(page.title, "Missing");
         compare(page.details.packageId, "org.example.Missing");
+        compare(page.details.installQueue, InstallQueue);
         verify(!findChild(page, "kind").visible);
         verify(findChild(page, "screenshots"));
         verify(findChild(page, "permissions"));

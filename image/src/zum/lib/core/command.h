@@ -20,10 +20,11 @@ public:
     // (unique while it runs); systemctl stops it.
     static Command *inUnit(const QString &systemdRun, const QStringList &systemdRunArguments, const QString &systemctl,
                            const QString &unit, QObject *parent);
-    // program as the user zum runs as, or, run with sudo, as the user who ran
-    // it (SUDO_UID, with runuser), with the same environment as root's and
-    // their HOME: its stdout is only data (printed()), its stderr the output.
-    // Never as root: as root without sudo, the command line refuses first.
+    // program as the user zum runs as, or, run with sudo or pkexec, as the
+    // user who ran it (invokingUserId(), with runuser), with the same
+    // environment as root's and their HOME: its stdout is only data
+    // (printed()), its stderr the output. Never as root: as root without
+    // sudo or pkexec, the command line refuses first.
     static Command *asUser(const QString &program, const QStringList &arguments, QObject *parent);
 
     void start();

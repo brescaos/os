@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- What zum-desktop runs as root: pkexec /usr/bin/zum install ... (only
+     install, argv1). Who may, and how: zum.rules (50-brescaos-zum.rules);
+     these defaults only apply without it. Translated by
+     image/build/compile_translations.sh into
+     /usr/share/polkit-1/actions/com.brescaos.zum.policy. -->
+<policyconfig>
+  <vendor>BrescaOS</vendor>
+  <vendor_url>https://www.brescaos.com</vendor_url>
+  <action id="com.brescaos.zum.install">
+    <description>Install apps and terminal tools</description>
+    <message>Authentication is required to install apps and terminal tools.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/zum</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">install</annotate>
+  </action>
+</policyconfig>

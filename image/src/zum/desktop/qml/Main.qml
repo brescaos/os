@@ -1,7 +1,9 @@
 // zum-desktop's window: the sidebar (the search field, the sections and the
 // categories) and the page of the entry chosen, or the one opened from it (a
 // package's), one at a time, with a back button; the page shown gives the
-// window its title.
+// window its title. An install that fails shows why in a passive
+// notification; closing or quitting while there are installs (InstallQueue)
+// asks first, then waits for the one installing.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -32,6 +34,9 @@ Kirigami.ApplicationWindow {
         { name: "terminal-tools", text: KI18n.i18nc("@action:inmenu", "Terminal Tools"), icon: "utilities-terminal-symbolic", page: "pages/CategoryPage.qml" },
     ]
     property var currentEntry: sections[0]
+    // The user chose to quit once the install in progress ends
+    // (quitDialog); false again if they choose not to (finishingDialog).
+    property bool isQuitting: false
 
     // Shows the page of entry, titled as it, in place of the current one.
     function open(entry) {
@@ -77,6 +82,118 @@ Kirigami.ApplicationWindow {
     pageStack.columnView.columnResizeMode: Kirigami.ColumnView.SingleColumn
 
     Component.onCompleted: open(currentEntry)
+
+    // Every way to quit closes the window first (File > Quit's Qt.quit()
+    // too, and the session's logout): with installs, it asks, and waits.
+    onClosing: close => {
+        if (InstallQueue.count === 0) {
+            return;
+        }
+        close.accepted = false;
+        if (!root.isQuitting) {
+            quitDialog.open();
+        }
+    }
+
+    Connections {
+        target: InstallQueue
+
+        function onFailed(errorText: string) {
+            root.showPassiveNotification(errorText, "long");
+        }
+
+        function onCountChanged() {
+            if (root.isQuitting && InstallQueue.count === 0) {
+                Qt.quit();
+            }
+        }
+    }
+
+    // An install that started always ends (InstallQueue): quitting removes
+    // those waiting and waits for it.
+    Kirigami.PromptDialog {
+        id: quitDialog
+
+        objectName: "quitDialog"
+        title: KI18n.i18nc("@title:window", "Quit Zum?")
+        subtitle: KI18n.i18nc("@info", "Zum quits once what it's installing now is installed. Those waiting are removed from the queue.")
+        standardButtons: Kirigami.Dialog.Cancel
+        customFooterActions: [
+            Kirigami.Action {
+                icon.name: "application-exit"
+                text: KI18n.i18nc("@action:button", "Quit When Installed")
+                onTriggered: {
+                    InstallQueue.clearWaiting();
+                    root.isQuitting = true;
+                    quitDialog.close();
+                    // It may have ended meanwhile.
+                    if (InstallQueue.count === 0) {
+                        Qt.quit();
+                    } else {
+                        finishingDialog.open();
+                    }
+                }
+            }
+        ]
+    }
+
+    // While quitting waits for the install in progress (InstallQueue's only
+    // row then): its name and progress. Closing it doesn't quit.
+    Kirigami.Dialog {
+        id: finishingDialog
+
+        objectName: "finishingDialog"
+        title: KI18n.i18nc("@title:window", "Quitting After the Install")
+        padding: Kirigami.Units.largeSpacing
+        preferredWidth: Kirigami.Units.gridUnit * 20
+        standardButtons: Kirigami.Dialog.NoButton
+        customFooterActions: [
+            Kirigami.Action {
+                icon.name: "dialog-cancel"
+                text: KI18n.i18nc("@action:button", "Don't Quit")
+                onTriggered: finishingDialog.close()
+            }
+        ]
+        onClosed: root.isQuitting = false
+
+        ColumnLayout {
+            spacing: Kirigami.Units.largeSpacing
+
+            QQC2.Label {
+                Layout.fillWidth: true
+                text: KI18n.i18nc("@info", "Zum quits once this is installed.")
+                wrapMode: Text.Wrap
+            }
+
+            Repeater {
+                model: InstallQueue
+                delegate: ColumnLayout {
+                    id: install
+
+                    required property string name
+                    required property int percent
+
+                    Layout.fillWidth: true
+                    spacing: Kirigami.Units.smallSpacing
+
+                    QQC2.Label {
+                        Layout.fillWidth: true
+                        text: install.name
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                    }
+
+                    QQC2.ProgressBar {
+                        Layout.fillWidth: true
+                        from: 0
+                        to: 100
+                        indeterminate: install.percent < 0
+                        value: Math.max(0, install.percent)
+                    }
+                }
+            }
+        }
+    }
 
     // The app's menus: in Plasma's global menu (Hexa's top bar) when there's
     // one, as Dolphin's, else in the window. Only one is loaded, so each

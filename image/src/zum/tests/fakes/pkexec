@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Fake pkexec, for zum-desktop's InstallQueue: plays the zum it runs,
+# "pkexec /usr/bin/zum install --yes --format=json --<source> -- <id>", by
+# the id: dismissed (polkit's dialog dismissed), unauthorized (no
+# administrator's password), missing (zum fails before installing), broken
+# (the install fails); any other is installed, with two percents.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "$(dirname "$0")/common.sh"
+record "$@"
+# Its session (/proc's sixth field), for the test that it has its own.
+read -r _ _ _ _ _ session _ <"/proc/$$/stat"
+echo "$session" >"$fakes/pkexec.session"
+id=${!#}
+package_source=${5#--}
+if [[ $id == dismissed ]]; then
+    echo "Error executing command as another user: Request dismissed" >&2
+    exit 126
+elif [[ $id == unauthorized ]]; then
+    printf 'Error executing command as another user: Not authorized\n\nThis incident has been reported.\n' >&2
+    exit 127
+elif [[ $id == missing ]]; then
+    echo "Looking for missing..." >&2
+    echo "zum: nothing is called missing." >&2
+    exit 1
+fi
+echo '{"phase":"installing"}'
+if [[ $id == broken ]]; then
+    printf '{"error":"%s couldn'\''t be installed.","id":"%s","installed_at":"2026-12-05T10:00:00Z","name":"%s","source":"%s"}\n' \
+        "$id" "$id" "$id" "$package_source"
+    exit 1
+fi
+echo '{"percent":40,"phase":"installing"}'
+echo '{"percent":100,"phase":"installing"}'
+printf '{"already_installed":false,"id":"%s","installed_at":"2026-12-05T10:00:00Z","name":"%s","source":"%s"}\n' \
+    "$id" "$id" "$package_source"

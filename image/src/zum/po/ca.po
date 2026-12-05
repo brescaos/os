@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 08:17+0000\n"
+"POT-Creation-Date: 2026-12-05 09:34+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -536,17 +536,17 @@ msgstr "sí (%1)"
 msgid "warning: %1"
 msgstr "avís: %1"
 
-#: desktop/com.brescaos.zum.desktop.in desktop/main.cpp
-msgid "Zum"
-msgstr "Zum"
+#: desktop/com.brescaos.zum.desktop.in
+msgid "Find, install and update apps and terminal tools"
+msgstr "Cerca, instal·la i actualitza apps i eines de terminal"
 
 #: desktop/com.brescaos.zum.desktop.in desktop/main.cpp
 msgid "Software Manager"
 msgstr "Gestor de programari"
 
-#: desktop/com.brescaos.zum.desktop.in
-msgid "Find, install and update apps and terminal tools"
-msgstr "Cerca, instal·la i actualitza apps i eines de terminal"
+#: desktop/com.brescaos.zum.desktop.in desktop/main.cpp
+msgid "Zum"
+msgstr "Zum"
 
 #: desktop/com.brescaos.zum.desktop.in
 msgid "software;apps;install;update;flatpak;homebrew;"
@@ -559,6 +559,23 @@ msgstr "Cerca, instal·la i actualitza apps i eines de terminal."
 #: desktop/main.cpp
 msgid "run it as your user, not as root."
 msgstr "executa'l com el teu usuari, no com a root."
+
+#: desktop/models/installqueue.cpp
+msgctxt "@info"
+msgid "%1 couldn't be installed."
+msgstr "No s'ha pogut instal·lar %1."
+
+#: desktop/models/installqueue.cpp
+msgctxt "@info, %2 is zum's error"
+msgid "%1 couldn't be installed: %2"
+msgstr "No s'ha pogut instal·lar %1: %2"
+
+#: desktop/models/installqueue.cpp
+msgctxt "@info"
+msgid ""
+"%1 couldn't be installed: only administrators can install apps and terminal "
+"tools."
+msgstr "No s'ha pogut instal·lar %1: només els administradors poden instal·lar apps i eines de terminal."
 
 #: desktop/qml/Main.qml
 msgctxt "@title:window, %1 is the page's title"
@@ -596,6 +613,11 @@ msgid "Development"
 msgstr "Desenvolupament"
 
 #: desktop/qml/Main.qml
+msgctxt "@action:button"
+msgid "Don't Quit"
+msgstr "No surtis"
+
+#: desktop/qml/Main.qml
 msgctxt "@action:inmenu"
 msgid "Explore"
 msgstr "Explora"
@@ -631,6 +653,21 @@ msgid "Office"
 msgstr "Oficina"
 
 #: desktop/qml/Main.qml
+msgctxt "@action:button"
+msgid "Quit When Installed"
+msgstr "Surt en acabar"
+
+#: desktop/qml/Main.qml
+msgctxt "@title:window"
+msgid "Quit Zum?"
+msgstr "Voleu sortir del Zum?"
+
+#: desktop/qml/Main.qml
+msgctxt "@title:window"
+msgid "Quitting After the Install"
+msgstr "Sortint després de la instal·lació"
+
+#: desktop/qml/Main.qml
 msgid "Search apps and tools…"
 msgstr "Cerca apps i eines…"
 
@@ -648,6 +685,20 @@ msgstr "Actualitzacions"
 msgctxt "@action:inmenu"
 msgid "Utilities"
 msgstr "Utilitats"
+
+#: desktop/qml/Main.qml
+msgctxt "@info"
+msgid "Zum quits once this is installed."
+msgstr "El Zum sortirà quan això estigui instal·lat."
+
+#: desktop/qml/Main.qml
+msgctxt "@info"
+msgid ""
+"Zum quits once what it's installing now is installed. Those waiting are "
+"removed from the queue."
+msgstr ""
+"El Zum sortirà quan acabi d'instal·lar el que està instal·lant ara. El que "
+"està en espera es treu de la cua."
 
 #: desktop/qml/components/InstalledRow.qml
 msgctxt "@info %1 is the kind of package, %2 its version"
@@ -1219,3 +1270,11 @@ msgstr "Catàleg de Flatpak actualitzat"
 msgid "Updating Flatpak's catalog (flatpak update --appstream)..."
 msgstr ""
 "S'està actualitzant el catàleg de Flatpak (flatpak update --appstream)..."
+
+#: polkit/com.brescaos.zum.policy.in
+msgid "Install apps and terminal tools"
+msgstr "Instal·lar apps i eines de terminal"
+
+#: polkit/com.brescaos.zum.policy.in
+msgid "Authentication is required to install apps and terminal tools."
+msgstr "Cal autenticar-se per a instal·lar apps i eines de terminal."

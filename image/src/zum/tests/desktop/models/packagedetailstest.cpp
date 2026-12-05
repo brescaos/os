@@ -1,11 +1,17 @@
 // A package's page's details: its job runs while the event loop does, then
 // what it found is theirs, or its error; a homepage only if it's the web's,
-// and screenshots only if they're Flathub's.
+// and screenshots only if they're Flathub's; whether its package is queued
+// to install, and its percent, with a fake pkexec.
 #include "../../../desktop/models/packagedetails.h"
 
+#include <QDir>
+#include <QFile>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+
+#include <memory>
 
 using namespace Qt::StringLiterals;
 
@@ -64,7 +70,35 @@ class PackageDetailsTest : public QObject
 {
     Q_OBJECT
 
+    std::unique_ptr<QTemporaryDir> m_fakes;
+
+    QString fake(const QString &name) const
+    {
+        return m_fakes->filePath(name);
+    }
+
+    // The package of the fake pkexec's queue, whose details follow it.
+    void setUpKate(PackageDetails &details, InstallQueue &queue)
+    {
+        details.setProperty("source", u"flatpak"_s);
+        details.setProperty("packageId", u"org.kde.kate"_s);
+        details.setProperty("name", u"Kate"_s);
+        details.setInstallQueue(&queue);
+    }
+
 private Q_SLOTS:
+    void init()
+    {
+        qputenv("LANGUAGE", "en");
+        // The fakes keep their state in their own folder: a copy of them.
+        m_fakes = std::make_unique<QTemporaryDir>();
+        QVERIFY(m_fakes->isValid());
+        const QDir sources(QStringLiteral(FAKES_DIR));
+        for (const QString &name : sources.entryList(QDir::Files)) {
+            QVERIFY(QFile::copy(sources.filePath(name), fake(name)));
+        }
+    }
+
     void testShowsTheInfoOnceTheJobFinishes()
     {
         PackageDetails details;
@@ -134,6 +168,55 @@ private Q_SLOTS:
 
         QVERIFY(info.wait());
         QCOMPARE(details.homepage(), shown);
+    }
+
+    void testFollowsItsInstall()
+    {
+        InstallQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        PackageDetails details;
+        setUpKate(details, queue);
+        QList<int> percents;
+        QList<bool> queued;
+        connect(&details, &PackageDetails::installStateChanged, this, [&] {
+            percents << details.installPercent();
+            queued << details.isQueued();
+        });
+        QSignalSpy infoChanged(&details, &PackageDetails::infoChanged);
+        QVERIFY(!details.isQueued());
+
+        queue.enqueue(u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s);
+        QVERIFY(details.isQueued());
+        QVERIFY(infoChanged.wait(10000));
+        QTRY_VERIFY_WITH_TIMEOUT(!details.isQueued(), 10000);
+
+        QCOMPARE(percents, (QList<int>{-1, -1, 40, 100, -1}));
+        QCOMPARE(queued, (QList<bool>{true, true, true, true, false}));
+        QVERIFY(details.isInstalled());
+        QCOMPARE(details.installPercent(), -1);
+    }
+
+    void testIgnoresOtherPackagesInstalls()
+    {
+        InstallQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        PackageDetails details;
+        setUpKate(details, queue);
+        QSignalSpy installStateChanged(&details, &PackageDetails::installStateChanged);
+        QSignalSpy infoChanged(&details, &PackageDetails::infoChanged);
+        QSignalSpy installed(&queue, &InstallQueue::installed);
+
+        queue.enqueue(u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s);
+        QVERIFY(installed.wait(10000));
+
+        QVERIFY(installStateChanged.isEmpty());
+        QVERIFY(infoChanged.isEmpty());
+        QVERIFY(!details.isInstalled());
+    }
+
+    void testWithoutAQueue()
+    {
+        PackageDetails details;
+        QVERIFY(!details.isQueued());
+        QCOMPARE(details.installPercent(), -1);
     }
 };
 

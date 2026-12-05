@@ -17,6 +17,7 @@
 #include <QCommandLineParser>
 #include <QDateTime>
 
+#include <csignal>
 #include <cstdio>
 #include <memory>
 #include <unistd.h>
@@ -47,6 +48,13 @@ int runInstall(const QStringList &arguments)
     const bool isJson = format == u"json"_s;
     if (isJson && !parser.isSet(yesOption)) {
         throw ZumError{i18n("--format=json needs --yes: it can't ask.")};
+    }
+    if (isJson) {
+        // zum-desktop may end while zum installs (a crash): zum then writes
+        // to closed pipes, which fails instead of killing it, and the install
+        // goes on to its end. A handler, not SIG_IGN, which the programs zum
+        // runs would inherit.
+        std::signal(SIGPIPE, [](int) {});
     }
     // It searches as the user who ran sudo.
     requireUserOrSudo();

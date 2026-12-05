@@ -80,6 +80,49 @@ QList<QUrl> PackageDetails::screenshots() const
     return screenshots;
 }
 
+InstallQueue *PackageDetails::installQueue() const
+{
+    return m_installQueue;
+}
+
+void PackageDetails::setInstallQueue(InstallQueue *installQueue)
+{
+    if (installQueue == m_installQueue) {
+        return;
+    }
+    if (m_installQueue) {
+        m_installQueue->disconnect(this);
+    }
+    m_installQueue = installQueue;
+    if (m_installQueue) {
+        connect(m_installQueue, &InstallQueue::packageChanged, this, [this](const QString &source, const QString &packageId) {
+            if (source == m_source && packageId == m_packageId) {
+                Q_EMIT installStateChanged();
+            }
+        });
+        // Installed: what the page shows of it follows, without asking its
+        // source again.
+        connect(m_installQueue, &InstallQueue::installed, this, [this](const QString &source, const QString &packageId) {
+            if (source == m_source && packageId == m_packageId) {
+                m_info.isInstalled = true;
+                Q_EMIT infoChanged();
+            }
+        });
+    }
+    Q_EMIT installQueueChanged();
+    Q_EMIT installStateChanged();
+}
+
+bool PackageDetails::isQueued() const
+{
+    return m_installQueue && m_installQueue->contains(m_source, m_packageId);
+}
+
+int PackageDetails::installPercent() const
+{
+    return m_installQueue ? m_installQueue->percent(m_source, m_packageId) : -1;
+}
+
 void PackageDetails::load(InfoJob *job)
 {
     m_job = job;

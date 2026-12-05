@@ -105,7 +105,7 @@ extract_strings() {
             ;;
         zum)
             find cli lib desktop -name '*.cpp' | sort \
-                | xargs xgettext $XGETTEXT_OPTIONS -L C++ --keyword= --keyword=i18n:1 -o "$pot"
+                | xargs xgettext $XGETTEXT_OPTIONS -L C++ --keyword= --keyword=i18n:1 --keyword=i18nc:1c,2 -o "$pot"
             # The same warning as bresca-cli's.
             xgettext $XGETTEXT_OPTIONS -L Shell -j -o "$pot" brew/brew 2>&1 \
                 | { grep -v 'the syntax \$"\.\.\." is deprecated' || true; } >&2
@@ -114,6 +114,7 @@ extract_strings() {
                     --keyword=i18n:1 --keyword=i18nc:1c,2 --keyword=i18np:1,2 --keyword=i18ncp:1c,2,3 \
                     -o "$pot"
             xgettext $XGETTEXT_OPTIONS -L Desktop -j -o "$pot" desktop/com.brescaos.zum.desktop.in
+            xgettext $XGETTEXT_OPTIONS --its=polkit/its/polkit.its -j -o "$pot" polkit/com.brescaos.zum.policy.in
             ;;
         *) fail "no rule to extract the strings of ${PWD##*/} (scripts/translations.sh)" ;;
     esac
