@@ -123,31 +123,34 @@ TestCase {
         compare(clickedSpy.count, 1);
     }
 
-    function test_narrowCardElidesTheNameFirst() {
-        const card = createCard({ width: Kirigami.Units.gridUnit * 14,
+    function test_nameElidesBeforeTheBadge() {
+        const card = createCard({ width: 400,
                                   name: "An application with a very long name indeed",
                                   isQueued: true, isTaskRunning: true, taskPercent: 100 });
         const badge = findChild(card, "task");
         tryVerify(() => findChild(card, "name").truncated);
         verify(!findChild(badge, "badgeText").truncated);
+        tryCompare(badge, "width", badge.implicitWidth);
         verify(badge.mapToItem(card, badge.width, 0).x <= card.width);
     }
 
-    function test_veryNarrowCardElidesTheBadgeToo() {
+    function test_badgeElidesOnceTheNameIsAtItsMinimum() {
         const card = createCard({ width: 150,
                                   name: "An application with a very long name indeed",
                                   isQueued: true, isTaskRunning: true, taskPercent: 100 });
         const badge = findChild(card, "task");
+        tryCompare(findChild(card, "name"), "width", Kirigami.Units.gridUnit * 3);
         tryVerify(() => findChild(badge, "badgeText").truncated);
-        tryVerify(() => badge.width <= badge.parent.width / 2 + 1);
         verify(badge.mapToItem(card, badge.width, 0).x <= card.width);
     }
 
-    function test_installedBadgeGivesWayLikeTheTask() {
+    function test_installedFitsTheNarrowestCard() {
         const card = createCard({ width: Kirigami.Units.gridUnit * 14,
                                   name: "An application with a very long name indeed",
                                   isInstalled: true });
+        const badge = findChild(card, "installed");
         tryVerify(() => findChild(card, "name").truncated);
-        verify(!findChild(findChild(card, "installed"), "badgeText").truncated);
+        verify(!findChild(badge, "badgeText").truncated);
+        verify(badge.mapToItem(card, badge.width, 0).x <= card.width);
     }
 }

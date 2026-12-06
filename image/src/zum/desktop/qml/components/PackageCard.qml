@@ -84,9 +84,9 @@ Kirigami.AbstractCard {
                 QQC2.Label {
                     Layout.fillWidth: true
                     objectName: "name"
-                    // Whatever the badge leaves: its own width would make the
-                    // layout shrink the badge with it.
+                    // Whatever the badge leaves, but at least a few letters: below that, the badge elides too.
                     Layout.preferredWidth: 0
+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3
                     text: card.isSkeleton ? "" : card.name
                     textFormat: Text.PlainText
                     font.weight: Font.DemiBold
@@ -103,9 +103,10 @@ Kirigami.AbstractCard {
 
                 Badge {
                     objectName: "installed"
-                    // Its whole text, the name eliding first, unless that's
-                    // more than half the line.
-                    Layout.maximumWidth: Math.min(implicitWidth, (nameRow.width - nameRow.spacing) / 2)
+                    // As wide as its text, and narrower (its text eliding) only once the
+                    // name is at its minimum: fillWidth, else the layout never shrinks it.
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: implicitWidth
                     visible: card.isInstalled && !card.isQueued
                     text: KI18n.i18nc("@info:status of an app", "Installed")
                     textColor: Kirigami.Theme.positiveTextColor
@@ -115,7 +116,8 @@ Kirigami.AbstractCard {
                 Badge {
                     objectName: "task"
                     // As Installed's.
-                    Layout.maximumWidth: Math.min(implicitWidth, (nameRow.width - nameRow.spacing) / 2)
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: implicitWidth
                     visible: !card.isSkeleton && card.isQueued
                     text: card.taskStateText()
                     textColor: Kirigami.Theme.textColor
