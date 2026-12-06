@@ -124,6 +124,8 @@ qt_add_qml_module(zum-desktop-ui
         desktop/models/featuredmodel.h
         desktop/models/installedmodel.cpp
         desktop/models/installedmodel.h
+        desktop/models/installtasksmodel.cpp
+        desktop/models/installtasksmodel.h
         desktop/models/taskqueue.cpp
         desktop/models/taskqueue.h
         desktop/models/packagedetails.cpp
@@ -142,6 +144,7 @@ qt_add_qml_module(zum-desktop-ui
         desktop/qml/pages/ToolPage.qml
         desktop/qml/components/PackageCard.qml
         desktop/qml/components/InstalledRow.qml
+        desktop/qml/components/TaskRow.qml
         desktop/qml/components/PackageIcon.qml
         desktop/qml/components/Badge.qml
         desktop/qml/components/PackageActions.qml

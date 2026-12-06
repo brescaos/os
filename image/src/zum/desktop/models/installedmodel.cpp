@@ -8,12 +8,12 @@
 
 bool InstalledModel::isLoading() const
 {
-    return m_runningJobs > 0;
+    return !m_jobs.isEmpty();
 }
 
 QStringList InstalledModel::errorTexts() const
 {
-    return m_errorTexts;
+    return m_errorTexts.values();
 }
 
 QString InstalledModel::filterText() const
@@ -82,6 +82,14 @@ void InstalledModel::setTaskQueue(TaskQueue *taskQueue)
             m_rows.removeAt(row);
             endRemoveRows();
         });
+        // Installed: its source is listed again, which shows it, with its
+        // version. Only its rows change, but the list is reset: as a filter's
+        // change, it scrolls back to its top.
+        connect(m_taskQueue, &TaskQueue::installed, this, [this](const QString &sourceId) {
+            if (const Source *source = Sources::find(sourceId)) {
+                load(sourceId, createListInstalledJob(*source));
+            }
+        });
     }
     Q_EMIT taskQueueChanged();
     if (!m_rows.isEmpty()) {
@@ -89,29 +97,42 @@ void InstalledModel::setTaskQueue(TaskQueue *taskQueue)
     }
 }
 
-void InstalledModel::load(const QList<ListInstalledJob *> &jobs)
+void InstalledModel::load(const QString &sourceId, ListInstalledJob *job)
 {
-    for (ListInstalledJob *job : jobs) {
-        ++m_runningJobs;
-        connect(job, &KJob::result, this, [this, job] {
-            if (job->error()) {
-                m_errorTexts << job->errorText();
+    m_jobs.insert(sourceId, job);
+    connect(job, &KJob::result, this, [this, sourceId, job] {
+        // Another job of its source started after it: that one's result counts.
+        if (m_jobs.value(sourceId) != job) {
+            return;
+        }
+        m_jobs.remove(sourceId);
+        if (job->error()) {
+            m_errorTexts.insert(sourceId, job->errorText());
+            Q_EMIT errorTextsChanged();
+        } else {
+            if (m_errorTexts.remove(sourceId) > 0) {
                 Q_EMIT errorTextsChanged();
-            } else {
-                m_packages << job->packages();
-                QCollator collator;
-                collator.setCaseSensitivity(Qt::CaseInsensitive);
-                std::stable_sort(m_packages.begin(), m_packages.end(), [&collator](const Package &a, const Package &b) {
-                    return collator.compare(a.name, b.name) < 0;
-                });
-                updateRows();
             }
-            --m_runningJobs;
-            Q_EMIT isLoadingChanged();
-        });
-        job->start();
-    }
+            m_packages.removeIf([&](const Package &package) {
+                return package.source == sourceId;
+            });
+            m_packages << job->packages();
+            QCollator collator;
+            collator.setCaseSensitivity(Qt::CaseInsensitive);
+            std::stable_sort(m_packages.begin(), m_packages.end(), [&collator](const Package &a, const Package &b) {
+                return collator.compare(a.name, b.name) < 0;
+            });
+            updateRows();
+        }
+        Q_EMIT isLoadingChanged();
+    });
+    job->start();
     Q_EMIT isLoadingChanged();
+}
+
+ListInstalledJob *InstalledModel::createListInstalledJob(const Source &source)
+{
+    return source.createListInstalledJob().release();
 }
 
 int InstalledModel::rowOf(const QString &source, const QString &packageId) const
@@ -192,9 +213,7 @@ void InstalledModel::classBegin()
 
 void InstalledModel::componentComplete()
 {
-    QList<ListInstalledJob *> jobs;
     for (const Source *source : Sources::used()) {
-        jobs << source->createListInstalledJob().release();
+        load(source->id(), createListInstalledJob(*source));
     }
-    load(jobs);
 }

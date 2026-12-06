@@ -131,8 +131,8 @@ ContentPage {
                         isInstalled: page.details.isInstalled
                         isQueued: page.details.isQueued
                         taskPercent: page.details.taskPercent
-                        onInstallRequested: TaskQueue.enqueue(TaskQueue.Install, page.source, page.packageId, page.name)
-                        onUninstallRequested: applicationWindow().confirmUninstall(page.source, page.packageId, page.name)
+                        onInstallRequested: TaskQueue.enqueue(TaskQueue.Install, page.source, page.packageId, page.name, page.description, page.iconSource)
+                        onUninstallRequested: applicationWindow().confirmUninstall(page.source, page.packageId, page.name, page.description, page.iconSource)
                     }
                 }
 

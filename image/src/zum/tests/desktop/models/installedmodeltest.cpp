@@ -2,8 +2,10 @@
 // what they found is one list by name, whatever the source, filtered by text
 // and kind; a source that fails says why, and the others' packages show;
 // with the app's task queue (a fake pkexec), a package's uninstall shows on
-// its row, and it leaves the list once uninstalled.
+// its row, and it leaves the list once uninstalled; a source is listed again
+// once the queue installs from it, and only each source's last listing counts.
 #include "../../../desktop/models/installedmodel.h"
+#include "../../../lib/sources/source.h"
 
 #include <QDir>
 #include <QFile>
@@ -53,6 +55,22 @@ private:
     const QString m_errorText;
 };
 
+// An InstalledModel whose new jobs, those an install asks for, find
+// packagesFound; listedSourceIds says which sources they were for.
+class FakeJobsInstalledModel : public InstalledModel
+{
+public:
+    QList<Package> packagesFound;
+    QStringList listedSourceIds;
+
+protected:
+    ListInstalledJob *createListInstalledJob(const Source &source) override
+    {
+        listedSourceIds << source.id();
+        return new FakeListInstalledJob(packagesFound, 0);
+    }
+};
+
 Package package(const QString &source, const QString &id, const QString &name)
 {
     return {.source = source, .id = id, .name = name, .version = u"1.0"_s, .description = {}, .shortId = {}};
@@ -100,7 +118,8 @@ private Q_SLOTS:
     void testShowsEverySourcesPackagesByName()
     {
         InstalledModel model;
-        model.load({new FakeListInstalledJob(flatpakApps, 50), new FakeListInstalledJob(brewFormulae, 100)});
+        model.load(u"flatpak"_s, new FakeListInstalledJob(flatpakApps, 50));
+        model.load(u"brew"_s, new FakeListInstalledJob(brewFormulae, 100));
         QVERIFY(model.isLoading());
         QCOMPARE(model.rowCount(), 0);
 
@@ -119,7 +138,8 @@ private Q_SLOTS:
     void testFiltersByTextAndKind()
     {
         InstalledModel model;
-        model.load({new FakeListInstalledJob(flatpakApps, 0), new FakeListInstalledJob(brewFormulae, 0)});
+        model.load(u"flatpak"_s, new FakeListInstalledJob(flatpakApps, 0));
+        model.load(u"brew"_s, new FakeListInstalledJob(brewFormulae, 0));
         QTRY_VERIFY(!model.isLoading());
 
         model.setKind(InstalledModel::Apps);
@@ -140,7 +160,8 @@ private Q_SLOTS:
     {
         InstalledModel model;
         QSignalSpy errors(&model, &InstalledModel::errorTextsChanged);
-        model.load({new FakeListInstalledJob(flatpakApps, 0), new FakeListInstalledJob({}, 0, u"Homebrew couldn't list what it has installed."_s)});
+        model.load(u"flatpak"_s, new FakeListInstalledJob(flatpakApps, 0));
+        model.load(u"brew"_s, new FakeListInstalledJob({}, 0, u"Homebrew couldn't list what it has installed."_s));
 
         QVERIFY(errors.wait());
         QTRY_VERIFY(!model.isLoading());
@@ -151,7 +172,7 @@ private Q_SLOTS:
     void testFollowsItsUninstall()
     {
         InstalledModel model;
-        model.load({new FakeListInstalledJob(flatpakApps, 0)});
+        model.load(u"flatpak"_s, new FakeListInstalledJob(flatpakApps, 0));
         QTRY_VERIFY(!model.isLoading());
         TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
         model.setTaskQueue(&queue);
@@ -165,7 +186,7 @@ private Q_SLOTS:
         QSignalSpy modelReset(&model, &QAbstractItemModel::modelReset);
         QSignalSpy rowsRemoved(&model, &QAbstractItemModel::rowsRemoved);
 
-        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s);
+        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {});
         QVERIFY(model.index(1).data(InstalledModel::IsQueuedRole).toBool());
         QVERIFY(!model.index(0).data(InstalledModel::IsQueuedRole).toBool());
         QCOMPARE(model.index(1).data(InstalledModel::TaskPercentRole).toInt(), -1);
@@ -182,7 +203,7 @@ private Q_SLOTS:
     void testUninstalledWhileHidden()
     {
         InstalledModel model;
-        model.load({new FakeListInstalledJob(flatpakApps, 0)});
+        model.load(u"flatpak"_s, new FakeListInstalledJob(flatpakApps, 0));
         QTRY_VERIFY(!model.isLoading());
         model.setFilterText(u"fire"_s);
         QCOMPARE(names(model), QStringList({u"Firefox"_s}));
@@ -191,7 +212,7 @@ private Q_SLOTS:
         QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
         QSignalSpy rowsRemoved(&model, &QAbstractItemModel::rowsRemoved);
 
-        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s);
+        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {});
         QVERIFY(uninstalled.wait(10000));
 
         QVERIFY(rowsRemoved.isEmpty());
@@ -203,25 +224,90 @@ private Q_SLOTS:
     void testWithoutAQueue()
     {
         InstalledModel model;
-        model.load({new FakeListInstalledJob(flatpakApps, 0)});
+        model.load(u"flatpak"_s, new FakeListInstalledJob(flatpakApps, 0));
         QTRY_VERIFY(!model.isLoading());
 
         QVERIFY(!model.index(1).data(InstalledModel::IsQueuedRole).toBool());
         QCOMPARE(model.index(1).data(InstalledModel::TaskPercentRole).toInt(), -1);
     }
 
-    void testInstallsLeaveItAsItIs()
+    void testListsItsSourceAgainOnceInstalled()
     {
-        InstalledModel model;
-        model.load({new FakeListInstalledJob(flatpakApps, 0)});
+        FakeJobsInstalledModel model;
+        model.load(u"flatpak"_s, new FakeListInstalledJob(flatpakApps, 0));
+        model.load(u"brew"_s, new FakeListInstalledJob(brewFormulae, 0));
         QTRY_VERIFY(!model.isLoading());
+        model.packagesFound = flatpakApps + QList<Package>{package(u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s)};
         TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
         model.setTaskQueue(&queue);
         QSignalSpy installed(&queue, &TaskQueue::installed);
 
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s);
+        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {});
         QVERIFY(installed.wait(10000));
 
+        QCOMPARE(model.listedSourceIds, QStringList{u"flatpak"_s});
+        QTRY_VERIFY(!model.isLoading());
+        QCOMPARE(names(model), QStringList({u"Firefox"_s, u"git"_s, u"htop"_s, u"Kate"_s, u"Okular"_s}));
+    }
+
+    void testAFailedInstallListsNothing()
+    {
+        FakeJobsInstalledModel model;
+        model.load(u"flatpak"_s, new FakeListInstalledJob(flatpakApps, 0));
+        model.load(u"brew"_s, new FakeListInstalledJob(brewFormulae, 0));
+        QTRY_VERIFY(!model.isLoading());
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        model.setTaskQueue(&queue);
+        QSignalSpy failed(&queue, &TaskQueue::failed);
+
+        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"broken"_s, u"Broken"_s, {}, {});
+        QVERIFY(failed.wait(10000));
+
+        QVERIFY(model.listedSourceIds.isEmpty());
+        QCOMPARE(names(model), QStringList({u"Firefox"_s, u"git"_s, u"htop"_s, u"Kate"_s}));
+    }
+
+    void testOnlyASourcesLastJobCounts()
+    {
+        InstalledModel model;
+        auto *replaced = new FakeListInstalledJob(flatpakApps, 100);
+        QSignalSpy replacedFinished(replaced, &KJob::result);
+        model.load(u"flatpak"_s, replaced);
+        model.load(u"flatpak"_s, new FakeListInstalledJob({flatpakApps.first()}, 0));
+        QTRY_VERIFY(!model.isLoading());
+        QCOMPARE(names(model), QStringList{u"Kate"_s});
+
+        // The replaced one ends later: it changes nothing.
+        QVERIFY(replacedFinished.wait());
+        QCOMPARE(names(model), QStringList{u"Kate"_s});
+        QVERIFY(!model.isLoading());
+    }
+
+    void testAJobReplacesItsSourcesPackagesAndError()
+    {
+        InstalledModel model;
+        model.load(u"flatpak"_s, new FakeListInstalledJob({}, 0, u"Flatpak couldn't list what it has installed."_s));
+        model.load(u"brew"_s, new FakeListInstalledJob(brewFormulae, 0));
+        QTRY_VERIFY(!model.isLoading());
+        QCOMPARE(model.errorTexts(), QStringList{u"Flatpak couldn't list what it has installed."_s});
+
+        model.load(u"flatpak"_s, new FakeListInstalledJob(flatpakApps, 0));
+        model.load(u"brew"_s, new FakeListInstalledJob({brewFormulae.first()}, 0));
+        QTRY_VERIFY(!model.isLoading());
+        QCOMPARE(model.errorTexts(), QStringList());
+        QCOMPARE(names(model), QStringList({u"Firefox"_s, u"git"_s, u"Kate"_s}));
+    }
+
+    void testAFailedJobKeepsItsSourcesPackages()
+    {
+        InstalledModel model;
+        model.load(u"flatpak"_s, new FakeListInstalledJob(flatpakApps, 0));
+        QTRY_VERIFY(!model.isLoading());
+
+        model.load(u"flatpak"_s, new FakeListInstalledJob({}, 0, u"Flatpak couldn't list what it has installed."_s));
+        QVERIFY(model.isLoading());
+        QTRY_VERIFY(!model.isLoading());
+        QCOMPARE(model.errorTexts(), QStringList{u"Flatpak couldn't list what it has installed."_s});
         QCOMPARE(names(model), QStringList({u"Firefox"_s, u"Kate"_s}));
     }
 };

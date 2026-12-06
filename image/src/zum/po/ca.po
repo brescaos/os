@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 15:19+0000\n"
+"POT-Creation-Date: 2026-12-06 11:08+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -595,8 +595,8 @@ msgid ""
 "%1 couldn't be uninstalled: only administrators can uninstall apps and "
 "terminal tools."
 msgstr ""
-"No s'ha pogut desinstal·lar %1: només els administradors poden "
-"desinstal·lar apps i eines de terminal."
+"No s'ha pogut desinstal·lar %1: només els administradors poden desinstal·lar "
+"apps i eines de terminal."
 
 #: desktop/qml/Main.qml
 msgctxt "@title:window, %1 is the page's title"
@@ -674,8 +674,8 @@ msgid ""
 "It's removed for every user of this computer. What it keeps in each user's "
 "home stays."
 msgstr ""
-"Es treu per a tots els usuaris d'aquest ordinador. El que desa a la "
-"carpeta personal de cada usuari s'hi queda."
+"Es treu per a tots els usuaris d'aquest ordinador. El que desa a la carpeta "
+"personal de cada usuari s'hi queda."
 
 #: desktop/qml/Main.qml
 msgctxt "@action:inmenu"
@@ -756,12 +756,12 @@ msgctxt "@info %1 is the kind of package, %2 its version"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
-#: desktop/qml/components/InstalledRow.qml
+#: desktop/qml/components/InstalledRow.qml desktop/qml/components/TaskRow.qml
 msgctxt "@info kind of package"
 msgid "App"
 msgstr "Aplicació"
 
-#: desktop/qml/components/InstalledRow.qml
+#: desktop/qml/components/InstalledRow.qml desktop/qml/components/TaskRow.qml
 msgctxt "@info kind of package"
 msgid "Terminal tool"
 msgstr "Eina de terminal"
@@ -780,6 +780,11 @@ msgstr "Instal·lada"
 msgctxt "@title:group"
 msgid "Permissions"
 msgstr "Permisos"
+
+#: desktop/qml/components/TaskRow.qml
+msgctxt "@info a queued task's state"
+msgid "Waiting"
+msgstr "En espera"
 
 #: desktop/qml/pages/ExplorePage.qml
 msgctxt "@title:group"
@@ -815,6 +820,11 @@ msgstr "Aplicacions · %1"
 msgctxt "@info:placeholder"
 msgid "Filter…"
 msgstr "Filtra…"
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Installing · %1"
+msgstr "S'està instal·lant · %1"
 
 #: desktop/qml/pages/InstalledPage.qml
 msgctxt "@info:placeholder"

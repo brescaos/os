@@ -1,11 +1,15 @@
 // What's installed, apps and terminal tools in one list by name
-// (InstalledModel), filtered by what's typed in the search field and by the
-// kind chosen in the list beside it, both at the top of the list. Each row
-// an InstalledRow.qml; clicking it opens the package's page (Main.qml's
-// openPackage()). Its Uninstall asks first (Main.qml's confirmUninstall());
-// while that's queued the row shows its progress, and once uninstalled it
-// leaves the list (InstalledModel follows TaskQueue). While nothing has loaded, five skeleton rows below the
-// header. Its title comes from its entry in the sidebar (Main.qml).
+// (InstalledModel), and above it, only while there are, the installs asked
+// for (InstallTasksModel, TaskQueue's), the one running first, each a
+// TaskRow.qml. Between them, the search field and the kind's list, which
+// filter the list, not the installs. Each row of the list an
+// InstalledRow.qml; clicking it, or an install, opens the package's page
+// (Main.qml's openPackage()). Its Uninstall asks first (Main.qml's
+// confirmUninstall()); while that's queued the row shows its progress, and
+// once uninstalled it leaves the list; once installed, a package shows in it
+// (InstalledModel follows TaskQueue). While nothing has loaded, five
+// skeleton rows below the header. Its title comes from its entry in the
+// sidebar (Main.qml).
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -26,12 +30,41 @@ ContentPage {
             taskQueue: TaskQueue
         }
 
-        // The search field and the kind's list, the errors of the sources that
-        // failed, then how many show.
+        // The installs asked for, the search field and the kind's list, the
+        // errors of the sources that failed, then how many show.
         header: ColumnLayout {
             x: (list.width - width) / 2
             width: Math.min(list.width, page.maximumContentWidth)
             spacing: 0
+
+            Kirigami.ListSectionHeader {
+                objectName: "installTasksHeader"
+                Layout.fillWidth: true
+                visible: installTasks.count > 0
+                text: KI18n.i18nc("@title:group, %1 is how many", "Installing · %1", installTasks.count)
+            }
+
+            Repeater {
+                id: installTasks
+
+                model: InstallTasksModel {
+                    sourceModel: TaskQueue
+                }
+                delegate: TaskRow {
+                    id: task
+
+                    required property string description
+
+                    Layout.fillWidth: true
+                    onClicked: applicationWindow().openPackage({
+                        source: task.source,
+                        packageId: task.packageId,
+                        name: task.name,
+                        description: task.description,
+                        iconSource: task.iconSource,
+                    })
+                }
+            }
 
             RowLayout {
                 Layout.fillWidth: true
@@ -102,7 +135,7 @@ ContentPage {
                 description: row.description,
                 iconSource: row.iconSource,
             })
-            onUninstallRequested: applicationWindow().confirmUninstall(row.source, row.packageId, row.name)
+            onUninstallRequested: applicationWindow().confirmUninstall(row.source, row.packageId, row.name, row.description, row.iconSource)
         }
 
         footer: Column {
@@ -125,8 +158,10 @@ ContentPage {
             }
         }
 
+        // In the space below the header, which the installs can make tall.
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: list.headerItem ? list.headerItem.height / 2 : 0
             width: parent.width - Kirigami.Units.gridUnit * 4
             visible: !installed.isLoading && list.count === 0 && installed.errorTexts.length === 0
             text: installed.filterText === "" && installed.kind === InstalledModel.AllKinds

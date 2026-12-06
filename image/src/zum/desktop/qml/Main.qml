@@ -58,11 +58,13 @@ Kirigami.ApplicationWindow {
 
     // Asks whether to uninstall the package (a package's page's Uninstall,
     // and the Installed page's), and queues its uninstall (TaskQueue) if
-    // the user says so.
-    function confirmUninstall(source, packageId, name) {
+    // the user says so: the package as its page or row shows it.
+    function confirmUninstall(source, packageId, name, description, iconSource) {
         uninstallDialog.source = source;
         uninstallDialog.packageId = packageId;
         uninstallDialog.name = name;
+        uninstallDialog.description = description;
+        uninstallDialog.iconSource = iconSource;
         uninstallDialog.open();
     }
 
@@ -129,6 +131,8 @@ Kirigami.ApplicationWindow {
         property string source
         property string packageId
         property string name
+        property string description
+        property string iconSource
 
         objectName: "uninstallDialog"
         title: KI18n.i18nc("@title:window, %1 is a package's name", "Uninstall %1?", uninstallDialog.name)
@@ -140,7 +144,8 @@ Kirigami.ApplicationWindow {
                 icon.name: "edit-delete"
                 text: KI18n.i18nc("@action:button", "Uninstall")
                 onTriggered: {
-                    TaskQueue.enqueue(TaskQueue.Uninstall, uninstallDialog.source, uninstallDialog.packageId, uninstallDialog.name);
+                    TaskQueue.enqueue(TaskQueue.Uninstall, uninstallDialog.source, uninstallDialog.packageId, uninstallDialog.name,
+                                      uninstallDialog.description, uninstallDialog.iconSource);
                     uninstallDialog.close();
                 }
             }

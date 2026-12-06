@@ -3,16 +3,21 @@
 // those whose name or id has filterText and of the kind asked for. Each
 // source's job runs in the background once it's declared. Whether each is
 // queued in the app's TaskQueue to be uninstalled, and its percent; one
-// uninstalled leaves the list.
+// uninstalled leaves the list, and once the queue installs one its source
+// is listed again, which shows it.
 #pragma once
 
 #include "../../lib/jobs/listinstalledjob.h"
 #include "taskqueue.h"
 
 #include <QAbstractListModel>
+#include <QHash>
+#include <QMap>
 #include <QPointer>
 #include <QQmlParserStatus>
 #include <QtQml/qqmlregistration.h>
+
+class Source;
 
 class InstalledModel : public QAbstractListModel, public QQmlParserStatus
 {
@@ -20,7 +25,8 @@ class InstalledModel : public QAbstractListModel, public QQmlParserStatus
     Q_INTERFACES(QQmlParserStatus)
     QML_ELEMENT
     Q_PROPERTY(bool isLoading READ isLoading NOTIFY isLoadingChanged)
-    // Why each source that failed did; the others' packages still show.
+    // Why each source that failed did, in the order of their ids; the
+    // others' packages still show.
     Q_PROPERTY(QStringList errorTexts READ errorTexts NOTIFY errorTextsChanged)
     // Shown only those whose name or id has it, without case; all if empty.
     Q_PROPERTY(QString filterText READ filterText WRITE setFilterText NOTIFY filterTextChanged)
@@ -65,9 +71,12 @@ public:
     TaskQueue *taskQueue() const;
     void setTaskQueue(TaskQueue *taskQueue);
 
-    // Runs jobs, which delete themselves, and shows what each finds as it
-    // finishes: componentComplete() does it with the used sources'.
-    void load(const QList<ListInstalledJob *> &jobs);
+    // Runs job, which deletes itself, to list what the source sourceId has
+    // installed: once it finishes, what it found replaces that source's
+    // packages, or, if it failed, its error shows and they stay. Only each
+    // source's last job counts: one that another replaced changes nothing
+    // when it ends. componentComplete() runs one for each used source.
+    void load(const QString &sourceId, ListInstalledJob *job);
 
     int rowCount(const QModelIndex &parent = {}) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -83,6 +92,11 @@ Q_SIGNALS:
     void kindChanged();
     void taskQueueChanged();
 
+protected:
+    // A new job, which deletes itself, that lists what source has
+    // installed: its own; a test's fake instead.
+    virtual ListInstalledJob *createListInstalledJob(const Source &source);
+
 private:
     // The row of the package; -1 if it isn't shown.
     int rowOf(const QString &source, const QString &packageId) const;
@@ -90,8 +104,10 @@ private:
     // Fills the rows again from every package found, after one of them changed.
     void updateRows();
 
-    int m_runningJobs = 0;
-    QStringList m_errorTexts;
+    // Each source's last job, while it runs, by source id.
+    QHash<QString, ListInstalledJob *> m_jobs;
+    // Why each source's last job that ended failed, by source id.
+    QMap<QString, QString> m_errorTexts;
     QString m_filterText;
     Kind m_kind = AllKinds;
     QPointer<TaskQueue> m_taskQueue;

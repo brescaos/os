@@ -5,7 +5,8 @@
 // polkit/zum.rules), its progress and result read from its JSON Lines
 // (cli/output/installjson.h). One queue for both, since zum runs one at a
 // time (cli/core/lock.h). Its rows, the one running first, then those
-// waiting, are for a list of them (the Installed page, later).
+// waiting, are for a list of them: the Installed page shows its installs
+// (InstallTasksModel).
 #pragma once
 
 #include <QAbstractListModel>
@@ -33,6 +34,10 @@ public:
         SourceRole = Qt::UserRole + 1,
         PackageIdRole,
         NameRole,
+        // Its package as its page or row showed it: its one-line
+        // description and its icon (PackageIcon.qml's iconSource).
+        DescriptionRole,
+        IconSourceRole,
         // Its Action.
         ActionRole,
         // Whether its zum is running; else it's waiting.
@@ -51,9 +56,15 @@ public:
     // Leaves the zum running, to its end.
     ~TaskQueue() override;
 
-    // Adds the package's task last, unless the package already has one here
-    // (whatever its action); it starts at once if nothing runs.
-    Q_INVOKABLE void enqueue(TaskQueue::Action action, const QString &source, const QString &packageId, const QString &name);
+    // Adds the package's task last, with its package as its page or row
+    // shows it (description, iconSource), unless the package already has one
+    // here (whatever its action); it starts at once if nothing runs.
+    Q_INVOKABLE void enqueue(TaskQueue::Action action,
+                             const QString &source,
+                             const QString &packageId,
+                             const QString &name,
+                             const QString &description,
+                             const QString &iconSource);
     // Removes those waiting; the one running goes on (quitting, Main.qml).
     Q_INVOKABLE void clearWaiting();
     // Whether the package's task is waiting or running.
@@ -85,6 +96,8 @@ private:
         QString source;
         QString packageId;
         QString name;
+        QString description;
+        QString iconSource;
         bool isRunning = false;
         int percent = -1;
     };

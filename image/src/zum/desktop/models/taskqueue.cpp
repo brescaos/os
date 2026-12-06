@@ -50,13 +50,22 @@ TaskQueue::~TaskQueue()
     }
 }
 
-void TaskQueue::enqueue(TaskQueue::Action action, const QString &source, const QString &packageId, const QString &name)
+void TaskQueue::enqueue(TaskQueue::Action action, const QString &source, const QString &packageId, const QString &name,
+                        const QString &description,
+                        const QString &iconSource)
 {
     if (rowOf(source, packageId) >= 0) {
         return;
     }
     beginInsertRows({}, m_entries.size(), m_entries.size());
-    m_entries.append({.action = action, .source = source, .packageId = packageId, .name = name, .isRunning = false, .percent = -1});
+    m_entries.append({.action = action,
+                      .source = source,
+                      .packageId = packageId,
+                      .name = name,
+                      .description = description,
+                      .iconSource = iconSource,
+                      .isRunning = false,
+                      .percent = -1});
     endInsertRows();
     Q_EMIT countChanged();
     Q_EMIT packageChanged(source, packageId);
@@ -224,6 +233,10 @@ QVariant TaskQueue::data(const QModelIndex &index, int role) const
         return entry.packageId;
     case NameRole:
         return entry.name;
+    case DescriptionRole:
+        return entry.description;
+    case IconSourceRole:
+        return entry.iconSource;
     case ActionRole:
         return int(entry.action);
     case IsRunningRole:
@@ -240,6 +253,8 @@ QHash<int, QByteArray> TaskQueue::roleNames() const
         {SourceRole, "source"},
         {PackageIdRole, "packageId"},
         {NameRole, "name"},
+        {DescriptionRole, "description"},
+        {IconSourceRole, "iconSource"},
         {ActionRole, "action"},
         {IsRunningRole, "isRunning"},
         {PercentRole, "percent"},
