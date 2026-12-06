@@ -1,7 +1,8 @@
 // A row of what's installed (InstalledPage.qml): the icon, the name, its kind
 // and version, and Uninstall, which asks for it (uninstallRequested); while
-// its uninstall is queued (isQueued), a progress bar as wide as Uninstall in
-// its place, indeterminate until the uninstall says its percent. As wide as
+// its uninstall is queued (isQueued), its progress (TaskProgress.qml),
+// wider than Uninstall, in its place, with Cancel while it waits
+// (cancelRequested). As wide as
 // it's made, its content no wider than maximumContentWidth, centered
 // (ContentPage.qml).
 // Its texts come from the package: shown as plain text. Clicking it emits
@@ -25,6 +26,8 @@ Item {
     required property real maximumContentWidth
     // Its uninstall is waiting or running (TaskQueue).
     required property bool isQueued
+    // Its uninstall's zum runs; else it waits.
+    required property bool isTaskRunning
     // 0 to 100; -1 while it's unknown.
     required property int taskPercent
     property bool isSkeleton: false
@@ -34,6 +37,7 @@ Item {
 
     signal clicked()
     signal uninstallRequested()
+    signal cancelRequested()
 
     implicitHeight: rowDelegate.implicitHeight
 
@@ -113,7 +117,7 @@ Item {
                 }
             }
 
-            // Its skeleton and its progress bar as big as it is.
+            // Its skeleton as big as it is.
             QQC2.Button {
                 id: removeButton
                 objectName: "remove"
@@ -122,14 +126,15 @@ Item {
                 onClicked: row.uninstallRequested()
             }
 
-            QQC2.ProgressBar {
-                objectName: "removeProgress"
-                Layout.preferredWidth: removeButton.implicitWidth
+            TaskProgress {
+                objectName: "taskProgress"
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 10
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 10
                 visible: !row.isSkeleton && row.isQueued
-                from: 0
-                to: 100
-                indeterminate: row.taskPercent < 0
-                value: Math.max(0, row.taskPercent)
+                action: TaskQueue.Uninstall
+                isRunning: row.isTaskRunning
+                percent: row.taskPercent
+                onCancelRequested: row.cancelRequested()
             }
 
             Skeleton {

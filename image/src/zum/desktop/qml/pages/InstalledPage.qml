@@ -6,6 +6,7 @@
 // InstalledRow.qml; clicking it, or an install, opens the package's page
 // (Main.qml's openPackage()). Its Uninstall asks first (Main.qml's
 // confirmUninstall()); while that's queued the row shows its progress, and
+// Cancel takes it out of the queue while it waits, as an install's, and
 // once uninstalled it leaves the list; once installed, a package shows in it
 // (InstalledModel follows TaskQueue). While nothing has loaded, five
 // skeleton rows below the header. Its title comes from its entry in the
@@ -63,6 +64,7 @@ ContentPage {
                         description: task.description,
                         iconSource: task.iconSource,
                     })
+                    onCancelRequested: TaskQueue.cancel(task.source, task.packageId)
                 }
             }
 
@@ -136,6 +138,7 @@ ContentPage {
                 iconSource: row.iconSource,
             })
             onUninstallRequested: applicationWindow().confirmUninstall(row.source, row.packageId, row.name, row.description, row.iconSource)
+            onCancelRequested: TaskQueue.cancel(row.source, row.packageId)
         }
 
         footer: Column {
@@ -153,6 +156,7 @@ ContentPage {
                     version: ""
                     iconSource: ""
                     isQueued: false
+                    isTaskRunning: false
                     taskPercent: -1
                 }
             }

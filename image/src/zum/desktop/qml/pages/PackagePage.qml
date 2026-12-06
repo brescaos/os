@@ -1,7 +1,8 @@
 // What every package's page shows, AppPage's and ToolPage's: its icon, name
 // and description, as the card that opens it has them, its actions at the
 // right of the name (PackageActions.qml: Install queues its install
-// (TaskQueue), Uninstall asks first (Main.qml's confirmUninstall())), then,
+// (TaskQueue), Uninstall asks first (Main.qml's confirmUninstall()), Cancel
+// takes a waiting one out of the queue), then,
 // once its source has said (PackageDetails), whether it's installed, About (its full
 // description, else its one-line one) and the rest, a field each, those it
 // doesn't say left out, the website last, a link; until it has, a
@@ -69,6 +70,7 @@ ContentPage {
     title: page.name
 
     ColumnLayout {
+        id: content
         spacing: Kirigami.Units.gridUnit
 
         RowLayout {
@@ -130,9 +132,14 @@ ContentPage {
                         isLoading: page.details.isLoading
                         isInstalled: page.details.isInstalled
                         isQueued: page.details.isQueued
+                        taskAction: page.details.taskAction
+                        isTaskRunning: page.details.isTaskRunning
                         taskPercent: page.details.taskPercent
+                        // Half the page's content, at most (the owner).
+                        progressWidth: content.width / 2
                         onInstallRequested: TaskQueue.enqueue(TaskQueue.Install, page.source, page.packageId, page.name, page.description, page.iconSource)
                         onUninstallRequested: applicationWindow().confirmUninstall(page.source, page.packageId, page.name, page.description, page.iconSource)
+                        onCancelRequested: TaskQueue.cancel(page.source, page.packageId)
                     }
                 }
 

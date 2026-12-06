@@ -145,6 +145,7 @@ qt_add_qml_module(zum-desktop-ui
         desktop/qml/components/PackageCard.qml
         desktop/qml/components/InstalledRow.qml
         desktop/qml/components/TaskRow.qml
+        desktop/qml/components/TaskProgress.qml
         desktop/qml/components/PackageIcon.qml
         desktop/qml/components/Badge.qml
         desktop/qml/components/PackageActions.qml

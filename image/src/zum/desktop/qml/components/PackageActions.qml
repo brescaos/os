@@ -2,8 +2,9 @@
 // once it's known whether it's installed, Install if it isn't, Uninstall if
 // it is; until then, a Skeleton.qml as big as Install. Each asks for its
 // task (installRequested, uninstallRequested); while the task is queued,
-// waiting or running, a progress bar as wide as the button it replaces
-// takes its place, indeterminate until the task says its percent.
+// waiting or running, its progress (TaskProgress.qml), at most
+// progressWidth wide, takes its place, with Cancel while it waits
+// (cancelRequested).
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -17,11 +18,18 @@ RowLayout {
     required property bool isInstalled
     // Its install or uninstall is waiting or running (TaskQueue).
     required property bool isQueued
+    // Its task's TaskQueue.Action, and whether its zum runs; while it's queued.
+    required property int taskAction
+    required property bool isTaskRunning
     // 0 to 100; -1 while it's unknown.
     required property int taskPercent
+    // Its progress's width while its task is queued, at most:
+    // narrower where there's no room.
+    required property real progressWidth
 
     signal installRequested()
     signal uninstallRequested()
+    signal cancelRequested()
 
     objectName: "actions"
     spacing: Kirigami.Units.smallSpacing
@@ -37,22 +45,21 @@ RowLayout {
     }
 
     QQC2.Button {
-        id: uninstallButton
         objectName: "uninstall"
         visible: !actions.isLoading && actions.isInstalled && !actions.isQueued
         text: KI18n.i18nc("@action:button", "Uninstall")
         onClicked: actions.uninstallRequested()
     }
 
-    // Installed, its task is an uninstall: Uninstall's place.
-    QQC2.ProgressBar {
+    TaskProgress {
         objectName: "taskProgress"
-        Layout.preferredWidth: actions.isInstalled ? uninstallButton.implicitWidth : installButton.implicitWidth
+        Layout.preferredWidth: actions.progressWidth
+        Layout.maximumWidth: actions.progressWidth
         visible: actions.isQueued
-        from: 0
-        to: 100
-        indeterminate: actions.taskPercent < 0
-        value: Math.max(0, actions.taskPercent)
+        action: actions.taskAction
+        isRunning: actions.isTaskRunning
+        percent: actions.taskPercent
+        onCancelRequested: actions.cancelRequested()
     }
 
     Skeleton {

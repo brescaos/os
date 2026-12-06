@@ -1,7 +1,8 @@
 // A package's page's details: its job runs while the event loop does, then
 // what it found is theirs, or its error; a homepage only if it's the web's,
 // and screenshots only if they're Flathub's; whether its package is queued
-// to install or uninstall, and its percent, with a fake pkexec.
+// to install or uninstall, its action,
+// whether it runs and its percent, with a fake pkexec.
 #include "../../../desktop/models/packagedetails.h"
 
 #include <QDir>
@@ -177,20 +178,24 @@ private Q_SLOTS:
         setUpKate(details, queue);
         QList<int> percents;
         QList<bool> queued;
+        QList<bool> running;
         connect(&details, &PackageDetails::taskStateChanged, this, [&] {
             percents << details.taskPercent();
             queued << details.isQueued();
+            running << details.isTaskRunning();
         });
         QSignalSpy infoChanged(&details, &PackageDetails::infoChanged);
         QVERIFY(!details.isQueued());
 
         queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {});
         QVERIFY(details.isQueued());
+        QCOMPARE(details.taskAction(), TaskQueue::Install);
         QVERIFY(infoChanged.wait(10000));
         QTRY_VERIFY_WITH_TIMEOUT(!details.isQueued(), 10000);
 
         QCOMPARE(percents, (QList<int>{-1, -1, 40, 100, -1}));
         QCOMPARE(queued, (QList<bool>{true, true, true, true, false}));
+        QCOMPARE(running, (QList<bool>{false, true, true, true, false}));
         QVERIFY(details.isInstalled());
         QCOMPARE(details.taskPercent(), -1);
     }
@@ -214,6 +219,8 @@ private Q_SLOTS:
 
         queue.enqueue(TaskQueue::Uninstall, u"brew"_s, u"git"_s, u"git"_s, {}, {});
         QVERIFY(details.isQueued());
+        QCOMPARE(details.taskAction(), TaskQueue::Uninstall);
+        QVERIFY(details.isTaskRunning());
         QVERIFY(infoChanged.wait(10000));
         QTRY_VERIFY_WITH_TIMEOUT(!details.isQueued(), 10000);
 
@@ -221,6 +228,7 @@ private Q_SLOTS:
         QVERIFY(!details.isInstalled());
         QVERIFY(details.installedVersion().isEmpty());
         QVERIFY(!details.isUpdateAvailable());
+        QVERIFY(!details.isTaskRunning());
     }
 
     void testIgnoresOtherPackagesTasks()
@@ -245,6 +253,8 @@ private Q_SLOTS:
         PackageDetails details;
         QVERIFY(!details.isQueued());
         QCOMPARE(details.taskPercent(), -1);
+        QVERIFY(!details.isTaskRunning());
+        QCOMPARE(details.taskAction(), TaskQueue::Install);
     }
 };
 

@@ -2,7 +2,7 @@
 // name and description, as the card that opens it has them, and, once its
 // source's InfoJob (infojob.h) has run in the background, the rest.
 // Whether its install or uninstall is waiting or running in the app's
-// TaskQueue, and its percent; installed or not as those end.
+// TaskQueue, its action, whether it runs and its percent; installed or not as those end.
 #pragma once
 
 #include "../../lib/jobs/infojob.h"
@@ -57,6 +57,10 @@ class PackageDetails : public QObject, public QQmlParserStatus
     // Its task's percent, 0 to 100; -1 while it's unknown (TaskQueue's
     // PercentRole).
     Q_PROPERTY(int taskPercent READ taskPercent NOTIFY taskStateChanged)
+    // What its task does (TaskQueue::Action), and whether it's running;
+    // Install and false while it has no task in taskQueue.
+    Q_PROPERTY(TaskQueue::Action taskAction READ taskAction NOTIFY taskStateChanged)
+    Q_PROPERTY(bool isTaskRunning READ isTaskRunning NOTIFY taskStateChanged)
 
 public:
     using QObject::QObject;
@@ -79,6 +83,8 @@ public:
     void setTaskQueue(TaskQueue *taskQueue);
     bool isQueued() const;
     int taskPercent() const;
+    TaskQueue::Action taskAction() const;
+    bool isTaskRunning() const;
 
     // Runs job, which deletes itself, and shows what it finds:
     // componentComplete() does it with the source's on the system.

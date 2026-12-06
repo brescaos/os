@@ -89,6 +89,19 @@ void TaskQueue::clearWaiting()
     }
 }
 
+void TaskQueue::cancel(const QString &source, const QString &packageId)
+{
+    const int row = rowOf(source, packageId);
+    if (row < 0 || m_entries.at(row).isRunning) {
+        return;
+    }
+    beginRemoveRows({}, row, row);
+    m_entries.removeAt(row);
+    endRemoveRows();
+    Q_EMIT countChanged();
+    Q_EMIT packageChanged(source, packageId);
+}
+
 bool TaskQueue::contains(const QString &source, const QString &packageId) const
 {
     return rowOf(source, packageId) >= 0;
@@ -98,6 +111,18 @@ int TaskQueue::percent(const QString &source, const QString &packageId) const
 {
     const int row = rowOf(source, packageId);
     return row < 0 ? -1 : m_entries.at(row).percent;
+}
+
+bool TaskQueue::isRunning(const QString &source, const QString &packageId) const
+{
+    const int row = rowOf(source, packageId);
+    return row >= 0 && m_entries.at(row).isRunning;
+}
+
+TaskQueue::Action TaskQueue::action(const QString &source, const QString &packageId) const
+{
+    const int row = rowOf(source, packageId);
+    return row < 0 ? Install : m_entries.at(row).action;
 }
 
 int TaskQueue::rowOf(const QString &source, const QString &packageId) const

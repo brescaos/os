@@ -189,6 +189,7 @@ private Q_SLOTS:
         queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {});
         QVERIFY(model.index(1).data(InstalledModel::IsQueuedRole).toBool());
         QVERIFY(!model.index(0).data(InstalledModel::IsQueuedRole).toBool());
+        QVERIFY(model.index(1).data(InstalledModel::IsTaskRunningRole).toBool());
         QCOMPARE(model.index(1).data(InstalledModel::TaskPercentRole).toInt(), -1);
         QVERIFY(uninstalled.wait(10000));
 
@@ -198,6 +199,31 @@ private Q_SLOTS:
         QCOMPARE(rowsRemoved.size(), 1);
         QCOMPARE(rowsRemoved.first().at(1).toInt(), 1);
         QCOMPARE(rowsRemoved.first().at(2).toInt(), 1);
+    }
+
+    void testFollowsWhetherItsUninstallRuns()
+    {
+        InstalledModel model;
+        model.load(u"flatpak"_s, new FakeListInstalledJob(flatpakApps, 0));
+        QTRY_VERIFY(!model.isLoading());
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        model.setTaskQueue(&queue);
+        QList<bool> running;
+        connect(&model, &QAbstractItemModel::dataChanged, this, [&](const QModelIndex &topLeft, const QModelIndex &, const QList<int> &roles) {
+            if (topLeft.row() == 1 && roles.contains(InstalledModel::IsTaskRunningRole)) {
+                running << topLeft.data(InstalledModel::IsTaskRunningRole).toBool();
+            }
+        });
+        QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
+
+        // Okular isn't listed: its uninstall only makes Kate's wait.
+        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {});
+        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {});
+        QVERIFY(model.index(1).data(InstalledModel::IsQueuedRole).toBool());
+        QVERIFY(!model.index(1).data(InstalledModel::IsTaskRunningRole).toBool());
+        QTRY_COMPARE_WITH_TIMEOUT(uninstalled.count(), 2, 10000);
+
+        QCOMPARE(running, (QList<bool>{false, true, true, true}));
     }
 
     void testUninstalledWhileHidden()
@@ -228,6 +254,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!model.isLoading());
 
         QVERIFY(!model.index(1).data(InstalledModel::IsQueuedRole).toBool());
+        QVERIFY(!model.index(1).data(InstalledModel::IsTaskRunningRole).toBool());
         QCOMPARE(model.index(1).data(InstalledModel::TaskPercentRole).toInt(), -1);
     }
 

@@ -1,8 +1,8 @@
-// An install on the Installed page: its kind, a progress bar while it runs,
-// indeterminate until its percent is known, "Waiting" in its place while it
-// waits, and a click that says so.
+// An install on the Installed page: its kind, its progress, with its state, and a click
+// that says so; its Cancel asks for it, not for the row's click.
 import QtQuick
 import QtTest
+import org.kde.kirigami as Kirigami
 import com.brescaos.zum
 
 TestCase {
@@ -27,6 +27,11 @@ TestCase {
         signalName: "clicked"
     }
 
+    SignalSpy {
+        id: cancelSpy
+        signalName: "cancelRequested"
+    }
+
     function createRow(properties) {
         const row = createTemporaryObject(rowComponent, testCase, Object.assign({
             source: "flatpak",
@@ -40,28 +45,32 @@ TestCase {
         return row;
     }
 
-    function test_runningShowsItsPercent() {
+    function test_runningShowsItsProgress() {
         const row = createRow({ percent: 40 });
         const progress = findChild(row, "taskProgress");
         verify(progress.visible);
-        verify(!progress.indeterminate);
-        compare(progress.value, 40);
-        verify(!findChild(row, "waiting").visible);
-    }
-
-    function test_runningIsIndeterminateUntilItsPercent() {
-        const row = createRow({});
-        const progress = findChild(row, "taskProgress");
-        verify(progress.visible);
-        verify(progress.indeterminate);
+        compare(findChild(progress, "state").text, "Installing");
+        compare(findChild(progress, "bar").value, 40);
+        verify(!findChild(progress, "cancel").visible);
     }
 
     function test_waitingSaysSo() {
         const row = createRow({ isRunning: false });
-        verify(!findChild(row, "taskProgress").visible);
-        const waiting = findChild(row, "waiting");
-        verify(waiting.visible);
-        compare(waiting.text, "Waiting");
+        const progress = findChild(row, "taskProgress");
+        verify(progress.visible);
+        compare(findChild(progress, "state").text, "Waiting");
+        verify(findChild(progress, "cancel").visible);
+    }
+
+    function test_cancelAsksForIt() {
+        const row = createRow({ isRunning: false });
+        clickedSpy.clear();
+        cancelSpy.clear();
+        clickedSpy.target = row;
+        cancelSpy.target = row;
+        mouseClick(findChild(row, "cancel"));
+        compare(cancelSpy.count, 1);
+        compare(clickedSpy.count, 0);
     }
 
     function test_kindIsItsSources() {
@@ -76,5 +85,11 @@ TestCase {
         clickedSpy.target = row;
         mouseClick(row);
         compare(clickedSpy.count, 1);
+    }
+
+    function test_progressAtMostTenGridUnits() {
+        const row = createRow({});
+        const progress = findChild(row, "taskProgress");
+        tryCompare(progress, "width", Kirigami.Units.gridUnit * 10);
     }
 }

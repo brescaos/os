@@ -131,6 +131,16 @@ int PackageDetails::taskPercent() const
     return m_taskQueue ? m_taskQueue->percent(m_source, m_packageId) : -1;
 }
 
+TaskQueue::Action PackageDetails::taskAction() const
+{
+    return m_taskQueue ? m_taskQueue->action(m_source, m_packageId) : TaskQueue::Install;
+}
+
+bool PackageDetails::isTaskRunning() const
+{
+    return m_taskQueue && m_taskQueue->isRunning(m_source, m_packageId);
+}
+
 void PackageDetails::load(InfoJob *job)
 {
     m_job = job;

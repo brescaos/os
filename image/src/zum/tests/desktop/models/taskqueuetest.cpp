@@ -1,6 +1,7 @@
 // The app's task queue, with a fake pkexec that plays zum: one install or
 // uninstall at a time in the order asked, the progress and result from
-// zum's JSON Lines, each way a task fails, and quitting's clearWaiting().
+// zum's JSON Lines, each way a task fails, cancelling one waiting, and quitting's
+// clearWaiting().
 #include "../../../desktop/models/taskqueue.h"
 
 #include <QDir>
@@ -288,6 +289,62 @@ private Q_SLOTS:
         queue.clearWaiting();
         QVERIFY(countChanged.isEmpty());
         QCOMPARE(queue.rowCount(), 0);
+    }
+
+    void testCancelTakesOutAWaitingTask()
+    {
+        TaskQueue queue(fakeZumCommand());
+        QSignalSpy installed(&queue, &TaskQueue::installed);
+        QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
+        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {});
+        queue.enqueue(TaskQueue::Uninstall, u"brew"_s, u"git"_s, u"git"_s, {}, {});
+        QVERIFY(queue.isRunning(u"flatpak"_s, u"org.kde.kate"_s));
+        QVERIFY(!queue.isRunning(u"brew"_s, u"git"_s));
+        QCOMPARE(queue.action(u"brew"_s, u"git"_s), TaskQueue::Uninstall);
+        QSignalSpy changed(&queue, &TaskQueue::packageChanged);
+        QSignalSpy countChanged(&queue, &TaskQueue::countChanged);
+        queue.cancel(u"brew"_s, u"git"_s);
+
+        QCOMPARE(queue.rowCount(), 1);
+        QVERIFY(!queue.contains(u"brew"_s, u"git"_s));
+        QCOMPARE(countChanged.count(), 1);
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(changed.first(), (QList<QVariant>{u"brew"_s, u"git"_s}));
+
+        QVERIFY(installed.wait(10000));
+        QTest::qWait(100);
+        QCOMPARE(calls(), QStringList{pkexecCall(u"install"_s, u"flatpak"_s, u"org.kde.kate"_s)});
+        QVERIFY(uninstalled.isEmpty());
+        QCOMPARE(queue.rowCount(), 0);
+    }
+
+    void testCancelLeavesTheOneRunning()
+    {
+        TaskQueue queue(fakeZumCommand());
+        QSignalSpy installed(&queue, &TaskQueue::installed);
+        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {});
+        QSignalSpy changed(&queue, &TaskQueue::packageChanged);
+        QSignalSpy countChanged(&queue, &TaskQueue::countChanged);
+        queue.cancel(u"flatpak"_s, u"org.kde.kate"_s);
+
+        QCOMPARE(queue.rowCount(), 1);
+        QVERIFY(queue.isRunning(u"flatpak"_s, u"org.kde.kate"_s));
+        QVERIFY(changed.isEmpty());
+        QVERIFY(countChanged.isEmpty());
+        QVERIFY(installed.wait(10000));
+        QCOMPARE(installed.first(), (QList<QVariant>{u"flatpak"_s, u"org.kde.kate"_s}));
+    }
+
+    void testCancelWithoutTheTask()
+    {
+        TaskQueue queue(fakeZumCommand());
+        QSignalSpy countChanged(&queue, &TaskQueue::countChanged);
+        queue.cancel(u"flatpak"_s, u"org.kde.kate"_s);
+
+        QVERIFY(countChanged.isEmpty());
+        QCOMPARE(queue.rowCount(), 0);
+        QVERIFY(!queue.isRunning(u"flatpak"_s, u"org.kde.kate"_s));
+        QCOMPARE(queue.action(u"flatpak"_s, u"org.kde.kate"_s), TaskQueue::Install);
     }
 };
 

@@ -53,10 +53,14 @@ public:
         // Its icon: an image's URL or a name in the icon theme
         // (Source::iconSource()); empty where its source has none.
         IconSourceRole,
-        // Whether its task (an uninstall) is waiting in taskQueue or running.
+        // Whether the package has a task in taskQueue, waiting or running
+        // (today only an uninstall).
         IsQueuedRole,
-        // Its task's percent, 0 to 100; -1 while it's unknown or it has none
-        // (TaskQueue's PercentRole).
+        // Whether that task is running; false while it waits, and when the
+        // package has no task.
+        IsTaskRunningRole,
+        // That task's percent, 0 to 100 (TaskQueue's PercentRole); -1 until
+        // zum says one, and when the package has no task.
         TaskPercentRole,
     };
 

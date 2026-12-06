@@ -1,7 +1,7 @@
-// A task of the app's queue (TaskQueue) on the Installed page
-// (InstalledPage.qml): its package's icon, name and kind, and, while its
-// zum runs, a progress bar, indeterminate until it says its percent; while
-// it waits, "Waiting" in the bar's place. Its texts come from the package:
+// An install of the app's queue (TaskQueue) on the Installed page
+// (InstalledPage.qml): its package's icon, name and kind, and its
+// progress (TaskProgress.qml), with Cancel while it waits
+// (cancelRequested). Its texts come from the package:
 // shown as plain text. Clicking it emits clicked(): the page opens the
 // package.
 import QtQuick
@@ -21,6 +21,8 @@ QQC2.ItemDelegate {
     required property bool isRunning
     // 0 to 100; -1 while it's unknown.
     required property int percent
+
+    signal cancelRequested()
 
     text: row.name
 
@@ -58,23 +60,14 @@ QQC2.ItemDelegate {
             }
         }
 
-        QQC2.ProgressBar {
+        TaskProgress {
             objectName: "taskProgress"
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 6
-            visible: row.isRunning
-            from: 0
-            to: 100
-            indeterminate: row.percent < 0
-            value: Math.max(0, row.percent)
-        }
-
-        QQC2.Label {
-            objectName: "waiting"
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 6
-            visible: !row.isRunning
-            text: KI18n.i18nc("@info a queued task's state", "Waiting")
-            horizontalAlignment: Text.AlignHCenter
-            opacity: 0.7
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 10
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 10
+            action: TaskQueue.Install
+            isRunning: row.isRunning
+            percent: row.percent
+            onCancelRequested: row.cancelRequested()
         }
     }
 }

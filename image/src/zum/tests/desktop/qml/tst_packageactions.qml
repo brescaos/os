@@ -1,7 +1,8 @@
 // A package's actions: a skeleton while it isn't known whether it's installed,
 // then Install if it isn't, Uninstall if it is; each asks for its task, and
-// while that's queued a progress bar takes the button's place, indeterminate
-// until it has a percent.
+// while that's queued its progress takes the button's place, at most as wide
+// as it's given, with its state, and its Cancel asks to take it out of the
+// queue.
 import QtQuick
 import QtQuick.Layouts
 import QtTest
@@ -22,17 +23,40 @@ TestCase {
         PackageActions {}
     }
 
+    // As on its page: in a row, after a spacer that takes what's left.
+    Component {
+        id: inRowComponent
+        RowLayout {
+            Item {
+                Layout.fillWidth: true
+            }
+
+            PackageActions {
+                isLoading: false
+                isInstalled: false
+                isQueued: true
+                taskAction: TaskQueue.Install
+                isTaskRunning: false
+                taskPercent: -1
+                progressWidth: 300
+            }
+        }
+    }
+
     Component {
         id: spyComponent
         SignalSpy {}
     }
 
-    function createActions(isLoading, isInstalled, isQueued = false, taskPercent = -1) {
+    function createActions(isLoading, isInstalled, isQueued = false, taskPercent = -1, isTaskRunning = false, taskAction = TaskQueue.Install) {
         const actions = createTemporaryObject(actionsComponent, testCase, {
             isLoading: isLoading,
             isInstalled: isInstalled,
             isQueued: isQueued,
             taskPercent: taskPercent,
+            isTaskRunning: isTaskRunning,
+            taskAction: taskAction,
+            progressWidth: 300,
         });
         verify(actions, "PackageActions.qml didn't load");
         return actions;
@@ -62,23 +86,45 @@ TestCase {
         verify(!findChild(actions, "taskProgress").visible);
     }
 
-    function test_queuedIndeterminate() {
+    function test_queuedWaiting() {
         const actions = createActions(false, false, true, -1);
         const progress = findChild(actions, "taskProgress");
         verify(progress.visible);
-        verify(progress.indeterminate);
-        compare(progress.Layout.preferredWidth, findChild(actions, "install").implicitWidth);
+        compare(findChild(progress, "state").text, "Waiting");
+        verify(findChild(progress, "cancel").visible);
+        tryCompare(progress, "width", 300);
         verify(!findChild(actions, "install").visible);
         verify(!findChild(actions, "uninstall").visible);
         verify(!findChild(actions, "actionsSkeleton").visible);
     }
 
+    function test_progressAtMostItsWidthInAWideRow() {
+        const row = createTemporaryObject(inRowComponent, testCase, { width: 1000 });
+        verify(row, "PackageActions.qml didn't load");
+        const progress = findChild(row, "taskProgress");
+        tryCompare(progress, "width", 300);
+        tryVerify(() => Math.abs(progress.mapToItem(row, progress.width, 0).x - row.width) <= 1,
+                  5000, "the progress isn't at the row's right end");
+    }
+
+    function test_progressShrinksInANarrowRow() {
+        const row = createTemporaryObject(inRowComponent, testCase, { width: 150 });
+        verify(row, "PackageActions.qml didn't load");
+        const progress = findChild(row, "taskProgress");
+        const cancel = findChild(row, "cancel");
+        tryVerify(() => progress.width > 0 && progress.width <= 150, 5000, "the progress doesn't shrink");
+        tryVerify(() => cancel.width > 0 && cancel.mapToItem(row, cancel.width, 0).x <= row.width + 0.5,
+                  5000, "Cancel doesn't fit in the row");
+    }
+
     function test_installingItsPercent() {
-        const actions = createActions(false, false, true, 40);
+        const actions = createActions(false, false, true, 40, true);
         const progress = findChild(actions, "taskProgress");
         verify(progress.visible);
-        verify(!progress.indeterminate);
-        compare(progress.value, 40);
+        compare(findChild(progress, "state").text, "Installing");
+        compare(findChild(progress, "percent").text, "40%");
+        compare(findChild(progress, "bar").value, 40);
+        verify(!findChild(progress, "cancel").visible);
     }
 
     function test_queuedWhileLoading() {
@@ -95,11 +141,12 @@ TestCase {
     }
 
     function test_queuedToUninstall() {
-        const actions = createActions(false, true, true, -1);
+        const actions = createActions(false, true, true, -1, true, TaskQueue.Uninstall);
         const progress = findChild(actions, "taskProgress");
         verify(progress.visible);
-        verify(progress.indeterminate);
-        compare(progress.Layout.preferredWidth, findChild(actions, "uninstall").implicitWidth);
+        compare(findChild(progress, "state").text, "Uninstalling");
+        verify(findChild(progress, "bar").indeterminate);
+        tryCompare(progress, "width", 300);
         verify(!findChild(actions, "install").visible);
         verify(!findChild(actions, "uninstall").visible);
         verify(!findChild(actions, "actionsSkeleton").visible);
@@ -109,6 +156,13 @@ TestCase {
         const actions = createActions(false, true);
         const spy = createTemporaryObject(spyComponent, testCase, { target: actions, signalName: "uninstallRequested" });
         mouseClick(findChild(actions, "uninstall"));
+        compare(spy.count, 1);
+    }
+
+    function test_cancelAsksForIt() {
+        const actions = createActions(false, false, true, -1);
+        const spy = createTemporaryObject(spyComponent, testCase, { target: actions, signalName: "cancelRequested" });
+        mouseClick(findChild(actions, "cancel"));
         compare(spy.count, 1);
     }
 }

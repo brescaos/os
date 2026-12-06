@@ -4,7 +4,8 @@
 // their own password, kept 5 minutes, and refuses anyone else:
 // polkit/zum.rules), its progress and result read from its JSON Lines
 // (cli/output/installjson.h). One queue for both, since zum runs one at a
-// time (cli/core/lock.h). Its rows, the one running first, then those
+// time (cli/core/lock.h); one waiting can be cancelled, not one running.
+// Its rows, the one running first, then those
 // waiting, are for a list of them: the Installed page shows its installs
 // (InstallTasksModel).
 #pragma once
@@ -67,10 +68,21 @@ public:
                              const QString &iconSource);
     // Removes those waiting; the one running goes on (quitting, Main.qml).
     Q_INVOKABLE void clearWaiting();
+    // Takes the package's task out of the queue if it's waiting. One running
+    // goes on, as clearWaiting()'s: its zum runs as root and can't be stopped
+    // from here. Nothing happens if the package has no task in the queue.
+    Q_INVOKABLE void cancel(const QString &source, const QString &packageId);
     // Whether the package's task is waiting or running.
     bool contains(const QString &source, const QString &packageId) const;
-    // The package's PercentRole; -1 also if it isn't here.
+    // The percent of the package's task (PercentRole); -1 also when the
+    // package has no task in the queue.
     int percent(const QString &source, const QString &packageId) const;
+    // Whether the package's task is running; false while it waits, and when
+    // the package has no task in the queue.
+    bool isRunning(const QString &source, const QString &packageId) const;
+    // What the package's task does (Action); Install when the package has no
+    // task in the queue.
+    Action action(const QString &source, const QString &packageId) const;
 
     int rowCount(const QModelIndex &parent = {}) const override;
     QVariant data(const QModelIndex &index, int role) const override;
