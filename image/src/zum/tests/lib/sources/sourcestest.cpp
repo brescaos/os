@@ -1,4 +1,6 @@
-// Every source zum knows, found by its id, and the jobs each makes: its own.
+// Every source zum knows, found by its id, and the jobs each makes: its own;
+// a Flatpak app's icon: the remote's catalog's image, else its menu entry's,
+// else its id.
 #include "../../../lib/sources/brew/jobs/infojob.h"
 #include "../../../lib/sources/brew/jobs/installformulajob.h"
 #include "../../../lib/sources/brew/jobs/listfeaturedjob.h"
@@ -6,6 +8,7 @@
 #include "../../../lib/sources/brew/jobs/searchjob.h"
 #include "../../../lib/sources/brew/jobs/uninstallformulajob.h"
 #include "../../../lib/sources/brew/jobs/updatejob.h"
+#include "../../../lib/sources/flatpak/flatpaksource.h"
 #include "../../../lib/sources/flatpak/jobs/infojob.h"
 #include "../../../lib/sources/flatpak/jobs/installjob.h"
 #include "../../../lib/sources/flatpak/jobs/listfeaturedjob.h"
@@ -15,7 +18,12 @@
 #include "../../../lib/sources/flatpak/jobs/updatejob.h"
 #include "../../../lib/sources/sources.h"
 
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QTemporaryDir>
 #include <QTest>
+#include <QUrl>
 
 using namespace Qt::StringLiterals;
 
@@ -40,6 +48,27 @@ private:
             && dynamic_cast<Uninstall *>(source.createUninstallJob(package).get())
             && dynamic_cast<Update *>(source.createUpdateJob().get());
     }
+
+    // Writes contents to path, and the folders it's in.
+    static void writeFile(const QString &path, const QByteArray &contents)
+    {
+        QVERIFY(QDir().mkpath(QFileInfo(path).path()));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(contents);
+    }
+
+    // Flatpak's folders in a temporary one.
+    static Flatpak::Paths flatpakPaths(const QTemporaryDir &folder)
+    {
+        Flatpak::Paths paths;
+        paths.appstreamFolder = folder.filePath(u"appstream"_s);
+        paths.exportsFolder = folder.filePath(u"exports"_s);
+        return paths;
+    }
+
+    static inline const Package libreOffice{.source = u"flatpak"_s, .id = u"org.libreoffice.LibreOffice"_s, .name = u"LibreOffice"_s,
+                                            .version = {}, .description = {}, .shortId = u"LibreOffice"_s};
 
 private Q_SLOTS:
     void testListsEverySourceInOrder()
@@ -74,10 +103,41 @@ private Q_SLOTS:
         QVERIFY(flatpak->kind() == Source::Kind::App);
 
         const Package git{.source = u"brew"_s, .id = u"git"_s, .name = u"git"_s, .version = {}, .description = {}, .shortId = {}};
-        QCOMPARE(brew->themeIconName(git), QString());
-        const Package kate{.source = u"flatpak"_s, .id = u"org.kde.kate"_s, .name = u"Kate"_s, .version = {}, .description = {},
-                           .shortId = u"kate"_s};
-        QCOMPARE(flatpak->themeIconName(kate), u"org.kde.kate"_s);
+        QCOMPARE(brew->iconSource(git), QString());
+    }
+
+    void testFlatpakIconIsTheCatalogsBiggestFirst()
+    {
+        const QTemporaryDir folder;
+        const Flatpak::Paths paths = flatpakPaths(folder);
+        const QString icons = paths.activeAppstreamFolder() + u"/icons/"_s;
+        writeFile(icons + u"64x64/org.libreoffice.LibreOffice.png"_s, "png");
+        writeFile(icons + u"128x128/org.libreoffice.LibreOffice.png"_s, "png");
+        writeFile(paths.exportsFolder + u"/share/applications/org.libreoffice.LibreOffice.desktop"_s,
+                  "[Desktop Entry]\nIcon=org.libreoffice.LibreOffice.startcenter\n");
+        const FlatpakSource flatpak(paths);
+
+        QCOMPARE(flatpak.iconSource(libreOffice), QUrl::fromLocalFile(icons + u"128x128/org.libreoffice.LibreOffice.png"_s).toString());
+        QVERIFY(QFile::remove(icons + u"128x128/org.libreoffice.LibreOffice.png"_s));
+        QCOMPARE(flatpak.iconSource(libreOffice), QUrl::fromLocalFile(icons + u"64x64/org.libreoffice.LibreOffice.png"_s).toString());
+    }
+
+    void testFlatpakIconIsItsMenuEntrysWithoutTheCatalogs()
+    {
+        const QTemporaryDir folder;
+        const Flatpak::Paths paths = flatpakPaths(folder);
+        writeFile(paths.exportsFolder + u"/share/applications/org.libreoffice.LibreOffice.desktop"_s,
+                  "[Desktop Entry]\nName=LibreOffice\nName[es]=LibreOffice\nExec=/usr/bin/flatpak run org.libreoffice.LibreOffice %U\n"
+                  "Icon=org.libreoffice.LibreOffice.startcenter\n\n[Desktop Action Writer]\nIcon=org.libreoffice.LibreOffice.writer\n");
+
+        QCOMPARE(FlatpakSource(paths).iconSource(libreOffice), u"org.libreoffice.LibreOffice.startcenter"_s);
+    }
+
+    void testFlatpakIconIsItsIdWithoutEither()
+    {
+        const QTemporaryDir folder;
+
+        QCOMPARE(FlatpakSource(flatpakPaths(folder)).iconSource(libreOffice), u"org.libreoffice.LibreOffice"_s);
     }
 
     void testEachSourceMakesItsOwnJobs()

@@ -50,8 +50,8 @@ public:
         NameRole,
         VersionRole,
         DescriptionRole,
-        // Its icon's name in the icon theme (Source::themeIconName());
-        // empty where its source has none.
+        // Its icon: an image's URL or a name in the icon theme
+        // (Source::iconSource()); empty where its source has none.
         IconSourceRole,
         // Whether its task (an uninstall) is waiting in taskQueue or running.
         IsQueuedRole,

@@ -20,6 +20,9 @@ struct Paths {
     // Where Flatpak keeps each remote's AppStream catalog, as
     // <remote>/<arch>/active/appstream.xml.
     QString appstreamFolder = QStringLiteral("/var/lib/flatpak/appstream");
+    // Where Flatpak exports what its installed apps give the system: their
+    // menu entries, share/applications/<id>.desktop, and their icons.
+    QString exportsFolder = QStringLiteral("/var/lib/flatpak/exports");
 
     // The remote's catalog, appstream.xml, and its icons, icons/<size>x<size>/,
     // for this computer's architecture: Flatpak's name of it (Qt says arm64

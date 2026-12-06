@@ -184,7 +184,7 @@ QVariant InstalledModel::data(const QModelIndex &index, int role) const
     case DescriptionRole:
         return package.description;
     case IconSourceRole:
-        return Sources::find(package.source)->themeIconName(package);
+        return Sources::find(package.source)->iconSource(package);
     case IsQueuedRole:
         return m_taskQueue && m_taskQueue->contains(package.source, package.id);
     case TaskPercentRole:

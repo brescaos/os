@@ -27,9 +27,9 @@ public:
     // Its name for people: Homebrew, Flatpak.
     virtual QString name() const = 0;
     virtual Kind kind() const = 0;
-    // The name of package's icon in the icon theme, where the source exports
-    // its packages' icons there; else empty.
-    virtual QString themeIconName(const Package &package) const = 0;
+    // Package's icon, where the source has one: an image's URL, or a name in
+    // the icon theme; else empty.
+    virtual QString iconSource(const Package &package) const = 0;
     // Whether it's there to run: Homebrew once zum installs it.
     virtual bool isInstalled() const = 0;
     // Whether the settings enable it (zum source enable).

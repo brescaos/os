@@ -25,7 +25,7 @@ Source::Kind BrewSource::kind() const
     return Kind::TerminalTool;
 }
 
-QString BrewSource::themeIconName(const Package &) const
+QString BrewSource::iconSource(const Package &) const
 {
     return {};
 }
