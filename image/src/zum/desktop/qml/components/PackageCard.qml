@@ -1,11 +1,13 @@
 // A package's card, the same for every source: its icon (PackageIcon.qml)
 // beside its name and its description in a line, centered; whether it's
-// installed, a badge on the name's line, so that the card is as tall either
-// way. Its texts come from the network: shown as plain text. Clicking it
-// emits clicked(): the page that shows it opens the package. As a skeleton
-// (isSkeleton), while packages load, a Skeleton.qml for each of its parts,
-// the icon's and its two lines', where they'd be, as big: the card is as
-// tall, and it takes no clicks.
+// installed, a badge on the name's line, or, while its install or uninstall
+// is queued (TaskQueue), that task's state and percent in its place, the name
+// eliding before the badge, so that the card is as tall either way. Its texts
+// come from the network: shown as plain text. Clicking it emits clicked():
+// the page that shows it opens the package. As a skeleton (isSkeleton), while
+// packages load, a Skeleton.qml for each of its parts, the icon's and its two
+// lines', where they'd be, as big: the card is as tall, and it takes no
+// clicks.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -20,11 +22,32 @@ Kirigami.AbstractCard {
     required property string description
     required property string iconSource
     required property bool isInstalled
+    // Its install or uninstall is waiting or running (TaskQueue).
+    required property bool isQueued
+    // Its task's TaskQueue.Action, and whether its zum runs; while it's queued.
+    required property int taskAction
+    required property bool isTaskRunning
+    // 0 to 100; -1 while it's unknown.
+    required property int taskPercent
     property bool isSkeleton: false
 
     showClickFeedback: !card.isSkeleton
     hoverEnabled: !card.isSkeleton
     Accessible.name: card.name
+
+    // Its task's state, and its percent once zum says one.
+    function taskStateText() {
+        if (!card.isTaskRunning) {
+            return KI18n.i18nc("@info a queued task's state", "Waiting");
+        }
+        const isInstall = card.taskAction === TaskQueue.Install;
+        if (card.taskPercent < 0) {
+            return isInstall ? KI18n.i18nc("@info a queued task's state", "Installing")
+                             : KI18n.i18nc("@info a queued task's state", "Uninstalling");
+        }
+        return isInstall ? KI18n.i18nc("@info a queued task's state and percent, %1 is from 0 to 100", "Installing %1%", card.taskPercent)
+                         : KI18n.i18nc("@info a queued task's state and percent, %1 is from 0 to 100", "Uninstalling %1%", card.taskPercent);
+    }
 
     contentItem: RowLayout {
         spacing: Kirigami.Units.largeSpacing
@@ -53,12 +76,17 @@ Kirigami.AbstractCard {
 
             // The name, elided before the badge.
             RowLayout {
+                id: nameRow
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
 
                 // Empty as a skeleton, but a line tall.
                 QQC2.Label {
                     Layout.fillWidth: true
+                    objectName: "name"
+                    // Whatever the badge leaves: its own width would make the
+                    // layout shrink the badge with it.
+                    Layout.preferredWidth: 0
                     text: card.isSkeleton ? "" : card.name
                     textFormat: Text.PlainText
                     font.weight: Font.DemiBold
@@ -75,10 +103,22 @@ Kirigami.AbstractCard {
 
                 Badge {
                     objectName: "installed"
-                    visible: card.isInstalled
+                    // Its whole text, the name eliding first, unless that's
+                    // more than half the line.
+                    Layout.maximumWidth: Math.min(implicitWidth, (nameRow.width - nameRow.spacing) / 2)
+                    visible: card.isInstalled && !card.isQueued
                     text: KI18n.i18nc("@info:status of an app", "Installed")
                     textColor: Kirigami.Theme.positiveTextColor
                     iconName: "checkmark"
+                }
+
+                Badge {
+                    objectName: "task"
+                    // As Installed's.
+                    Layout.maximumWidth: Math.min(implicitWidth, (nameRow.width - nameRow.spacing) / 2)
+                    visible: !card.isSkeleton && card.isQueued
+                    text: card.taskStateText()
+                    textColor: Kirigami.Theme.textColor
                 }
             }
 

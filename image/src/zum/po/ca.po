@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 15:47+0000\n"
+"POT-Creation-Date: 2026-12-06 20:40+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -776,6 +776,36 @@ msgctxt "@info:status of an app"
 msgid "Installed"
 msgstr "Instal·lada"
 
+#: desktop/qml/components/PackageCard.qml
+#: desktop/qml/components/TaskProgress.qml
+msgctxt "@info a queued task's state"
+msgid "Installing"
+msgstr "S'està instal·lant"
+
+#: desktop/qml/components/PackageCard.qml
+#, javascript-format
+msgctxt "@info a queued task's state and percent, %1 is from 0 to 100"
+msgid "Installing %1%"
+msgstr "S'està instal·lant %1%"
+
+#: desktop/qml/components/PackageCard.qml
+#: desktop/qml/components/TaskProgress.qml
+msgctxt "@info a queued task's state"
+msgid "Uninstalling"
+msgstr "S'està desinstal·lant"
+
+#: desktop/qml/components/PackageCard.qml
+#, javascript-format
+msgctxt "@info a queued task's state and percent, %1 is from 0 to 100"
+msgid "Uninstalling %1%"
+msgstr "S'està desinstal·lant %1%"
+
+#: desktop/qml/components/PackageCard.qml
+#: desktop/qml/components/TaskProgress.qml
+msgctxt "@info a queued task's state"
+msgid "Waiting"
+msgstr "En espera"
+
 #: desktop/qml/components/Permissions.qml
 msgctxt "@title:group"
 msgid "Permissions"
@@ -791,21 +821,6 @@ msgstr "%1%"
 msgctxt "@action:button take a waiting task out of the queue"
 msgid "Cancel"
 msgstr "Cancel·la"
-
-#: desktop/qml/components/TaskProgress.qml
-msgctxt "@info a queued task's state"
-msgid "Installing"
-msgstr "S'està instal·lant"
-
-#: desktop/qml/components/TaskProgress.qml
-msgctxt "@info a queued task's state"
-msgid "Uninstalling"
-msgstr "S'està desinstal·lant"
-
-#: desktop/qml/components/TaskProgress.qml
-msgctxt "@info a queued task's state"
-msgid "Waiting"
-msgstr "En espera"
 
 #: desktop/qml/pages/ExplorePage.qml
 msgctxt "@title:group"

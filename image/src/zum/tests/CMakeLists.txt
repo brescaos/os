@@ -203,8 +203,10 @@ add_test(NAME desktopqmltest COMMAND desktopqmltest)
 set_tests_properties(desktopqmltest PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DBUS_SESSION_BUS_ADDRESS=disabled:;LANGUAGE=en")
 
-# Its Explore page's model, with a fake job.
+# Its Explore page's model, with a fake job and a fake pkexec.
 ecm_add_test(desktop/models/featuredmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME featuredmodeltest)
+target_compile_definitions(featuredmodeltest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")
+set_tests_properties(featuredmodeltest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 # Its Installed page's model, with fake jobs and a fake pkexec.
 ecm_add_test(desktop/models/installedmodeltest.cpp LINK_LIBRARIES zum-desktop-ui Qt6::Test TEST_NAME installedmodeltest)
 target_compile_definitions(installedmodeltest PRIVATE FAKES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fakes")

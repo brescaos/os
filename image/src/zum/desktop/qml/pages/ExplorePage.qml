@@ -1,7 +1,9 @@
 // Apps and terminal tools to discover: today the featured ones of each
 // source (featured.conf), Flatpak's apps, then Homebrew's tools if it's
 // installed; a card opens its package's page over it (Main.qml's
-// openPackage()). Its title comes from its entry in the sidebar (Main.qml).
+// openPackage()); each card follows its package's install or uninstall in
+// the app (FeaturedModel's taskQueue). Its title comes from its entry in the
+// sidebar (Main.qml).
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -68,6 +70,10 @@ ContentPage {
                     description: ""
                     iconSource: ""
                     isInstalled: false
+                    isQueued: false
+                    taskAction: TaskQueue.Install
+                    isTaskRunning: false
+                    taskPercent: -1
                 }
             }
 
@@ -99,6 +105,7 @@ ContentPage {
             title: KI18n.i18nc("@title:group", "Featured")
             packages: FeaturedModel {
                 source: "flatpak"
+                taskQueue: TaskQueue
             }
         }
 
@@ -107,6 +114,7 @@ ContentPage {
             title: KI18n.i18nc("@title:group", "Terminal Tools")
             packages: FeaturedModel {
                 source: "brew"
+                taskQueue: TaskQueue
             }
         }
     }
