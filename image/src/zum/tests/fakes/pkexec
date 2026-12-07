@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Fake pkexec, for zum-desktop's TaskQueue: plays the zum it runs,
 # "pkexec /usr/bin/zum install|uninstall --yes --format=json --<source> --
-# <id>", by the id: dismissed (polkit's dialog dismissed), unauthorized (no
-# administrator's password), missing (zum fails before its task), broken
+# <id>", by the id: dismissed (polkit's dialog dismissed), unauthorized
+# (zum.rules refuses: not an administrator), noagent (pkexec refuses
+# otherwise: no polkit agent), missing (zum fails before its task), broken
 # (the task fails); any other is installed or uninstalled, with two
 # percents.
 set -euo pipefail
@@ -20,6 +21,9 @@ if [[ $id == dismissed ]]; then
     exit 126
 elif [[ $id == unauthorized ]]; then
     printf 'Error executing command as another user: Not authorized\n\nThis incident has been reported.\n' >&2
+    exit 127
+elif [[ $id == noagent ]]; then
+    echo "Error executing command as another user: No authentication agent found." >&2
     exit 127
 elif [[ $id == missing ]]; then
     echo "Looking for missing..." >&2

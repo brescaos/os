@@ -207,12 +207,16 @@ private Q_SLOTS:
         QTest::newRow("install: not authorized")
             << TaskQueue::Install << u"unauthorized"_s << u"Unauthorized"_s
             << u"Unauthorized couldn't be installed: only administrators can install apps and terminal tools."_s;
+        QTest::newRow("install: pkexec refused otherwise")
+            << TaskQueue::Install << u"noagent"_s << u"NoAgent"_s << u"NoAgent couldn't be installed."_s;
         QTest::newRow("uninstall failed") << TaskQueue::Uninstall << u"broken"_s << u"Broken"_s << u"Broken couldn't be uninstalled."_s;
         QTest::newRow("zum failed first to uninstall") << TaskQueue::Uninstall << u"missing"_s << u"Missing"_s
                                                        << u"Missing couldn't be uninstalled: nothing is called missing."_s;
         QTest::newRow("not authorized to uninstall")
             << TaskQueue::Uninstall << u"unauthorized"_s << u"Unauthorized"_s
             << u"Unauthorized couldn't be uninstalled: only administrators can uninstall apps and terminal tools."_s;
+        QTest::newRow("pkexec refused otherwise to uninstall")
+            << TaskQueue::Uninstall << u"noagent"_s << u"NoAgent"_s << u"NoAgent couldn't be uninstalled."_s;
     }
 
     void testFailsWithWhy()

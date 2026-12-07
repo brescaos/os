@@ -212,17 +212,21 @@ QString TaskQueue::failureText(int exitCode, QProcess::ExitStatus exitStatus) co
     if (m_hasResult || m_hasFailedToStart || exitStatus != QProcess::NormalExit) {
         return failedText(entry.action, entry.package.name, {});
     }
-    // pkexec: its dialog was dismissed (126), or not allowed (127): not an administrator (zum.rules).
+    // pkexec: its dialog was dismissed.
     if (exitCode == 126) {
         return {};
     }
-    if (exitCode == 127) {
+    const QStringList lines = QString::fromUtf8(m_zum->readAllStandardError()).split(u'\n');
+    // pkexec refuses with 127 for several reasons (no authentication agent,
+    // a program it can't run, its SHELL and XAUTHORITY checks, a dead
+    // parent); only this line, never translated, is zum.rules refusing:
+    // not an administrator at the computer.
+    if (exitCode == 127 && lines.contains(u"Error executing command as another user: Not authorized"_s)) {
         return entry.action == Install
             ? i18nc("@info", "%1 couldn't be installed: only administrators can install apps and terminal tools.", entry.package.name)
             : i18nc("@info", "%1 couldn't be uninstalled: only administrators can uninstall apps and terminal tools.", entry.package.name);
     }
     // zum failed before its task: "zum: <why>", its last line of that kind.
-    const QStringList lines = QString::fromUtf8(m_zum->readAllStandardError()).split(u'\n');
     for (auto line = lines.crbegin(); line != lines.crend(); ++line) {
         if (line->startsWith(u"zum: "_s)) {
             return failedText(entry.action, entry.package.name, line->mid(5));
