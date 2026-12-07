@@ -50,26 +50,16 @@ TaskQueue::~TaskQueue()
     }
 }
 
-void TaskQueue::enqueue(TaskQueue::Action action, const QString &source, const QString &packageId, const QString &name,
-                        const QString &version, const QString &description,
-                        const QString &iconSource)
+void TaskQueue::enqueue(TaskQueue::Action action, const TaskPackage &package)
 {
-    if (rowOf(source, packageId) >= 0) {
+    if (rowOf(package.source, package.packageId) >= 0) {
         return;
     }
     beginInsertRows({}, m_entries.size(), m_entries.size());
-    m_entries.append({.action = action,
-                      .source = source,
-                      .packageId = packageId,
-                      .name = name,
-                      .version = version,
-                      .description = description,
-                      .iconSource = iconSource,
-                      .isRunning = false,
-                      .percent = -1});
+    m_entries.append({.action = action, .package = package, .isRunning = false, .percent = -1});
     endInsertRows();
     Q_EMIT countChanged();
-    Q_EMIT packageChanged(source, packageId);
+    Q_EMIT packageChanged(package.source, package.packageId);
     startNext();
 }
 
@@ -86,7 +76,7 @@ void TaskQueue::clearWaiting()
     endRemoveRows();
     Q_EMIT countChanged();
     for (const Entry &entry : waiting) {
-        Q_EMIT packageChanged(entry.source, entry.packageId);
+        Q_EMIT packageChanged(entry.package.source, entry.package.packageId);
     }
 }
 
@@ -129,7 +119,7 @@ TaskQueue::Action TaskQueue::action(const QString &source, const QString &packag
 int TaskQueue::rowOf(const QString &source, const QString &packageId) const
 {
     for (int row = 0; row < m_entries.size(); ++row) {
-        if (m_entries.at(row).source == source && m_entries.at(row).packageId == packageId) {
+        if (m_entries.at(row).package.source == source && m_entries.at(row).package.packageId == packageId) {
             return row;
         }
     }
@@ -144,7 +134,7 @@ void TaskQueue::startNext()
     Entry &entry = m_entries.first();
     entry.isRunning = true;
     Q_EMIT dataChanged(index(0), index(0), {IsRunningRole});
-    Q_EMIT packageChanged(entry.source, entry.packageId);
+    Q_EMIT packageChanged(entry.package.source, entry.package.packageId);
 
     m_hasResult = false;
     m_resultError.clear();
@@ -168,7 +158,7 @@ void TaskQueue::startNext()
     const QString zumCommand = entry.action == Install ? u"install"_s : u"uninstall"_s;
     m_zum->start(m_zumCommand.first(),
                  m_zumCommand.mid(1)
-                     + QStringList{zumCommand, u"--yes"_s, u"--format=json"_s, u"--"_s + entry.source, u"--"_s, entry.packageId});
+                     + QStringList{zumCommand, u"--yes"_s, u"--format=json"_s, u"--"_s + entry.package.source, u"--"_s, entry.package.packageId});
 }
 
 void TaskQueue::readResultLines()
@@ -182,7 +172,7 @@ void TaskQueue::readResultLines()
             if (percent != entry.percent) {
                 entry.percent = percent;
                 Q_EMIT dataChanged(index(0), index(0), {PercentRole});
-                Q_EMIT packageChanged(entry.source, entry.packageId);
+                Q_EMIT packageChanged(entry.package.source, entry.package.packageId);
             }
         } else if (line.contains(resultKey)) {
             m_hasResult = true;
@@ -204,13 +194,13 @@ void TaskQueue::finishTask(int exitCode, QProcess::ExitStatus exitStatus)
     endRemoveRows();
     Q_EMIT countChanged();
     if (hasSucceeded && entry.action == Install) {
-        Q_EMIT installed(entry.source, entry.packageId);
+        Q_EMIT installed(entry.package.source, entry.package.packageId);
     } else if (hasSucceeded) {
-        Q_EMIT uninstalled(entry.source, entry.packageId);
+        Q_EMIT uninstalled(entry.package.source, entry.package.packageId);
     } else if (!errorText.isEmpty()) {
         Q_EMIT failed(errorText);
     }
-    Q_EMIT packageChanged(entry.source, entry.packageId);
+    Q_EMIT packageChanged(entry.package.source, entry.package.packageId);
     startNext();
 }
 
@@ -220,7 +210,7 @@ QString TaskQueue::failureText(int exitCode, QProcess::ExitStatus exitStatus) co
     // The task itself failed: its error only says so (the why is in zum's
     // log, the journal).
     if (m_hasResult || m_hasFailedToStart || exitStatus != QProcess::NormalExit) {
-        return failedText(entry.action, entry.name, {});
+        return failedText(entry.action, entry.package.name, {});
     }
     // pkexec: its dialog was dismissed (126), or not allowed (127): not an administrator (zum.rules).
     if (exitCode == 126) {
@@ -228,17 +218,17 @@ QString TaskQueue::failureText(int exitCode, QProcess::ExitStatus exitStatus) co
     }
     if (exitCode == 127) {
         return entry.action == Install
-            ? i18nc("@info", "%1 couldn't be installed: only administrators can install apps and terminal tools.", entry.name)
-            : i18nc("@info", "%1 couldn't be uninstalled: only administrators can uninstall apps and terminal tools.", entry.name);
+            ? i18nc("@info", "%1 couldn't be installed: only administrators can install apps and terminal tools.", entry.package.name)
+            : i18nc("@info", "%1 couldn't be uninstalled: only administrators can uninstall apps and terminal tools.", entry.package.name);
     }
     // zum failed before its task: "zum: <why>", its last line of that kind.
     const QStringList lines = QString::fromUtf8(m_zum->readAllStandardError()).split(u'\n');
     for (auto line = lines.crbegin(); line != lines.crend(); ++line) {
         if (line->startsWith(u"zum: "_s)) {
-            return failedText(entry.action, entry.name, line->mid(5));
+            return failedText(entry.action, entry.package.name, line->mid(5));
         }
     }
-    return failedText(entry.action, entry.name, {});
+    return failedText(entry.action, entry.package.name, {});
 }
 
 int TaskQueue::rowCount(const QModelIndex &parent) const
@@ -254,17 +244,17 @@ QVariant TaskQueue::data(const QModelIndex &index, int role) const
     const Entry &entry = m_entries.at(index.row());
     switch (role) {
     case SourceRole:
-        return entry.source;
+        return entry.package.source;
     case PackageIdRole:
-        return entry.packageId;
+        return entry.package.packageId;
     case NameRole:
-        return entry.name;
+        return entry.package.name;
     case VersionRole:
-        return entry.version;
+        return entry.package.version;
     case DescriptionRole:
-        return entry.description;
+        return entry.package.description;
     case IconSourceRole:
-        return entry.iconSource;
+        return entry.package.iconSource;
     case ActionRole:
         return int(entry.action);
     case IsRunningRole:

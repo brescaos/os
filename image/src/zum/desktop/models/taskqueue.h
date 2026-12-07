@@ -10,6 +10,8 @@
 // (InstallTasksModel).
 #pragma once
 
+#include "taskpackage.h"
+
 #include <QAbstractListModel>
 #include <QPointer>
 #include <QProcess>
@@ -32,15 +34,12 @@ public:
     Q_ENUM(Action)
 
     enum Role {
+        // Its package as its page or row showed it, a field each
+        // (TaskPackage).
         SourceRole = Qt::UserRole + 1,
         PackageIdRole,
         NameRole,
-        // Its package's version as its page or row showed it: the one to
-        // install, or the one installed, to uninstall; empty if its source
-        // didn't say.
         VersionRole,
-        // Its package as its page or row showed it: its one-line
-        // description and its icon (PackageIcon.qml's iconSource).
         DescriptionRole,
         IconSourceRole,
         // Its Action; "taskAction" in QML, where a button's action is its own.
@@ -61,17 +60,10 @@ public:
     // Leaves the zum running, to its end.
     ~TaskQueue() override;
 
-    // Adds the package's task last, with its package as its page or row
-    // shows it (version, description, iconSource), unless the package
-    // already has one here (whatever its action); it starts at once if
-    // nothing runs.
-    Q_INVOKABLE void enqueue(TaskQueue::Action action,
-                             const QString &source,
-                             const QString &packageId,
-                             const QString &name,
-                             const QString &version,
-                             const QString &description,
-                             const QString &iconSource);
+    // Adds the package's task last, the package as its page or row shows
+    // it, unless the package already has one here (whatever its action); it
+    // starts at once if nothing runs.
+    Q_INVOKABLE void enqueue(TaskQueue::Action action, const TaskPackage &package);
     // Removes those waiting; the one running goes on (quitting, Main.qml).
     Q_INVOKABLE void clearWaiting();
     // Takes the package's task out of the queue if it's waiting. One running
@@ -111,12 +103,7 @@ Q_SIGNALS:
 private:
     struct Entry {
         Action action = Install;
-        QString source;
-        QString packageId;
-        QString name;
-        QString version;
-        QString description;
-        QString iconSource;
+        TaskPackage package;
         bool isRunning = false;
         int percent = -1;
     };

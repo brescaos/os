@@ -152,7 +152,7 @@ private Q_SLOTS:
         QSignalSpy installed(&queue, &TaskQueue::installed);
         QSignalSpy modelReset(&model, &QAbstractItemModel::modelReset);
 
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         const QModelIndex kate = model.index(0);
         QVERIFY(kate.data(FeaturedModel::IsQueuedRole).toBool());
         QCOMPARE(kate.data(FeaturedModel::TaskActionRole).toInt(), int(TaskQueue::Install));
@@ -177,7 +177,7 @@ private Q_SLOTS:
         model.setTaskQueue(&queue);
         QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
 
-        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.mozilla.firefox"_s, u"Firefox"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Uninstall, {.source = u"flatpak"_s, .packageId = u"org.mozilla.firefox"_s, .name = u"Firefox"_s});
         QCOMPARE(model.index(1).data(FeaturedModel::TaskActionRole).toInt(), int(TaskQueue::Uninstall));
         QVERIFY(uninstalled.wait(10000));
 
@@ -196,8 +196,8 @@ private Q_SLOTS:
         QSignalSpy installed(&queue, &TaskQueue::installed);
 
         // Okular isn't listed: its install only makes Kate's wait.
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {}, {});
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.okular"_s, .name = u"Okular"_s});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QVERIFY(model.index(0).data(FeaturedModel::IsQueuedRole).toBool());
         QVERIFY(!model.index(0).data(FeaturedModel::IsTaskRunningRole).toBool());
         QTRY_COMPARE_WITH_TIMEOUT(installed.count(), 2, 10000);
@@ -213,8 +213,8 @@ private Q_SLOTS:
         TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
         QSignalSpy installed(&queue, &TaskQueue::installed);
         // Okular isn't listed: it runs, and Kate's install waits.
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {}, {});
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.okular"_s, .name = u"Okular"_s});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QSignalSpy dataChanged(&model, &QAbstractItemModel::dataChanged);
 
         model.setTaskQueue(&queue);
@@ -243,8 +243,8 @@ private Q_SLOTS:
         TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
         model.setTaskQueue(&queue);
         QSignalSpy installed(&queue, &TaskQueue::installed);
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {}, {});
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.okular"_s, .name = u"Okular"_s});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QSignalSpy dataChanged(&model, &QAbstractItemModel::dataChanged);
 
         queue.clearWaiting();
@@ -265,7 +265,7 @@ private Q_SLOTS:
         model.setTaskQueue(&queue);
         QSignalSpy failed(&queue, &TaskQueue::failed);
 
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"broken"_s, u"Broken"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"broken"_s, .name = u"Broken"_s});
         QVERIFY(failed.wait(10000));
 
         const QModelIndex broken = model.index(2);
@@ -283,7 +283,7 @@ private Q_SLOTS:
         model.setTaskQueue(&queue);
         QSignalSpy installed(&queue, &TaskQueue::installed);
 
-        queue.enqueue(TaskQueue::Install, u"brew"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"brew"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QVERIFY(!model.index(0).data(FeaturedModel::IsQueuedRole).toBool());
         QVERIFY(installed.wait(10000));
 

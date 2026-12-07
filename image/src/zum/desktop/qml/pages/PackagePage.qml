@@ -137,10 +137,22 @@ ContentPage {
                         taskPercent: page.details.taskPercent
                         // Half the page's content, at most (the owner).
                         progressWidth: content.width / 2
-                        onInstallRequested: TaskQueue.enqueue(TaskQueue.Install, page.source, page.packageId, page.name, page.details.version,
-                                                              page.description, page.iconSource)
-                        onUninstallRequested: applicationWindow().confirmUninstall(page.source, page.packageId, page.name, page.details.installedVersion,
-                                                                                   page.description, page.iconSource)
+                        onInstallRequested: TaskQueue.enqueue(TaskQueue.Install, {
+                            source: page.source,
+                            packageId: page.packageId,
+                            name: page.name,
+                            version: page.details.version,
+                            description: page.description,
+                            iconSource: page.iconSource,
+                        })
+                        onUninstallRequested: applicationWindow().confirmUninstall({
+                            source: page.source,
+                            packageId: page.packageId,
+                            name: page.name,
+                            version: page.details.installedVersion,
+                            description: page.description,
+                            iconSource: page.iconSource,
+                        })
                         onCancelRequested: TaskQueue.cancel(page.source, page.packageId)
                     }
                 }

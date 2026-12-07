@@ -58,14 +58,10 @@ Kirigami.ApplicationWindow {
 
     // Asks whether to uninstall the package (a package's page's Uninstall,
     // and the Installed page's), and queues its uninstall (TaskQueue) if
-    // the user says so: the package as its page or row shows it.
-    function confirmUninstall(source, packageId, name, version, description, iconSource) {
-        uninstallDialog.source = source;
-        uninstallDialog.packageId = packageId;
-        uninstallDialog.name = name;
-        uninstallDialog.version = version;
-        uninstallDialog.description = description;
-        uninstallDialog.iconSource = iconSource;
+    // the user says so: the package as its page or row shows it, a
+    // taskPackage (taskpackage.h).
+    function confirmUninstall(package) {
+        uninstallDialog.packageToUninstall = package;
         uninstallDialog.open();
     }
 
@@ -129,15 +125,10 @@ Kirigami.ApplicationWindow {
     Kirigami.Dialog {
         id: uninstallDialog
 
-        property string source
-        property string packageId
-        property string name
-        property string version
-        property string description
-        property string iconSource
+        property taskPackage packageToUninstall
 
         objectName: "uninstallDialog"
-        title: KI18n.i18nc("@title:window, %1 is a package's name", "Uninstall %1?", uninstallDialog.name)
+        title: KI18n.i18nc("@title:window, %1 is a package's name", "Uninstall %1?", uninstallDialog.packageToUninstall.name)
         padding: Kirigami.Units.largeSpacing
         preferredWidth: Kirigami.Units.gridUnit * 20
         standardButtons: Kirigami.Dialog.Cancel
@@ -146,8 +137,7 @@ Kirigami.ApplicationWindow {
                 icon.name: "edit-delete"
                 text: KI18n.i18nc("@action:button", "Uninstall")
                 onTriggered: {
-                    TaskQueue.enqueue(TaskQueue.Uninstall, uninstallDialog.source, uninstallDialog.packageId, uninstallDialog.name,
-                                      uninstallDialog.version, uninstallDialog.description, uninstallDialog.iconSource);
+                    TaskQueue.enqueue(TaskQueue.Uninstall, uninstallDialog.packageToUninstall);
                     uninstallDialog.close();
                 }
             }

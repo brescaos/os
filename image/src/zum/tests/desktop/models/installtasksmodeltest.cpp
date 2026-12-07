@@ -41,9 +41,15 @@ private Q_SLOTS:
         TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
         InstallTasksModel installs;
         installs.setSourceModel(&queue);
-        queue.enqueue(TaskQueue::Uninstall, u"brew"_s, u"git"_s, u"git"_s, {}, {}, {});
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, u"Advanced text editor"_s, u"file:///kate.png"_s);
-        queue.enqueue(TaskQueue::Install, u"brew"_s, u"htop"_s, u"htop"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Uninstall, {.source = u"brew"_s, .packageId = u"git"_s, .name = u"git"_s});
+        queue.enqueue(TaskQueue::Install,
+                      {.source = u"flatpak"_s,
+                       .packageId = u"org.kde.kate"_s,
+                       .name = u"Kate"_s,
+                       .version = {},
+                       .description = u"Advanced text editor"_s,
+                       .iconSource = u"file:///kate.png"_s});
+        queue.enqueue(TaskQueue::Install, {.source = u"brew"_s, .packageId = u"htop"_s, .name = u"htop"_s});
 
         QCOMPARE(installs.rowCount(), 2);
         QCOMPARE(installs.roleNames(), queue.roleNames());

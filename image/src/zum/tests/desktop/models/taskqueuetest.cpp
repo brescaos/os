@@ -63,7 +63,7 @@ private Q_SLOTS:
     {
         TaskQueue queue(fakeZumCommand());
         QSignalSpy installed(&queue, &TaskQueue::installed);
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QVERIFY(installed.wait(10000));
 
         QCOMPARE(calls(), QStringList{pkexecCall(u"install"_s, u"flatpak"_s, u"org.kde.kate"_s)});
@@ -78,7 +78,7 @@ private Q_SLOTS:
         TaskQueue queue(fakeZumCommand());
         QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
         QSignalSpy installed(&queue, &TaskQueue::installed);
-        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Uninstall, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QVERIFY(uninstalled.wait(10000));
 
         QCOMPARE(calls(), QStringList{pkexecCall(u"uninstall"_s, u"flatpak"_s, u"org.kde.kate"_s)});
@@ -92,7 +92,7 @@ private Q_SLOTS:
     {
         TaskQueue queue(fakeZumCommand());
         QSignalSpy installed(&queue, &TaskQueue::installed);
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QVERIFY(installed.wait(10000));
 
         QFile session(fake(u"pkexec.session"_s));
@@ -115,16 +115,27 @@ private Q_SLOTS:
         connect(&queue, &TaskQueue::packageChanged, this, [&] {
             percents << queue.percent(u"brew"_s, u"git"_s);
         });
-        queue.enqueue(action, u"brew"_s, u"git"_s, u"git"_s, {}, {}, {});
+        queue.enqueue(action, {.source = u"brew"_s, .packageId = u"git"_s, .name = u"git"_s});
         QTRY_COMPARE_WITH_TIMEOUT(percents, (QList<int>{-1, -1, 40, 100, -1}), 10000);
     }
 
     void testRowsTheOneRunningFirst()
     {
         TaskQueue queue(fakeZumCommand());
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, u"24.08.1"_s, u"Advanced text editor"_s,
-                      u"file:///kate.png"_s);
-        queue.enqueue(TaskQueue::Uninstall, u"brew"_s, u"git"_s, u"git"_s, {}, u"Distributed revision control system"_s, {});
+        queue.enqueue(TaskQueue::Install,
+                      {.source = u"flatpak"_s,
+                       .packageId = u"org.kde.kate"_s,
+                       .name = u"Kate"_s,
+                       .version = u"24.08.1"_s,
+                       .description = u"Advanced text editor"_s,
+                       .iconSource = u"file:///kate.png"_s});
+        queue.enqueue(TaskQueue::Uninstall,
+                      {.source = u"brew"_s,
+                       .packageId = u"git"_s,
+                       .name = u"git"_s,
+                       .version = {},
+                       .description = u"Distributed revision control system"_s,
+                       .iconSource = {}});
 
         QCOMPARE(queue.rowCount(), 2);
         QCOMPARE(queue.property("count").toInt(), 2);
@@ -164,8 +175,8 @@ private Q_SLOTS:
         };
         connect(&queue, &TaskQueue::installed, this, recordCalls);
         connect(&queue, &TaskQueue::uninstalled, this, recordCalls);
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
-        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
+        queue.enqueue(TaskQueue::Uninstall, {.source = u"flatpak"_s, .packageId = u"org.kde.okular"_s, .name = u"Okular"_s});
         QTRY_COMPARE_WITH_TIMEOUT(callsWhenInstalled.size(), 2, 10000);
 
         QCOMPARE(callsWhenInstalled, (QList<qsizetype>{1, 2}));
@@ -176,8 +187,8 @@ private Q_SLOTS:
     {
         TaskQueue queue(fakeZumCommand());
         QSignalSpy installed(&queue, &TaskQueue::installed);
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
-        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
+        queue.enqueue(TaskQueue::Uninstall, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QCOMPARE(queue.rowCount(), 1);
         QCOMPARE(queue.data(queue.index(0), TaskQueue::ActionRole).toInt(), int(TaskQueue::Install));
         QVERIFY(installed.wait(10000));
@@ -214,7 +225,7 @@ private Q_SLOTS:
         QSignalSpy failed(&queue, &TaskQueue::failed);
         QSignalSpy installed(&queue, &TaskQueue::installed);
         QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
-        queue.enqueue(action, u"flatpak"_s, id, name, {}, {}, {});
+        queue.enqueue(action, {.source = u"flatpak"_s, .packageId = id, .name = name});
         QVERIFY(failed.wait(10000));
 
         QCOMPARE(failed.count(), 1);
@@ -229,7 +240,7 @@ private Q_SLOTS:
         TaskQueue queue(fakeZumCommand());
         QSignalSpy failed(&queue, &TaskQueue::failed);
         QSignalSpy installed(&queue, &TaskQueue::installed);
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"dismissed"_s, u"Dismissed"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"dismissed"_s, .name = u"Dismissed"_s});
         QTRY_COMPARE_WITH_TIMEOUT(queue.rowCount(), 0, 10000);
         QTest::qWait(100);
 
@@ -241,7 +252,7 @@ private Q_SLOTS:
     {
         TaskQueue queue({u"/nonexistent/pkexec"_s, u"/usr/bin/zum"_s});
         QSignalSpy failed(&queue, &TaskQueue::failed);
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QVERIFY(failed.wait(10000));
 
         QCOMPARE(failed.first().first().toString(), u"Kate couldn't be installed."_s);
@@ -253,8 +264,8 @@ private Q_SLOTS:
         TaskQueue queue(fakeZumCommand());
         QSignalSpy failed(&queue, &TaskQueue::failed);
         QSignalSpy installed(&queue, &TaskQueue::installed);
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"broken"_s, u"Broken"_s, {}, {}, {});
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"broken"_s, .name = u"Broken"_s});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QVERIFY(installed.wait(10000));
 
         QCOMPARE(installed.first(), (QList<QVariant>{u"flatpak"_s, u"org.kde.kate"_s}));
@@ -266,9 +277,9 @@ private Q_SLOTS:
     {
         TaskQueue queue(fakeZumCommand());
         QSignalSpy installed(&queue, &TaskQueue::installed);
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {}, {});
-        queue.enqueue(TaskQueue::Install, u"brew"_s, u"git"_s, u"git"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.okular"_s, .name = u"Okular"_s});
+        queue.enqueue(TaskQueue::Install, {.source = u"brew"_s, .packageId = u"git"_s, .name = u"git"_s});
         QSignalSpy changed(&queue, &TaskQueue::packageChanged);
         queue.clearWaiting();
 
@@ -299,8 +310,8 @@ private Q_SLOTS:
         TaskQueue queue(fakeZumCommand());
         QSignalSpy installed(&queue, &TaskQueue::installed);
         QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
-        queue.enqueue(TaskQueue::Uninstall, u"brew"_s, u"git"_s, u"git"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
+        queue.enqueue(TaskQueue::Uninstall, {.source = u"brew"_s, .packageId = u"git"_s, .name = u"git"_s});
         QVERIFY(queue.isRunning(u"flatpak"_s, u"org.kde.kate"_s));
         QVERIFY(!queue.isRunning(u"brew"_s, u"git"_s));
         QCOMPARE(queue.action(u"brew"_s, u"git"_s), TaskQueue::Uninstall);
@@ -325,7 +336,7 @@ private Q_SLOTS:
     {
         TaskQueue queue(fakeZumCommand());
         QSignalSpy installed(&queue, &TaskQueue::installed);
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QSignalSpy changed(&queue, &TaskQueue::packageChanged);
         QSignalSpy countChanged(&queue, &TaskQueue::countChanged);
         queue.cancel(u"flatpak"_s, u"org.kde.kate"_s);

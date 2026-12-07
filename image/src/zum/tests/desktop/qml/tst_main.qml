@@ -88,7 +88,14 @@ TestCase {
 
     function test_uninstallAsksFirst() {
         const window = createWindow();
-        window.confirmUninstall("flatpak", "org.kde.kate", "Kate", "24.08.1", "Advanced text editor", "");
+        window.confirmUninstall({
+            source: "flatpak",
+            packageId: "org.kde.kate",
+            name: "Kate",
+            version: "24.08.1",
+            description: "Advanced text editor",
+            iconSource: "",
+        });
         const dialog = findChild(window, "uninstallDialog");
         verify(dialog, "no uninstallDialog");
         tryVerify(() => dialog.opened);
