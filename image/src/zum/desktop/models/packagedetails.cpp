@@ -105,6 +105,8 @@ void PackageDetails::setTaskQueue(TaskQueue *taskQueue)
         connect(m_taskQueue, &TaskQueue::installed, this, [this](const QString &source, const QString &packageId) {
             if (source == m_source && packageId == m_packageId) {
                 m_info.isInstalled = true;
+                // What it installed: the catalog's.
+                m_info.installedVersion = m_info.package.version;
                 Q_EMIT infoChanged();
             }
         });

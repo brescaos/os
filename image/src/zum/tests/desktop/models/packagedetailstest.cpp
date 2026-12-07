@@ -2,7 +2,8 @@
 // what it found is theirs, or its error; a homepage only if it's the web's,
 // and screenshots only if they're Flathub's; whether its package is queued
 // to install or uninstall, its action,
-// whether it runs and its percent, with a fake pkexec.
+// whether it runs and its percent, with a fake pkexec; once installed, its
+// installed version the catalog's.
 #include "../../../desktop/models/packagedetails.h"
 
 #include <QDir>
@@ -198,6 +199,24 @@ private Q_SLOTS:
         QCOMPARE(running, (QList<bool>{false, true, true, true, false}));
         QVERIFY(details.isInstalled());
         QCOMPARE(details.taskPercent(), -1);
+    }
+
+    void testInstalledVersionIsTheCatalogs()
+    {
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        PackageDetails details;
+        setUpKate(details, queue);
+        QSignalSpy infoChanged(&details, &PackageDetails::infoChanged);
+        details.load(new FakeInfoJob({.package = {.source = u"flatpak"_s, .id = u"org.kde.kate"_s, .name = u"Kate"_s,
+                                                  .version = u"24.08.1"_s, .description = {}, .shortId = {}}}));
+        QVERIFY(infoChanged.wait());
+        QVERIFY(!details.isInstalled());
+
+        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
+        QVERIFY(infoChanged.wait(10000));
+
+        QVERIFY(details.isInstalled());
+        QCOMPARE(details.installedVersion(), u"24.08.1"_s);
     }
 
     void testFollowsItsUninstall()

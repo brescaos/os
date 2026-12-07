@@ -2,7 +2,8 @@
 // name and description, as the card that opens it has them, and, once its
 // source's InfoJob (infojob.h) has run in the background, the rest.
 // Whether its install or uninstall is waiting or running in the app's
-// TaskQueue, its action, whether it runs and its percent; installed or not as those end.
+// TaskQueue, its action, whether it runs and its percent; installed or not as
+// those end (installed, its version the one it installed: the catalog's).
 #pragma once
 
 #include "../../lib/jobs/infojob.h"
