@@ -79,7 +79,9 @@ ecm_add_test(cli/core/locktest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME lo
 set_tests_properties(locktest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 ecm_add_test(cli/core/argumentstest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME argumentstest)
 set_tests_properties(argumentstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
+ecm_add_test(cli/core/jobrunnertest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME jobrunnertest)
 ecm_add_test(cli/commands/infotest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME infotest)
+set_tests_properties(infotest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 ecm_add_test(cli/output/progresstest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME progresstest)
 set_tests_properties(progresstest PROPERTIES ENVIRONMENT "LANGUAGE=en")
 ecm_add_test(cli/output/installjsontest.cpp LINK_LIBRARIES zum-cli Qt6::Test TEST_NAME installjsontest)
@@ -190,6 +192,28 @@ foreach(command install uninstall)
     add_test(NAME ${command}-root COMMAND sh -c "[ \"$(id -u)\" -eq 0 ] || exit 77; exec env -u SUDO_UID \"$0\" ${command} node" $<TARGET_FILE:zum>)
     set_tests_properties(${command}-root PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
         PASS_REGULAR_EXPRESSION "^zum: run it as your user, with or without sudo\\.\n$")
+endforeach()
+
+# With --format=json, what fails before the job is also a JSON line, alone
+# on stdout; stderr and the exit status stay as without it. As a user:
+# Homebrew, never installed where the tests run; as root (the CI's
+# container): root alone, refused first.
+set(brew_not_installed "Homebrew isn't installed\\. An administrator can install it with: sudo zum source install brew")
+foreach(command install uninstall)
+    set(run_as_user "[ \"$(id -u)\" -ne 0 ] || exit 77; exec \"$0\" ${command} --yes --format=json --brew node")
+    add_test(NAME ${command}-json-error COMMAND sh -c "${run_as_user} 2>/dev/null" $<TARGET_FILE:zum>)
+    set_tests_properties(${command}-json-error PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
+        PASS_REGULAR_EXPRESSION "^{\"error\":\"${brew_not_installed}\"}\n$")
+    add_test(NAME ${command}-json-error-stderr COMMAND sh -c "${run_as_user} >/dev/null" $<TARGET_FILE:zum>)
+    set_tests_properties(${command}-json-error-stderr PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
+        PASS_REGULAR_EXPRESSION "^zum: ${brew_not_installed}\n$")
+    add_test(NAME ${command}-json-error-status COMMAND sh -c "${run_as_user}" $<TARGET_FILE:zum>)
+    set_tests_properties(${command}-json-error-status PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
+        WILL_FAIL TRUE)
+    add_test(NAME ${command}-json-error-root
+        COMMAND sh -c "[ \"$(id -u)\" -eq 0 ] || exit 77; exec env -u SUDO_UID -u PKEXEC_UID \"$0\" ${command} --yes --format=json node 2>/dev/null" $<TARGET_FILE:zum>)
+    set_tests_properties(${command}-json-error-root PROPERTIES ENVIRONMENT "LANGUAGE=en" SKIP_RETURN_CODE 77
+        PASS_REGULAR_EXPRESSION "^{\"error\":\"run it as your user, with or without sudo\\.\"}\n$")
 endforeach()
 
 # zum-desktop: its window, loaded and driven (Qt Quick Test, desktop/qml/tst_*.qml).

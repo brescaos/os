@@ -77,3 +77,8 @@ void writeUninstallError(const Package &package, const QDateTime &uninstalledAt,
     result.insert(u"error"_s, error);
     writeLine(result, screen);
 }
+
+void writeErrorBeforeJob(const QString &error, std::FILE *screen)
+{
+    writeLine({{u"error"_s, error}}, screen);
+}

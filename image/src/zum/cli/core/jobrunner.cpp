@@ -104,7 +104,7 @@ void throwIfAnyFailed(const QList<Job *> &jobs, const Progress &progress)
     }
     if (!shownErrors.isEmpty()) {
         std::fprintf(stderr, "%s\n", qPrintable(i18n("Its whole log: %1", logCommand())));
-        throw ZumError{};
+        throw ZumError{.message = shownErrors.join(u'\n'), .isAlreadyShown = true};
     }
 }
 

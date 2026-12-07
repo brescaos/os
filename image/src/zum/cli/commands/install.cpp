@@ -49,37 +49,47 @@ int runInstall(const QStringList &arguments)
         // runs would inherit.
         std::signal(SIGPIPE, [](int) {});
     }
-    // It searches as the user who ran sudo.
-    requireUserOrSudo();
-    const Package package = findPackage(term, u"zum install"_s, sourcesAskedIn(parser));
-    const PackageInfo info = findInfo(package);
-    if (info.isInstalled) {
+    Package package;
+    try {
+        // It searches as the user who ran sudo.
+        requireUserOrSudo();
+        package = findPackage(term, u"zum install"_s, sourcesAskedIn(parser));
+        const PackageInfo info = findInfo(package);
+        if (info.isInstalled) {
+            if (isJson) {
+                writeInstalled(package, QDateTime::currentDateTimeUtc(), true);
+            } else {
+                std::printf("%s\n", qPrintable(i18n("%1 (%2) is already installed.", package.name, package.id)));
+            }
+            return 0;
+        }
+        if (!parser.isSet(yesOption)) {
+            std::fputs(qPrintable(formatInfo(info, Terminal::isTerminal(stdout))), stdout);
+            std::fputs("\n", stdout);
+            if (!Terminal::isTerminal(stdin)) {
+                throw ZumError{i18n("there's no terminal to ask on: run it with --yes to install it without asking.")};
+            }
+            const QString sourceName = Sources::find(package.source)->name();
+            if (!Terminal::confirm(i18n("Install %1 (%2) with %3? [y/N]", package.name, package.id, sourceName))) {
+                return 1;
+            }
+        }
+        if (geteuid() != 0) {
+            // sudo asks for the password; the zum it runs finds the package
+            // again by its source and id, and doesn't ask again.
+            runWithSudo({u"install"_s, u"--yes"_s, u"--format="_s + format, u"--"_s + package.source, u"--"_s, package.id});
+        }
+
+        // After asking: a question left open doesn't keep zum's timer waiting.
+        acquireLock();
+    } catch (const ZumError &error) {
+        // No job, so no result: the JSON says why instead.
         if (isJson) {
-            writeInstalled(package, QDateTime::currentDateTimeUtc(), true);
-        } else {
-            std::printf("%s\n", qPrintable(i18n("%1 (%2) is already installed.", package.name, package.id)));
+            writeErrorBeforeJob(error.message);
         }
-        return 0;
-    }
-    if (!parser.isSet(yesOption)) {
-        std::fputs(qPrintable(formatInfo(info, Terminal::isTerminal(stdout))), stdout);
-        std::fputs("\n", stdout);
-        if (!Terminal::isTerminal(stdin)) {
-            throw ZumError{i18n("there's no terminal to ask on: run it with --yes to install it without asking.")};
-        }
-        const QString sourceName = Sources::find(package.source)->name();
-        if (!Terminal::confirm(i18n("Install %1 (%2) with %3? [y/N]", package.name, package.id, sourceName))) {
-            return 1;
-        }
-    }
-    if (geteuid() != 0) {
-        // sudo asks for the password; the zum it runs finds the package
-        // again by its source and id, and doesn't ask again.
-        runWithSudo({u"install"_s, u"--yes"_s, u"--format="_s + format, u"--"_s + package.source, u"--"_s, package.id});
+        throw;
     }
 
-    // After asking: a question left open doesn't keep zum's timer waiting.
-    acquireLock();
     // stdout is the JSON's: the steps go to stderr then.
     Progress progress(isJson ? stderr : stdout);
     const std::unique_ptr<Job> job = Sources::find(package.source)->createInstallJob(package);

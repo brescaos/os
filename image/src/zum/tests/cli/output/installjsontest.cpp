@@ -170,6 +170,17 @@ private Q_SLOTS:
                               {u"name"_s, u"Kate"_s},
                               {u"error"_s, u"Kate couldn't be removed."_s}}));
     }
+
+    void testWritesTheErrorBeforeTheJob()
+    {
+        std::FILE *screen = std::tmpfile();
+        writeErrorBeforeJob(u"nothing is called \"gimp\"."_s, screen);
+
+        const QList<QJsonObject> objects = readObjects(screen);
+        std::fclose(screen);
+        QCOMPARE(objects.size(), 1);
+        QCOMPARE(objects[0], (QJsonObject{{u"error"_s, u"nothing is called \"gimp\"."_s}}));
+    }
 };
 
 QTEST_GUILESS_MAIN(InstallJsonTest)

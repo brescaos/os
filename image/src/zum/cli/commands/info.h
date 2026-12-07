@@ -20,7 +20,7 @@ Package findPackage(const QString &term, const QString &command, const QList<con
 
 // Of packages, the one called term (packagesCalled()): throws ZumError with
 // noneError if there's none; with several, lists them, says to run command
-// with one of their ids and throws ZumError, with nothing more to say.
+// with one of their ids and throws ZumError with that sentence, already shown.
 Package choosePackage(const QString &term, const QString &command, const QList<Package> &packages, const QString &noneError);
 
 // What package's source says of it; throws ZumError, after the job's error,

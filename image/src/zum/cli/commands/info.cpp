@@ -67,9 +67,10 @@ Package choosePackage(const QString &term, const QString &command, const QList<P
     if (called.size() > 1) {
         std::fputs(qPrintable(formatPackageTable(called, Terminal::isTerminal(stdout), Terminal::columns(stdout))), stdout);
         std::fflush(stdout);
-        std::fprintf(stderr, "\n%s\n",
-                     qPrintable(i18n("Several are called \"%1\": run %2 with one of their ids, or with --brew or --flatpak.", term, command)));
-        throw ZumError{};
+        const QString severalError =
+            i18n("Several are called \"%1\": run %2 with one of their ids, or with --brew or --flatpak.", term, command);
+        std::fprintf(stderr, "\n%s\n", qPrintable(severalError));
+        throw ZumError{.message = severalError, .isAlreadyShown = true};
     }
     return called.first();
 }

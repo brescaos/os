@@ -81,26 +81,36 @@ int runUninstall(const QStringList &arguments)
         // goes on to its end.
         std::signal(SIGPIPE, [](int) {});
     }
-    // It lists as the user who ran sudo.
-    requireUserOrSudo();
-    const Package package = findInstalledPackage(term, sourcesAskedIn(parser));
-    if (!parser.isSet(yesOption)) {
-        if (!Terminal::isTerminal(stdin)) {
-            throw ZumError{i18n("there's no terminal to ask on: run it with --yes to remove it without asking.")};
+    Package package;
+    try {
+        // It lists as the user who ran sudo.
+        requireUserOrSudo();
+        package = findInstalledPackage(term, sourcesAskedIn(parser));
+        if (!parser.isSet(yesOption)) {
+            if (!Terminal::isTerminal(stdin)) {
+                throw ZumError{i18n("there's no terminal to ask on: run it with --yes to remove it without asking.")};
+            }
+            const QString sourceName = Sources::find(package.source)->name();
+            if (!Terminal::confirm(i18n("Remove %1 (%2) with %3? [y/N]", package.name, package.id, sourceName))) {
+                return 1;
+            }
         }
-        const QString sourceName = Sources::find(package.source)->name();
-        if (!Terminal::confirm(i18n("Remove %1 (%2) with %3? [y/N]", package.name, package.id, sourceName))) {
-            return 1;
+        if (geteuid() != 0) {
+            // sudo asks for the password; the zum it runs finds the package
+            // again by its source and id, and doesn't ask again.
+            runWithSudo({u"uninstall"_s, u"--yes"_s, u"--format="_s + format, u"--"_s + package.source, u"--"_s, package.id});
         }
-    }
-    if (geteuid() != 0) {
-        // sudo asks for the password; the zum it runs finds the package
-        // again by its source and id, and doesn't ask again.
-        runWithSudo({u"uninstall"_s, u"--yes"_s, u"--format="_s + format, u"--"_s + package.source, u"--"_s, package.id});
+
+        // After asking: a question left open doesn't keep zum's timer waiting.
+        acquireLock();
+    } catch (const ZumError &error) {
+        // No job, so no result: the JSON says why instead.
+        if (isJson) {
+            writeErrorBeforeJob(error.message);
+        }
+        throw;
     }
 
-    // After asking: a question left open doesn't keep zum's timer waiting.
-    acquireLock();
     // stdout is the JSON's: the steps go to stderr then.
     Progress progress(isJson ? stderr : stdout);
     const std::unique_ptr<Job> job = Sources::find(package.source)->createUninstallJob(package);

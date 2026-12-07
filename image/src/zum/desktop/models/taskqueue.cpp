@@ -138,6 +138,7 @@ void TaskQueue::startNext()
 
     m_hasResult = false;
     m_resultError.clear();
+    m_errorBeforeTask.clear();
     m_hasFailedToStart = false;
     m_zum = new QProcess(this);
     connect(m_zum, &QProcess::readyReadStandardOutput, this, &TaskQueue::readResultLines);
@@ -177,6 +178,8 @@ void TaskQueue::readResultLines()
         } else if (line.contains(resultKey)) {
             m_hasResult = true;
             m_resultError = line.value(u"error"_s).toString();
+        } else if (line.contains(u"error"_s)) {
+            m_errorBeforeTask = line.value(u"error"_s).toString();
         }
     }
 }
@@ -216,23 +219,19 @@ QString TaskQueue::failureText(int exitCode, QProcess::ExitStatus exitStatus) co
     if (exitCode == 126) {
         return {};
     }
-    const QStringList lines = QString::fromUtf8(m_zum->readAllStandardError()).split(u'\n');
     // pkexec refuses with 127 for several reasons (no authentication agent,
     // a program it can't run, its SHELL and XAUTHORITY checks, a dead
     // parent); only this line, never translated, is zum.rules refusing:
     // not an administrator at the computer.
-    if (exitCode == 127 && lines.contains(u"Error executing command as another user: Not authorized"_s)) {
+    if (exitCode == 127
+        && QString::fromUtf8(m_zum->readAllStandardError()).split(u'\n').contains(u"Error executing command as another user: Not authorized"_s)) {
         return entry.action == Install
             ? i18nc("@info", "%1 couldn't be installed: only administrators can install apps and terminal tools.", entry.package.name)
             : i18nc("@info", "%1 couldn't be uninstalled: only administrators can uninstall apps and terminal tools.", entry.package.name);
     }
-    // zum failed before its task: "zum: <why>", its last line of that kind.
-    for (auto line = lines.crbegin(); line != lines.crend(); ++line) {
-        if (line->startsWith(u"zum: "_s)) {
-            return failedText(entry.action, entry.package.name, line->mid(5));
-        }
-    }
-    return failedText(entry.action, entry.package.name, {});
+    // zum failed before its task: why, if its JSON said; pkexec's other
+    // failures say nothing to show.
+    return failedText(entry.action, entry.package.name, m_errorBeforeTask);
 }
 
 int TaskQueue::rowCount(const QModelIndex &parent) const

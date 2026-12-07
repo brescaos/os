@@ -38,3 +38,7 @@ void writeUninstalled(const Package &package, const QDateTime &uninstalledAt, st
 // "source", "id", "name", "error"}.
 void writeUninstallError(const Package &package, const QDateTime &uninstalledAt, const QString &error,
                          std::FILE *screen = stdout);
+
+// Writes {"error": error}: zum install or zum uninstall failed before its
+// job, so no phase or result was written, nor will be.
+void writeErrorBeforeJob(const QString &error, std::FILE *screen = stdout);

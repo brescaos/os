@@ -44,7 +44,7 @@ int main(int argc, char *argv[])
         }
         return runSubcommand(parser, u"zum"_s, subcommands);
     } catch (const ZumError &error) {
-        if (!error.message.isEmpty()) {
+        if (!error.isAlreadyShown) {
             std::fprintf(stderr, "zum: %s\n", qPrintable(error.message));
         }
         return error.exitStatus;

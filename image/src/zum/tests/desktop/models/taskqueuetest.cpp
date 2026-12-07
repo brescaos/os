@@ -204,6 +204,8 @@ private Q_SLOTS:
         QTest::newRow("install: install failed") << TaskQueue::Install << u"broken"_s << u"Broken"_s << u"Broken couldn't be installed."_s;
         QTest::newRow("install: zum failed first") << TaskQueue::Install << u"missing"_s << u"Missing"_s
                                                    << u"Missing couldn't be installed: nothing is called missing."_s;
+        QTest::newRow("install: only stderr says why")
+            << TaskQueue::Install << u"unexplained"_s << u"Unexplained"_s << u"Unexplained couldn't be installed."_s;
         QTest::newRow("install: not authorized")
             << TaskQueue::Install << u"unauthorized"_s << u"Unauthorized"_s
             << u"Unauthorized couldn't be installed: only administrators can install apps and terminal tools."_s;
@@ -212,6 +214,8 @@ private Q_SLOTS:
         QTest::newRow("uninstall failed") << TaskQueue::Uninstall << u"broken"_s << u"Broken"_s << u"Broken couldn't be uninstalled."_s;
         QTest::newRow("zum failed first to uninstall") << TaskQueue::Uninstall << u"missing"_s << u"Missing"_s
                                                        << u"Missing couldn't be uninstalled: nothing is called missing."_s;
+        QTest::newRow("only stderr says why to uninstall")
+            << TaskQueue::Uninstall << u"unexplained"_s << u"Unexplained"_s << u"Unexplained couldn't be uninstalled."_s;
         QTest::newRow("not authorized to uninstall")
             << TaskQueue::Uninstall << u"unauthorized"_s << u"Unauthorized"_s
             << u"Unauthorized couldn't be uninstalled: only administrators can uninstall apps and terminal tools."_s;

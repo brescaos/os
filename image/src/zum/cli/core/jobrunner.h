@@ -12,8 +12,8 @@ class Progress;
 void waitForJobs(const QList<Job *> &jobs);
 
 // If one of jobs failed, shows the last lines its commands printed and its
-// error, for each that failed, and the log, then throws ZumError, with
-// nothing more to say.
+// error, for each that failed, and the log, then throws ZumError, already
+// shown, its message their errors, one a line.
 void throwIfAnyFailed(const QList<Job *> &jobs, const Progress &progress);
 
 // waitForJobs, then throwIfAnyFailed.

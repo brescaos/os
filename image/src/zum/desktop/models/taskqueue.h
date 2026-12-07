@@ -126,6 +126,9 @@ private:
     // What it said last: whether it printed its result, and its error.
     bool m_hasResult = false;
     QString m_resultError;
+    // Why it failed before its task, if it said: its JSON error without a
+    // result.
+    QString m_errorBeforeTask;
     // FailedToStart: no finished() follows.
     bool m_hasFailedToStart = false;
 };

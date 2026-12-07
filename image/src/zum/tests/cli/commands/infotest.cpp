@@ -39,14 +39,17 @@ private Q_SLOTS:
         }
     }
 
-    // It lists them and says so itself: the error has nothing more to say.
+    // It lists them and says so itself: the error carries that sentence,
+    // already shown.
     void testFailsWithSeveral()
     {
         try {
             choosePackage(u"kate"_s, u"zum info"_s, m_packages, u"none"_s);
             QFAIL("a package was chosen");
         } catch (const ZumError &error) {
-            QVERIFY(error.message.isEmpty());
+            QCOMPARE(error.message,
+                     u"Several are called \"kate\": run zum info with one of their ids, or with --brew or --flatpak."_s);
+            QVERIFY(error.isAlreadyShown);
             QCOMPARE(error.exitStatus, 1);
         }
     }
