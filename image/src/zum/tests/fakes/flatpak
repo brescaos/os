@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Fake flatpak: prints what it updates, or flatpak-<command>.out if it's
-# there; fails <command> with a file fail-flatpak-<command>, takes the
-# seconds in slow-flatpak-<command> first.
+# there; fails <command> with a file fail-flatpak-<command>, and only its
+# calls with --unused with fail-flatpak-<command>-unused; takes the seconds
+# in slow-flatpak-<command> first.
 set -euo pipefail
 # shellcheck source=SCRIPTDIR/common.sh
 . "$(dirname "$0")/common.sh"
@@ -15,3 +16,6 @@ elif [[ -e $fakes/flatpak-$1.out ]]; then
     cat "$fakes/flatpak-$1.out"
 fi
 ! is_failing "flatpak-$1" || exit 1
+if [[ " $* " == *" --unused "* ]]; then
+    ! is_failing "flatpak-$1-unused" || exit 1
+fi

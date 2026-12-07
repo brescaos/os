@@ -129,6 +129,18 @@ private Q_SLOTS:
         QCOMPARE(m_percents, QList<unsigned long>{25});
     }
 
+    void testFailsWhenTheRuntimesNothingUsesCantBeRemoved()
+    {
+        writeFile(fake(u"fail-flatpak-uninstall-unused"_s));
+
+        const auto job = runJob();
+        QCOMPARE(job->errorText(), u"the runtimes nothing uses couldn't be removed."_s);
+        QCOMPARE(m_steps, (QStringList{u"✓ Kate removed"_s,
+                                       u"✗ Removing the runtimes nothing uses (flatpak uninstall --unused)..."_s}));
+        // The app is removed: it stays half done.
+        QCOMPARE(m_percents, QList<unsigned long>{50});
+    }
+
     void testFollowsTheOperationsStarted()
     {
         // What flatpak uninstall --system --assumeyes prints off a terminal.
