@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 08:30+0000\n"
+"POT-Creation-Date: 2026-12-07 10:20+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -633,11 +633,6 @@ msgid "Development"
 msgstr "Desarrollo"
 
 #: desktop/qml/Main.qml
-msgctxt "@action:button"
-msgid "Don't Quit"
-msgstr "No salir"
-
-#: desktop/qml/Main.qml
 msgctxt "@action:inmenu"
 msgid "Explore"
 msgstr "Explorar"
@@ -656,11 +651,6 @@ msgstr "Gráficos"
 msgctxt "@action:inmenu"
 msgid "Installed"
 msgstr "Instaladas"
-
-#: desktop/qml/Main.qml
-msgctxt "@info, %1 is a package's name"
-msgid "Installing %1"
-msgstr "Instalando %1"
 
 #: desktop/qml/Main.qml
 msgctxt "@action:inmenu"
@@ -722,11 +712,6 @@ msgid "Uninstall %1?"
 msgstr "¿Desinstalar %1?"
 
 #: desktop/qml/Main.qml
-msgctxt "@info, %1 is a package's name"
-msgid "Uninstalling %1"
-msgstr "Desinstalando %1"
-
-#: desktop/qml/Main.qml
 msgctxt "@action:inmenu"
 msgid "Updates"
 msgstr "Actualizaciones"
@@ -750,7 +735,7 @@ msgctxt "@info"
 msgid "Zum quits once this is done."
 msgstr "Zum saldrá en cuanto esto termine."
 
-#: desktop/qml/components/InstalledRow.qml
+#: desktop/qml/components/InstalledRow.qml desktop/qml/components/TaskRow.qml
 msgctxt "@info %1 is the kind of package, %2 its version"
 msgid "%1 · %2"
 msgstr "%1 · %2"

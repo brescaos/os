@@ -1,9 +1,9 @@
-// An install of the app's queue (TaskQueue) on the Installed page
-// (InstalledPage.qml): its package's icon, name and kind, and its
-// progress (TaskProgress.qml), with Cancel while it waits
-// (cancelRequested). Its texts come from the package:
-// shown as plain text. Clicking it emits clicked(): the page opens the
-// package.
+// A task of the app's queue (TaskQueue), an install on the Installed page
+// (InstalledPage.qml) or the one running while Zum waits to quit
+// (Main.qml's finishingDialog): its package's icon, name, kind and version,
+// and its progress (TaskProgress.qml), with Cancel while it waits
+// (cancelRequested). Its texts come from the package: shown as plain text.
+// Clicking it emits clicked(): the Installed page opens the package.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -16,11 +16,18 @@ QQC2.ItemDelegate {
     required property string source
     required property string packageId
     required property string name
+    required property string version
     required property string iconSource
+    // What it does to its package (TaskQueue.Action): taskAction, since
+    // a button's action is its own.
+    required property int taskAction
     // Its zum runs; else it waits.
     required property bool isRunning
     // 0 to 100; -1 while it's unknown.
     required property int percent
+
+    readonly property string kindText: SourceInfo.isTerminalTool(row.source) ? KI18n.i18nc("@info kind of package", "Terminal tool")
+                                                                              : KI18n.i18nc("@info kind of package", "App")
 
     signal cancelRequested()
 
@@ -52,8 +59,8 @@ QQC2.ItemDelegate {
             QQC2.Label {
                 objectName: "kind"
                 Layout.fillWidth: true
-                text: SourceInfo.isTerminalTool(row.source) ? KI18n.i18nc("@info kind of package", "Terminal tool")
-                                                            : KI18n.i18nc("@info kind of package", "App")
+                text: row.version === "" ? row.kindText
+                    : KI18n.i18nc("@info %1 is the kind of package, %2 its version", "%1 · %2", row.kindText, row.version)
                 textFormat: Text.PlainText
                 opacity: 0.7
                 elide: Text.ElideRight
@@ -64,7 +71,7 @@ QQC2.ItemDelegate {
             objectName: "taskProgress"
             Layout.preferredWidth: Kirigami.Units.gridUnit * 10
             Layout.maximumWidth: Kirigami.Units.gridUnit * 10
-            action: TaskQueue.Install
+            action: row.taskAction
             isRunning: row.isRunning
             percent: row.percent
             onCancelRequested: row.cancelRequested()

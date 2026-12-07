@@ -35,11 +35,15 @@ public:
         SourceRole = Qt::UserRole + 1,
         PackageIdRole,
         NameRole,
+        // Its package's version as its page or row showed it: the one to
+        // install, or the one installed, to uninstall; empty if its source
+        // didn't say.
+        VersionRole,
         // Its package as its page or row showed it: its one-line
         // description and its icon (PackageIcon.qml's iconSource).
         DescriptionRole,
         IconSourceRole,
-        // Its Action.
+        // Its Action; "taskAction" in QML, where a button's action is its own.
         ActionRole,
         // Whether its zum is running; else it's waiting.
         IsRunningRole,
@@ -58,12 +62,14 @@ public:
     ~TaskQueue() override;
 
     // Adds the package's task last, with its package as its page or row
-    // shows it (description, iconSource), unless the package already has one
-    // here (whatever its action); it starts at once if nothing runs.
+    // shows it (version, description, iconSource), unless the package
+    // already has one here (whatever its action); it starts at once if
+    // nothing runs.
     Q_INVOKABLE void enqueue(TaskQueue::Action action,
                              const QString &source,
                              const QString &packageId,
                              const QString &name,
+                             const QString &version,
                              const QString &description,
                              const QString &iconSource);
     // Removes those waiting; the one running goes on (quitting, Main.qml).
@@ -108,6 +114,7 @@ private:
         QString source;
         QString packageId;
         QString name;
+        QString version;
         QString description;
         QString iconSource;
         bool isRunning = false;

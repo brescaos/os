@@ -35,8 +35,8 @@ Kirigami.ApplicationWindow {
         { name: "terminal-tools", text: KI18n.i18nc("@action:inmenu", "Terminal Tools"), icon: "utilities-terminal-symbolic", page: "pages/CategoryPage.qml" },
     ]
     property var currentEntry: sections[0]
-    // The user chose to quit once the task in progress ends (quitDialog);
-    // false again if they choose not to (finishingDialog).
+    // The user chose to quit once the task in progress ends (quitDialog),
+    // which can't be undone (finishingDialog can't be closed).
     property bool isQuitting: false
 
     // Shows the page of entry, titled as it, in place of the current one.
@@ -59,10 +59,11 @@ Kirigami.ApplicationWindow {
     // Asks whether to uninstall the package (a package's page's Uninstall,
     // and the Installed page's), and queues its uninstall (TaskQueue) if
     // the user says so: the package as its page or row shows it.
-    function confirmUninstall(source, packageId, name, description, iconSource) {
+    function confirmUninstall(source, packageId, name, version, description, iconSource) {
         uninstallDialog.source = source;
         uninstallDialog.packageId = packageId;
         uninstallDialog.name = name;
+        uninstallDialog.version = version;
         uninstallDialog.description = description;
         uninstallDialog.iconSource = iconSource;
         uninstallDialog.open();
@@ -131,6 +132,7 @@ Kirigami.ApplicationWindow {
         property string source
         property string packageId
         property string name
+        property string version
         property string description
         property string iconSource
 
@@ -145,7 +147,7 @@ Kirigami.ApplicationWindow {
                 text: KI18n.i18nc("@action:button", "Uninstall")
                 onTriggered: {
                     TaskQueue.enqueue(TaskQueue.Uninstall, uninstallDialog.source, uninstallDialog.packageId, uninstallDialog.name,
-                                      uninstallDialog.description, uninstallDialog.iconSource);
+                                      uninstallDialog.version, uninstallDialog.description, uninstallDialog.iconSource);
                     uninstallDialog.close();
                 }
             }
@@ -189,24 +191,20 @@ Kirigami.ApplicationWindow {
     }
 
     // While quitting waits for the task in progress (TaskQueue's only row
-    // then): what it does to which package, and its progress. Closing it
-    // doesn't quit.
+    // then): its row, as the Installed page's installs (TaskRow.qml). It
+    // can't be closed (no button, Esc or click outside): Zum quits when the
+    // task ends.
     Kirigami.Dialog {
         id: finishingDialog
 
         objectName: "finishingDialog"
         title: KI18n.i18nc("@title:window", "Quitting When Done")
         padding: Kirigami.Units.largeSpacing
-        preferredWidth: Kirigami.Units.gridUnit * 20
+        // Room for the name beside the progress, 10 grid units.
+        preferredWidth: Kirigami.Units.gridUnit * 30
         standardButtons: Kirigami.Dialog.NoButton
-        customFooterActions: [
-            Kirigami.Action {
-                icon.name: "dialog-cancel"
-                text: KI18n.i18nc("@action:button", "Don't Quit")
-                onTriggered: finishingDialog.close()
-            }
-        ]
-        onClosed: root.isQuitting = false
+        showCloseButton: false
+        closePolicy: QQC2.Popup.NoAutoClose
 
         ColumnLayout {
             spacing: Kirigami.Units.largeSpacing
@@ -219,31 +217,11 @@ Kirigami.ApplicationWindow {
 
             Repeater {
                 model: TaskQueue
-                delegate: ColumnLayout {
-                    id: task
-
-                    required property int action
-                    required property string name
-                    required property int percent
-
+                // Only shown: it doesn't react to the mouse here.
+                delegate: TaskRow {
                     Layout.fillWidth: true
-                    spacing: Kirigami.Units.smallSpacing
-
-                    QQC2.Label {
-                        Layout.fillWidth: true
-                        text: task.action === TaskQueue.Install ? KI18n.i18nc("@info, %1 is a package's name", "Installing %1", task.name)
-                                                                : KI18n.i18nc("@info, %1 is a package's name", "Uninstalling %1", task.name)
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
-                    }
-
-                    QQC2.ProgressBar {
-                        Layout.fillWidth: true
-                        from: 0
-                        to: 100
-                        indeterminate: task.percent < 0
-                        value: Math.max(0, task.percent)
-                    }
+                    hoverEnabled: false
+                    down: false
                 }
             }
         }

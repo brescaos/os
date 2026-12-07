@@ -187,7 +187,7 @@ private Q_SLOTS:
         QSignalSpy infoChanged(&details, &PackageDetails::infoChanged);
         QVERIFY(!details.isQueued());
 
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {});
+        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
         QVERIFY(details.isQueued());
         QCOMPARE(details.taskAction(), TaskQueue::Install);
         QVERIFY(infoChanged.wait(10000));
@@ -217,7 +217,7 @@ private Q_SLOTS:
             percents << details.taskPercent();
         });
 
-        queue.enqueue(TaskQueue::Uninstall, u"brew"_s, u"git"_s, u"git"_s, {}, {});
+        queue.enqueue(TaskQueue::Uninstall, u"brew"_s, u"git"_s, u"git"_s, {}, {}, {});
         QVERIFY(details.isQueued());
         QCOMPARE(details.taskAction(), TaskQueue::Uninstall);
         QVERIFY(details.isTaskRunning());
@@ -240,7 +240,7 @@ private Q_SLOTS:
         QSignalSpy infoChanged(&details, &PackageDetails::infoChanged);
         QSignalSpy installed(&queue, &TaskQueue::installed);
 
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {});
+        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {}, {});
         QVERIFY(installed.wait(10000));
 
         QVERIFY(taskStateChanged.isEmpty());

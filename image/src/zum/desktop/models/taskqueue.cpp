@@ -51,7 +51,7 @@ TaskQueue::~TaskQueue()
 }
 
 void TaskQueue::enqueue(TaskQueue::Action action, const QString &source, const QString &packageId, const QString &name,
-                        const QString &description,
+                        const QString &version, const QString &description,
                         const QString &iconSource)
 {
     if (rowOf(source, packageId) >= 0) {
@@ -62,6 +62,7 @@ void TaskQueue::enqueue(TaskQueue::Action action, const QString &source, const Q
                       .source = source,
                       .packageId = packageId,
                       .name = name,
+                      .version = version,
                       .description = description,
                       .iconSource = iconSource,
                       .isRunning = false,
@@ -258,6 +259,8 @@ QVariant TaskQueue::data(const QModelIndex &index, int role) const
         return entry.packageId;
     case NameRole:
         return entry.name;
+    case VersionRole:
+        return entry.version;
     case DescriptionRole:
         return entry.description;
     case IconSourceRole:
@@ -278,9 +281,10 @@ QHash<int, QByteArray> TaskQueue::roleNames() const
         {SourceRole, "source"},
         {PackageIdRole, "packageId"},
         {NameRole, "name"},
+        {VersionRole, "version"},
         {DescriptionRole, "description"},
         {IconSourceRole, "iconSource"},
-        {ActionRole, "action"},
+        {ActionRole, "taskAction"},
         {IsRunningRole, "isRunning"},
         {PercentRole, "percent"},
     };

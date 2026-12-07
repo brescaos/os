@@ -1,5 +1,6 @@
-// An install on the Installed page: its kind, its progress, with its state, and a click
-// that says so; its Cancel asks for it, not for the row's click.
+// A task's row: its kind and version, its progress, with its state, an
+// install's or an uninstall's, and a click that says so; its Cancel asks
+// for it, not for the row's click.
 import QtQuick
 import QtTest
 import org.kde.kirigami as Kirigami
@@ -37,7 +38,9 @@ TestCase {
             source: "flatpak",
             packageId: "org.kde.kate",
             name: "Kate",
+            version: "",
             iconSource: "",
+            taskAction: TaskQueue.Install,
             isRunning: true,
             percent: -1,
         }, properties));
@@ -77,6 +80,15 @@ TestCase {
         compare(findChild(createRow({}), "kind").text, "App");
         const tool = createRow({ source: "brew", packageId: "git", name: "git" });
         compare(findChild(tool, "kind").text, "Terminal tool");
+    }
+
+    function test_versionAfterTheKind() {
+        compare(findChild(createRow({ version: "24.08.1" }), "kind").text, "App · 24.08.1");
+    }
+
+    function test_uninstallSaysSo() {
+        const row = createRow({ taskAction: TaskQueue.Uninstall });
+        compare(findChild(findChild(row, "taskProgress"), "state").text, "Uninstalling");
     }
 
     function test_clickEmitsClicked() {

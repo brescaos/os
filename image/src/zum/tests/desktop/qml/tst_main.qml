@@ -3,8 +3,10 @@
 // global menu (offscreen) the window has its own, with File > Quit and
 // Help > About Zum; a page opened from another takes its place, titles the
 // window, and an entry of the sidebar goes back to its own; Uninstall's
-// question names the package, and Cancel queues nothing.
+// question names the package, and Cancel queues nothing; the dialog that
+// waits to quit can't be closed.
 import QtQuick
+import QtQuick.Controls as QQC2
 import QtTest
 import org.kde.kirigami as Kirigami
 import com.brescaos.zum
@@ -86,7 +88,7 @@ TestCase {
 
     function test_uninstallAsksFirst() {
         const window = createWindow();
-        window.confirmUninstall("flatpak", "org.kde.kate", "Kate", "Advanced text editor", "");
+        window.confirmUninstall("flatpak", "org.kde.kate", "Kate", "24.08.1", "Advanced text editor", "");
         const dialog = findChild(window, "uninstallDialog");
         verify(dialog, "no uninstallDialog");
         tryVerify(() => dialog.opened);
@@ -94,5 +96,23 @@ TestCase {
         dialog.close();
         tryVerify(() => !dialog.visible);
         compare(TaskQueue.count, 0);
+    }
+
+    function test_finishingDialogCantBeClosed() {
+        const window = createWindow();
+        const dialog = findChild(window, "finishingDialog");
+        verify(dialog, "no finishingDialog");
+        dialog.open();
+        tryVerify(() => dialog.opened);
+
+        // Outside the dialog, which is centered and narrower than the window.
+        mouseClick(window.contentItem, Kirigami.Units.gridUnit, Kirigami.Units.gridUnit);
+        verify(dialog.opened);
+        // Esc can't be sent to Main's window from here (keyClick() goes
+        // to the test's own), so its policy is checked instead.
+        compare(dialog.closePolicy, QQC2.Popup.NoAutoClose);
+        verify(!dialog.showCloseButton);
+        compare(dialog.standardButtons, Kirigami.Dialog.NoButton);
+        compare(dialog.customFooterActions.length, 0);
     }
 }

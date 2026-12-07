@@ -137,7 +137,8 @@ ContentPage {
                 description: row.description,
                 iconSource: row.iconSource,
             })
-            onUninstallRequested: applicationWindow().confirmUninstall(row.source, row.packageId, row.name, row.description, row.iconSource)
+            onUninstallRequested: applicationWindow().confirmUninstall(row.source, row.packageId, row.name, row.version, row.description,
+                                                                       row.iconSource)
             onCancelRequested: TaskQueue.cancel(row.source, row.packageId)
         }
 

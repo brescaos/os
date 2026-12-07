@@ -186,7 +186,7 @@ private Q_SLOTS:
         QSignalSpy modelReset(&model, &QAbstractItemModel::modelReset);
         QSignalSpy rowsRemoved(&model, &QAbstractItemModel::rowsRemoved);
 
-        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {});
+        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
         QVERIFY(model.index(1).data(InstalledModel::IsQueuedRole).toBool());
         QVERIFY(!model.index(0).data(InstalledModel::IsQueuedRole).toBool());
         QVERIFY(model.index(1).data(InstalledModel::IsTaskRunningRole).toBool());
@@ -217,8 +217,8 @@ private Q_SLOTS:
         QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
 
         // Okular isn't listed: its uninstall only makes Kate's wait.
-        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {});
-        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {});
+        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {}, {});
+        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
         QVERIFY(model.index(1).data(InstalledModel::IsQueuedRole).toBool());
         QVERIFY(!model.index(1).data(InstalledModel::IsTaskRunningRole).toBool());
         QTRY_COMPARE_WITH_TIMEOUT(uninstalled.count(), 2, 10000);
@@ -238,7 +238,7 @@ private Q_SLOTS:
         QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
         QSignalSpy rowsRemoved(&model, &QAbstractItemModel::rowsRemoved);
 
-        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {});
+        queue.enqueue(TaskQueue::Uninstall, u"flatpak"_s, u"org.kde.kate"_s, u"Kate"_s, {}, {}, {});
         QVERIFY(uninstalled.wait(10000));
 
         QVERIFY(rowsRemoved.isEmpty());
@@ -269,7 +269,7 @@ private Q_SLOTS:
         model.setTaskQueue(&queue);
         QSignalSpy installed(&queue, &TaskQueue::installed);
 
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {});
+        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"org.kde.okular"_s, u"Okular"_s, {}, {}, {});
         QVERIFY(installed.wait(10000));
 
         QCOMPARE(model.listedSourceIds, QStringList{u"flatpak"_s});
@@ -287,7 +287,7 @@ private Q_SLOTS:
         model.setTaskQueue(&queue);
         QSignalSpy failed(&queue, &TaskQueue::failed);
 
-        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"broken"_s, u"Broken"_s, {}, {});
+        queue.enqueue(TaskQueue::Install, u"flatpak"_s, u"broken"_s, u"Broken"_s, {}, {}, {});
         QVERIFY(failed.wait(10000));
 
         QVERIFY(model.listedSourceIds.isEmpty());
