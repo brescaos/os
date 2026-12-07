@@ -3,7 +3,9 @@
 // and screenshots only if they're Flathub's; whether its package is queued
 // to install or uninstall, its action,
 // whether it runs and its percent, with a fake pkexec; once installed, its
-// installed version the catalog's.
+// installed version the catalog's; what its install or uninstall left
+// outlives a job that read the package before it ended, even a failed one,
+// but not one started after it.
 #include "../../../desktop/models/packagedetails.h"
 
 #include <QDir>
@@ -33,13 +35,7 @@ public:
 
     void start() override
     {
-        QTimer::singleShot(50, this, [this] {
-            if (m_errorText.isEmpty()) {
-                succeed();
-            } else {
-                fail(m_errorText);
-            }
-        });
+        QTimer::singleShot(50, this, &FakeInfoJob::finish);
     }
 
     PackageInfo info() const override
@@ -47,9 +43,32 @@ public:
         return m_info;
     }
 
+protected:
+    void finish()
+    {
+        if (m_errorText.isEmpty()) {
+            succeed();
+        } else {
+            fail(m_errorText);
+        }
+    }
+
 private:
     const PackageInfo m_info;
     const QString m_errorText;
+};
+
+// Finishes, with info or errorText, only when the test calls finish(): a
+// job that read the package before a task ended, and finishes after it.
+class HeldInfoJob : public FakeInfoJob
+{
+public:
+    using FakeInfoJob::FakeInfoJob;
+    using FakeInfoJob::finish;
+
+    void start() override
+    {
+    }
 };
 
 PackageInfo gitInfo(const QString &homepage)
@@ -64,6 +83,17 @@ PackageInfo gitInfo(const QString &homepage)
             .homepage = homepage,
             .fullDescription = u"Git is a free and open source distributed version control system."_s,
             .dependencies = {u"gettext"_s, u"pcre2"_s}};
+}
+
+// Kate as its job finds it, installed (an older version, with an update)
+// or not.
+PackageInfo kateInfo(bool isInstalled)
+{
+    return {.package = {.source = u"flatpak"_s, .id = u"org.kde.kate"_s, .name = u"Kate"_s, .version = u"24.08.1"_s,
+                        .description = {}, .shortId = {}},
+            .isInstalled = isInstalled,
+            .installedVersion = isInstalled ? u"24.08.0"_s : QString(),
+            .isUpdateAvailable = isInstalled};
 }
 
 }
@@ -248,6 +278,105 @@ private Q_SLOTS:
         QVERIFY(details.installedVersion().isEmpty());
         QVERIFY(!details.isUpdateAvailable());
         QVERIFY(!details.isTaskRunning());
+    }
+
+    void testItsInstallOutlivesAnOlderJob()
+    {
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        PackageDetails details;
+        setUpKate(details, queue);
+        auto *job = new HeldInfoJob(kateInfo(false));
+        details.load(job);
+        QSignalSpy installed(&queue, &TaskQueue::installed);
+
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
+        QVERIFY(installed.wait(10000));
+        QVERIFY(details.isLoading());
+        job->finish();
+
+        QVERIFY(!details.isLoading());
+        QVERIFY(details.isInstalled());
+        QCOMPARE(details.installedVersion(), u"24.08.1"_s);
+    }
+
+    void testItsUninstallOutlivesAnOlderJob()
+    {
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        PackageDetails details;
+        setUpKate(details, queue);
+        auto *job = new HeldInfoJob(kateInfo(true));
+        details.load(job);
+        QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
+
+        queue.enqueue(TaskQueue::Uninstall, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
+        QVERIFY(uninstalled.wait(10000));
+        QVERIFY(details.isLoading());
+        job->finish();
+
+        QVERIFY(!details.isLoading());
+        QVERIFY(!details.isInstalled());
+        QVERIFY(details.installedVersion().isEmpty());
+        QVERIFY(!details.isUpdateAvailable());
+    }
+
+    void testItsLastTaskOutlivesAnOlderJob()
+    {
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        PackageDetails details;
+        setUpKate(details, queue);
+        auto *job = new HeldInfoJob(kateInfo(true));
+        details.load(job);
+        QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
+        QSignalSpy installed(&queue, &TaskQueue::installed);
+        const TaskPackage kate{.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s};
+
+        queue.enqueue(TaskQueue::Uninstall, kate);
+        QVERIFY(uninstalled.wait(10000));
+        queue.enqueue(TaskQueue::Install, kate);
+        QVERIFY(installed.wait(10000));
+        QVERIFY(details.isLoading());
+        job->finish();
+
+        QVERIFY(!details.isLoading());
+        QVERIFY(details.isInstalled());
+        QCOMPARE(details.installedVersion(), u"24.08.1"_s);
+        QVERIFY(!details.isUpdateAvailable());
+    }
+
+    void testAFailedJobKeepsWhatItsTaskLeft()
+    {
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        PackageDetails details;
+        setUpKate(details, queue);
+        auto *job = new HeldInfoJob(kateInfo(false), u"Flathub couldn't say what Kate is."_s);
+        details.load(job);
+        QSignalSpy installed(&queue, &TaskQueue::installed);
+
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
+        QVERIFY(installed.wait(10000));
+        QVERIFY(details.isLoading());
+        job->finish();
+
+        QVERIFY(!details.isLoading());
+        QCOMPARE(details.errorText(), u"Flathub couldn't say what Kate is."_s);
+        QVERIFY(details.isInstalled());
+    }
+
+    void testAJobStartedAfterItsTaskShowsWhatItFinds()
+    {
+        TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
+        PackageDetails details;
+        setUpKate(details, queue);
+        QSignalSpy installed(&queue, &TaskQueue::installed);
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
+        QVERIFY(installed.wait(10000));
+
+        // Uninstalled since, outside Zum.
+        auto *job = new HeldInfoJob(kateInfo(false));
+        details.load(job);
+        job->finish();
+
+        QVERIFY(!details.isInstalled());
     }
 
     void testIgnoresOtherPackagesTasks()

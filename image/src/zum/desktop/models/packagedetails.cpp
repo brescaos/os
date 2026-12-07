@@ -104,23 +104,35 @@ void PackageDetails::setTaskQueue(TaskQueue *taskQueue)
         // without asking its source again.
         connect(m_taskQueue, &TaskQueue::installed, this, [this](const QString &source, const QString &packageId) {
             if (source == m_source && packageId == m_packageId) {
-                m_info.isInstalled = true;
-                // What it installed: the catalog's.
-                m_info.installedVersion = m_info.package.version;
+                m_isInstalledAfterTask = true;
+                applyTaskResult();
                 Q_EMIT infoChanged();
             }
         });
         connect(m_taskQueue, &TaskQueue::uninstalled, this, [this](const QString &source, const QString &packageId) {
             if (source == m_source && packageId == m_packageId) {
-                m_info.isInstalled = false;
-                m_info.installedVersion.clear();
-                m_info.isUpdateAvailable = false;
+                m_isInstalledAfterTask = false;
+                applyTaskResult();
                 Q_EMIT infoChanged();
             }
         });
     }
     Q_EMIT taskQueueChanged();
     Q_EMIT taskStateChanged();
+}
+
+void PackageDetails::applyTaskResult()
+{
+    if (!m_isInstalledAfterTask) {
+        return;
+    }
+    m_info.isInstalled = *m_isInstalledAfterTask;
+    // What it installed is the catalog's version, the newest: no update
+    // either way. Wrong only if zum found it already installed (outside
+    // Zum, maybe older), which TaskQueue::installed doesn't tell apart:
+    // rare, accepted.
+    m_info.installedVersion = m_info.isInstalled ? m_info.package.version : QString();
+    m_info.isUpdateAvailable = false;
 }
 
 bool PackageDetails::isQueued() const
@@ -145,6 +157,8 @@ bool PackageDetails::isTaskRunning() const
 
 void PackageDetails::load(InfoJob *job)
 {
+    // A task that ended before the job starts is already in what it reads.
+    m_isInstalledAfterTask.reset();
     m_job = job;
     Q_EMIT isLoadingChanged();
     connect(job, &KJob::result, this, [this, job] {
@@ -153,6 +167,8 @@ void PackageDetails::load(InfoJob *job)
             Q_EMIT errorTextChanged();
         } else {
             m_info = job->info();
+            // The job may have read the package before its task ended.
+            applyTaskResult();
             Q_EMIT infoChanged();
             if (!m_info.package.description.isEmpty()) {
                 m_description = m_info.package.description;

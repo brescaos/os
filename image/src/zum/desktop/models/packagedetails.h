@@ -3,7 +3,8 @@
 // source's InfoJob (infojob.h) has run in the background, the rest.
 // Whether its install or uninstall is waiting or running in the app's
 // TaskQueue, its action, whether it runs and its percent; installed or not as
-// those end (installed, its version the one it installed: the catalog's).
+// those end, even if its job read it before and finishes after (installed,
+// its version the one it installed: the catalog's).
 #pragma once
 
 #include "../../lib/jobs/infojob.h"
@@ -14,6 +15,8 @@
 #include <QQmlParserStatus>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
+
+#include <optional>
 
 class PackageDetails : public QObject, public QQmlParserStatus
 {
@@ -34,6 +37,8 @@ class PackageDetails : public QObject, public QQmlParserStatus
 
     // What the job found (PackageInfo); empty, or false, until then.
     Q_PROPERTY(QString version READ version NOTIFY infoChanged)
+    // These three: what its last task that ended since the job started left,
+    // over what the job found (installed: the catalog's version, no update).
     Q_PROPERTY(bool isInstalled READ isInstalled NOTIFY infoChanged)
     Q_PROPERTY(QString installedVersion READ installedVersion NOTIFY infoChanged)
     // False also if the source doesn't say.
@@ -103,6 +108,10 @@ Q_SIGNALS:
     void taskStateChanged();
 
 private:
+    // Puts in m_info what its last task that ended left, if one did: newer
+    // than what a job that read the package before it ended found.
+    void applyTaskResult();
+
     QString m_source;
     QString m_packageId;
     QString m_name;
@@ -111,4 +120,7 @@ private:
     QString m_errorText;
     PackageInfo m_info;
     QPointer<TaskQueue> m_taskQueue;
+    // Whether its last task that ended since the job started (load()) left
+    // it installed; nullopt until one does.
+    std::optional<bool> m_isInstalledAfterTask;
 };
