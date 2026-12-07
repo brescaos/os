@@ -1,12 +1,21 @@
 // Only an administrator (group wheel) at the computer installs and
 // uninstalls with Zum's app (pkexec /usr/bin/zum install or uninstall,
 // com.brescaos.zum.policy.in), with their own password, kept a few
-// minutes, as sudo zum install and sudo zum uninstall. Everyone else is
-// refused, even if an administrator offers their password.
+// minutes for both, as sudo zum install and sudo zum uninstall. Everyone
+// else is refused, even if an administrator offers their password.
+// The action matches any zum command, so only these two are allowed, by
+// the command line pkexec passes; rules run before a kept authorization
+// counts, so it never lets another command through.
 // ES5 only: polkit runs rules with Duktape.
 polkit.addRule(function (action, subject) {
-    if (action.id != "com.brescaos.zum.install" && action.id != "com.brescaos.zum.uninstall") {
+    if (action.id != "com.brescaos.zum.manage") {
         return polkit.Result.NOT_HANDLED;
+    }
+    var commandLine = action.lookup("command_line") || "";
+    var isInstallOrUninstall = commandLine.indexOf("/usr/bin/zum install ") == 0
+        || commandLine.indexOf("/usr/bin/zum uninstall ") == 0;
+    if (!isInstallOrUninstall) {
+        return polkit.Result.NO;
     }
     if (subject.local && subject.active && subject.isInGroup("wheel")) {
         return polkit.Result.AUTH_SELF_KEEP;

@@ -10,7 +10,7 @@
 #   - the autotiling KWin script's and tray applet's metadata.json;
 #   - the KRunner plugin's .desktop file (its shortcut);
 #   - zum's app's .desktop file;
-#   - zum's polkit action (zum-desktop's installs);
+#   - zum's polkit action;
 #   - Hexa's Global Themes', Plasma style's, top bar's, panel template's and
 #     clock's metadata.json;
 # - into <metadata dir>, what a build compiles in: the KCMs'

@@ -109,6 +109,9 @@ note_copied_file() {
     copied_count=$((copied_count + 1))
     case $1 in
         /usr/lib/systemd/system/* | /usr/lib/systemd/user/*) is_unit_changed=true ;;
+        # polkitd, started before bootc usr-overlay, doesn't see its actions
+        # and rules change underneath it.
+        /usr/share/polkit-1/*) is_polkit_changed=true ;;
         # Before /usr/share/plasma/*: Hexa is applied again, plasmashell needn't
         # restart; its panels too when its layout changed.
         /usr/share/plasma/look-and-feel/com.brescaos.hexa.*/contents/layouts/* | \
@@ -298,7 +301,7 @@ reopen_settings() {
 
 copy_changed_files() {
     local mode source destination project count_before cmake_lists
-    local is_unit_changed=false is_plasma_changed=false is_krunner_changed=false is_kwin_changed=false is_hexa_changed=false is_hexa_layout_changed=false changed_settings_module='' changed_kwin_script=''
+    local is_unit_changed=false is_polkit_changed=false is_plasma_changed=false is_krunner_changed=false is_kwin_changed=false is_hexa_changed=false is_hexa_layout_changed=false changed_settings_module='' changed_kwin_script=''
     local copied_count=0
     local updated_projects=''
 
@@ -337,6 +340,9 @@ copy_changed_files() {
     if $is_unit_changed; then
         systemctl daemon-reload
         echo "reloaded systemd's units"
+    fi
+    if $is_polkit_changed && systemctl restart polkit.service; then
+        echo "restarted polkit"
     fi
     if $is_plasma_changed && run_in_user_session systemctl --user restart plasma-plasmashell.service; then
         echo "restarted plasmashell"

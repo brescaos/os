@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BrescaOS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 20:40+0000\n"
+"POT-Creation-Date: 2026-12-07 08:30+0000\n"
 "PO-Revision-Date: 2026-11-28 10:06+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1363,17 +1363,11 @@ msgstr ""
 "S'està actualitzant el catàleg de Flatpak (flatpak update --appstream)..."
 
 #: polkit/com.brescaos.zum.policy.in
-msgid "Install apps and terminal tools"
-msgstr "Instal·lar apps i eines de terminal"
+msgid "Install and uninstall apps and terminal tools"
+msgstr "Instal·lar i desinstal·lar apps i eines de terminal"
 
 #: polkit/com.brescaos.zum.policy.in
-msgid "Authentication is required to install apps and terminal tools."
-msgstr "Cal autenticar-se per a instal·lar apps i eines de terminal."
-
-#: polkit/com.brescaos.zum.policy.in
-msgid "Uninstall apps and terminal tools"
-msgstr "Desinstal·lar apps i eines de terminal"
-
-#: polkit/com.brescaos.zum.policy.in
-msgid "Authentication is required to uninstall apps and terminal tools."
-msgstr "Cal autenticar-se per a desinstal·lar apps i eines de terminal."
+msgid ""
+"Authentication is required to install or uninstall apps and terminal tools."
+msgstr ""
+"Cal autenticar-se per a instal·lar o desinstal·lar apps i eines de terminal."

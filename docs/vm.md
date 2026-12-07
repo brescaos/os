@@ -114,7 +114,10 @@ journalctl -fu bresca-dev-hotreload   # in the VM
   Settings if it's open and opens it again on that module.
 - A changed systemd unit (a service, a timer…) is reloaded (`systemctl
   daemon-reload`); a service that is already running keeps the old one until
-  it restarts. A changed Plasma applet, or a QML module it imports, restarts
+  it restarts. A changed polkit action or rule restarts polkit: it was
+  started before `/usr` became writable and doesn't see them change, so
+  until then `pkexec` falls back to its generic action (a password every
+  time); passwords kept for a few minutes are forgotten. A changed Plasma applet, or a QML module it imports, restarts
   plasmashell. A changed KRunner plugin, its translations or `krunnerrc` restarts
   plasmashell and quits KRunner, which starts again on the next Alt+Space. A changed KWin script is unloaded and KWin loads it again if
   it's on.
