@@ -216,7 +216,11 @@ Kirigami.ApplicationWindow {
             }
 
             Repeater {
-                model: TaskQueue
+                // Only while it shows, when the running task is the only one
+                // left (Quit When Done removed those waiting): a popup's
+                // content exists while it's closed, and would make a row for
+                // every task queued.
+                model: finishingDialog.visible ? TaskQueue : null
                 // Only shown: it doesn't react to the mouse here.
                 delegate: TaskRow {
                     Layout.fillWidth: true
