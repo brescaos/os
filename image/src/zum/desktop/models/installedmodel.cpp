@@ -64,7 +64,7 @@ void InstalledModel::setTaskQueue(TaskQueue *taskQueue)
         connect(m_taskQueue, &TaskQueue::packageChanged, this, [this](const QString &source, const QString &packageId) {
             const int row = rowOf(source, packageId);
             if (row >= 0) {
-                Q_EMIT dataChanged(index(row), index(row), {IsQueuedRole, IsTaskRunningRole, TaskPercentRole});
+                Q_EMIT dataChanged(index(row), index(row), {IsQueuedRole, IsTaskRunningRole, IsTaskCancellableRole, TaskPercentRole});
             }
         });
         // Uninstalled: it leaves the list, without asking its source again.
@@ -93,7 +93,7 @@ void InstalledModel::setTaskQueue(TaskQueue *taskQueue)
     }
     Q_EMIT taskQueueChanged();
     if (!m_rows.isEmpty()) {
-        Q_EMIT dataChanged(index(0), index(m_rows.size() - 1), {IsQueuedRole, IsTaskRunningRole, TaskPercentRole});
+        Q_EMIT dataChanged(index(0), index(m_rows.size() - 1), {IsQueuedRole, IsTaskRunningRole, IsTaskCancellableRole, TaskPercentRole});
     }
 }
 
@@ -189,6 +189,8 @@ QVariant InstalledModel::data(const QModelIndex &index, int role) const
         return m_taskQueue && m_taskQueue->contains(package.source, package.id);
     case IsTaskRunningRole:
         return m_taskQueue && m_taskQueue->isRunning(package.source, package.id);
+    case IsTaskCancellableRole:
+        return m_taskQueue && m_taskQueue->isCancellable(package.source, package.id);
     case TaskPercentRole:
         return m_taskQueue ? m_taskQueue->percent(package.source, package.id) : -1;
     }
@@ -206,6 +208,7 @@ QHash<int, QByteArray> InstalledModel::roleNames() const
         {IconSourceRole, "iconSource"},
         {IsQueuedRole, "isQueued"},
         {IsTaskRunningRole, "isTaskRunning"},
+        {IsTaskCancellableRole, "isTaskCancellable"},
         {TaskPercentRole, "taskPercent"},
     };
 }

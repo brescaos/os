@@ -210,10 +210,12 @@ private Q_SLOTS:
         QList<int> percents;
         QList<bool> queued;
         QList<bool> running;
+        QList<bool> cancellable;
         connect(&details, &PackageDetails::taskStateChanged, this, [&] {
             percents << details.taskPercent();
             queued << details.isQueued();
             running << details.isTaskRunning();
+            cancellable << details.isTaskCancellable();
         });
         QSignalSpy infoChanged(&details, &PackageDetails::infoChanged);
         QVERIFY(!details.isQueued());
@@ -224,9 +226,10 @@ private Q_SLOTS:
         QVERIFY(infoChanged.wait(10000));
         QTRY_VERIFY_WITH_TIMEOUT(!details.isQueued(), 10000);
 
-        QCOMPARE(percents, (QList<int>{-1, -1, 40, 100, -1}));
-        QCOMPARE(queued, (QList<bool>{true, true, true, true, false}));
-        QCOMPARE(running, (QList<bool>{false, true, true, true, false}));
+        QCOMPARE(percents, (QList<int>{-1, -1, -1, 40, 100, -1}));
+        QCOMPARE(queued, (QList<bool>{true, true, true, true, true, false}));
+        QCOMPARE(running, (QList<bool>{false, false, true, true, true, false}));
+        QCOMPARE(cancellable, (QList<bool>{true, false, false, false, false, false}));
         QVERIFY(details.isInstalled());
         QCOMPARE(details.taskPercent(), -1);
     }
@@ -269,11 +272,11 @@ private Q_SLOTS:
         queue.enqueue(TaskQueue::Uninstall, {.source = u"brew"_s, .packageId = u"git"_s, .name = u"git"_s});
         QVERIFY(details.isQueued());
         QCOMPARE(details.taskAction(), TaskQueue::Uninstall);
-        QVERIFY(details.isTaskRunning());
+        QVERIFY(!details.isTaskCancellable());
         QVERIFY(infoChanged.wait(10000));
         QTRY_VERIFY_WITH_TIMEOUT(!details.isQueued(), 10000);
 
-        QCOMPARE(percents, (QList<int>{-1, -1, 40, 100, -1}));
+        QCOMPARE(percents, (QList<int>{-1, -1, -1, 40, 100, -1}));
         QVERIFY(!details.isInstalled());
         QVERIFY(details.installedVersion().isEmpty());
         QVERIFY(!details.isUpdateAvailable());
@@ -402,6 +405,7 @@ private Q_SLOTS:
         QVERIFY(!details.isQueued());
         QCOMPARE(details.taskPercent(), -1);
         QVERIFY(!details.isTaskRunning());
+        QVERIFY(!details.isTaskCancellable());
         QCOMPARE(details.taskAction(), TaskQueue::Install);
     }
 };

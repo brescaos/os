@@ -56,7 +56,7 @@ void TaskQueue::enqueue(TaskQueue::Action action, const TaskPackage &package)
         return;
     }
     beginInsertRows({}, m_entries.size(), m_entries.size());
-    m_entries.append({.action = action, .package = package, .isRunning = false, .percent = -1});
+    m_entries.append({.action = action, .package = package, .hasStarted = false, .isRunning = false, .percent = -1});
     endInsertRows();
     Q_EMIT countChanged();
     Q_EMIT packageChanged(package.source, package.packageId);
@@ -65,7 +65,7 @@ void TaskQueue::enqueue(TaskQueue::Action action, const TaskPackage &package)
 
 void TaskQueue::clearWaiting()
 {
-    // The one running, while there's one, is the first.
+    // The one started, while there's one, is the first.
     const int firstWaiting = m_zum ? 1 : 0;
     if (m_entries.size() <= firstWaiting) {
         return;
@@ -83,7 +83,7 @@ void TaskQueue::clearWaiting()
 void TaskQueue::cancel(const QString &source, const QString &packageId)
 {
     const int row = rowOf(source, packageId);
-    if (row < 0 || m_entries.at(row).isRunning) {
+    if (row < 0 || m_entries.at(row).hasStarted) {
         return;
     }
     beginRemoveRows({}, row, row);
@@ -110,6 +110,12 @@ bool TaskQueue::isRunning(const QString &source, const QString &packageId) const
     return row >= 0 && m_entries.at(row).isRunning;
 }
 
+bool TaskQueue::isCancellable(const QString &source, const QString &packageId) const
+{
+    const int row = rowOf(source, packageId);
+    return row >= 0 && !m_entries.at(row).hasStarted;
+}
+
 TaskQueue::Action TaskQueue::action(const QString &source, const QString &packageId) const
 {
     const int row = rowOf(source, packageId);
@@ -132,8 +138,8 @@ void TaskQueue::startNext()
         return;
     }
     Entry &entry = m_entries.first();
-    entry.isRunning = true;
-    Q_EMIT dataChanged(index(0), index(0), {IsRunningRole});
+    entry.hasStarted = true;
+    Q_EMIT dataChanged(index(0), index(0), {IsCancellableRole});
     Q_EMIT packageChanged(entry.package.source, entry.package.packageId);
 
     m_hasResult = false;
@@ -167,12 +173,15 @@ void TaskQueue::readResultLines()
     const QString resultKey = m_entries.first().action == Install ? u"installed_at"_s : u"uninstalled_at"_s;
     while (m_zum->canReadLine()) {
         const QJsonObject line = QJsonDocument::fromJson(m_zum->readLine()).object();
-        if (line.contains(u"percent"_s)) {
+        if (line.contains(u"phase"_s)) {
+            // zum says a phase once it has the lock and works, then again
+            // with each percent.
             Entry &entry = m_entries.first();
-            const int percent = qBound(0, line.value(u"percent"_s).toInt(), 100);
-            if (percent != entry.percent) {
+            const int percent = line.contains(u"percent"_s) ? qBound(0, line.value(u"percent"_s).toInt(), 100) : entry.percent;
+            if (!entry.isRunning || percent != entry.percent) {
+                entry.isRunning = true;
                 entry.percent = percent;
-                Q_EMIT dataChanged(index(0), index(0), {PercentRole});
+                Q_EMIT dataChanged(index(0), index(0), {IsRunningRole, PercentRole});
                 Q_EMIT packageChanged(entry.package.source, entry.package.packageId);
             }
         } else if (line.contains(resultKey)) {
@@ -262,6 +271,8 @@ QVariant TaskQueue::data(const QModelIndex &index, int role) const
         return int(entry.action);
     case IsRunningRole:
         return entry.isRunning;
+    case IsCancellableRole:
+        return !entry.hasStarted;
     case PercentRole:
         return entry.percent;
     }
@@ -279,6 +290,7 @@ QHash<int, QByteArray> TaskQueue::roleNames() const
         {IconSourceRole, "iconSource"},
         {ActionRole, "taskAction"},
         {IsRunningRole, "isRunning"},
+        {IsCancellableRole, "isCancellable"},
         {PercentRole, "percent"},
     };
 }

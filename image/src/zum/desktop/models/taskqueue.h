@@ -4,9 +4,9 @@
 // their own password, kept 5 minutes, and refuses anyone else:
 // polkit/zum.rules), its progress and result read from its JSON Lines
 // (cli/output/installjson.h). One queue for both, since zum runs one at a
-// time (cli/core/lock.h); one waiting can be cancelled, not one running.
-// Its rows, the one running first, then those
-// waiting, are for a list of them: the Installed page shows its installs
+// time (cli/core/lock.h); one waiting in the queue can be cancelled, not one
+// whose zum started. Its rows, the one started first, then those waiting in
+// the queue, are for a list of them: the Installed page shows its installs
 // (InstallTasksModel).
 #pragma once
 
@@ -44,8 +44,13 @@ public:
         IconSourceRole,
         // Its Action; "taskAction" in QML, where a button's action is its own.
         ActionRole,
-        // Whether its zum is running; else it's waiting.
+        // Whether it runs: its zum said its first phase, so it has zum's
+        // lock and works. Else it waits: in the queue, or its zum for
+        // polkit's password or for another zum.
         IsRunningRole,
+        // Whether it can be cancelled: it waits in the queue, its zum not
+        // started.
+        IsCancellableRole,
         // 0 to 100; -1 while it's unknown: waiting, or running before zum
         // says one (Homebrew never does).
         PercentRole,
@@ -64,9 +69,10 @@ public:
     // it, unless the package already has one here (whatever its action); it
     // starts at once if nothing runs.
     Q_INVOKABLE void enqueue(TaskQueue::Action action, const TaskPackage &package);
-    // Removes those waiting; the one running goes on (quitting, Main.qml).
+    // Removes those waiting in the queue; the one started goes on (quitting,
+    // Main.qml).
     Q_INVOKABLE void clearWaiting();
-    // Takes the package's task out of the queue if it's waiting. One running
+    // Takes the package's task out of the queue if it waits there. One started
     // goes on, as clearWaiting()'s: its zum runs as root and can't be stopped
     // from here. Nothing happens if the package has no task in the queue.
     Q_INVOKABLE void cancel(const QString &source, const QString &packageId);
@@ -75,9 +81,12 @@ public:
     // The percent of the package's task (PercentRole); -1 also when the
     // package has no task in the queue.
     int percent(const QString &source, const QString &packageId) const;
-    // Whether the package's task is running; false while it waits, and when
-    // the package has no task in the queue.
+    // Whether the package's task runs (IsRunningRole); false while it waits,
+    // and when the package has no task in the queue.
     bool isRunning(const QString &source, const QString &packageId) const;
+    // Whether the package's task can be cancelled (IsCancellableRole); false
+    // when the package has no task in the queue.
+    bool isCancellable(const QString &source, const QString &packageId) const;
     // What the package's task does (Action); Install when the package has no
     // task in the queue.
     Action action(const QString &source, const QString &packageId) const;
@@ -88,8 +97,8 @@ public:
 
 Q_SIGNALS:
     void countChanged();
-    // The package's task was added, started, its percent changed or it left
-    // the queue.
+    // The package's task was added, started, began running, its percent
+    // changed or it left the queue.
     void packageChanged(const QString &source, const QString &packageId);
     // It's installed (or already was), and its task leaves the queue.
     void installed(const QString &source, const QString &packageId);
@@ -104,6 +113,9 @@ private:
     struct Entry {
         Action action = Install;
         TaskPackage package;
+        // Its zum was started: it can't be cancelled any more.
+        bool hasStarted = false;
+        // Its zum said its first phase (IsRunningRole).
         bool isRunning = false;
         int percent = -1;
     };

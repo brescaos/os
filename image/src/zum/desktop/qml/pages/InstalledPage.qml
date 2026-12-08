@@ -1,6 +1,6 @@
 // What's installed, apps and terminal tools in one list by name
 // (InstalledModel), and above it, only while there are, the installs asked
-// for (InstallTasksModel, TaskQueue's), the one running first, each a
+// for (InstallTasksModel, TaskQueue's), the one started first, each a
 // TaskRow.qml. Between them, the search field and the kind's list, which
 // filter the list, not the installs. Each row of the list an
 // InstalledRow.qml; clicking it, or an install, opens the package's page
@@ -164,6 +164,7 @@ ContentPage {
                     iconSource: ""
                     isQueued: false
                     isTaskRunning: false
+                    isTaskCancellable: false
                     taskPercent: -1
                 }
             }

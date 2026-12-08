@@ -1,10 +1,12 @@
 // A queued task's progress (TaskQueue), where its package shows: its state,
-// Waiting, Installing or Uninstalling, and at its right its percent once
-// zum says one, above a bar, empty while it waits and indeterminate while
-// it runs without a percent; at the bar's right, centered on it, Cancel, an
-// icon, which asks to take the task out of the queue (cancelRequested),
-// only while it waits: once its zum runs, as root, the app can't stop it,
-// and Cancel hides, its room kept, so the bar doesn't move.
+// Waiting until it runs (in the queue, or its zum waiting for polkit's
+// password or for another zum), then Installing or Uninstalling, and at its
+// right its percent once zum says one, above a bar, empty while it waits and
+// indeterminate while it runs without a percent; at the bar's right,
+// centered on it, Cancel, an icon, which asks to take the task out of the
+// queue (cancelRequested), only while it can be (isCancellable): once its
+// zum starts, as root, the app can't stop it, and Cancel hides, its room
+// kept, so the bar doesn't move.
 // At most as wide as it's made (Layout.maximumWidth), narrower where there's
 // no room.
 import QtQuick
@@ -18,8 +20,10 @@ ColumnLayout {
 
     // TaskQueue.Install or TaskQueue.Uninstall.
     required property int action
-    // Its zum runs; else it waits.
+    // Its zum said its first phase; else it waits.
     required property bool isRunning
+    // It waits in the queue, its zum not started: Cancel shows.
+    required property bool isCancellable
     // 0 to 100; -1 while it's unknown.
     required property int percent
 
@@ -82,7 +86,7 @@ ColumnLayout {
                 objectName: "cancel"
                 anchors.fill: parent
                 padding: 0
-                visible: !progress.isRunning
+                visible: progress.isCancellable
                 icon.name: "dialog-cancel"
                 icon.width: Kirigami.Units.iconSizes.small
                 icon.height: Kirigami.Units.iconSizes.small

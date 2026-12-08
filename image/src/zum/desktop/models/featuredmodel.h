@@ -41,8 +41,8 @@ public:
         IsQueuedRole,
         // That task's TaskQueue::Action; Install when the package has no task.
         TaskActionRole,
-        // Whether that task is running; false while it waits, and when the
-        // package has no task.
+        // Whether that task runs (TaskQueue's IsRunningRole); false while it
+        // waits, and when the package has no task.
         IsTaskRunningRole,
         // That task's percent, 0 to 100 (TaskQueue's PercentRole); -1 until zum
         // says one, and when the package has no task.

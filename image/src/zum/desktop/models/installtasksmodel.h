@@ -1,7 +1,7 @@
 // The installs of the app's task queue (TaskQueue, its sourceModel),
-// without its uninstalls, in the queue's order: the one running first, if
-// it's an install, then those waiting. The Installed page's list of them
-// (InstalledPage.qml).
+// without its uninstalls, in the queue's order: the one started first, if
+// it's an install, then those waiting in the queue. The Installed page's
+// list of them (InstalledPage.qml).
 #pragma once
 
 #include <QSortFilterProxyModel>

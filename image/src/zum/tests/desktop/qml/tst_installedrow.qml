@@ -48,6 +48,7 @@ TestCase {
             iconSource: "",
             isQueued: false,
             isTaskRunning: false,
+            isTaskCancellable: false,
             taskPercent: -1,
             maximumContentWidth: 500,
         }, properties));
@@ -90,13 +91,20 @@ TestCase {
     }
 
     function test_queuedWaiting() {
-        const row = createRow({ isQueued: true });
+        const row = createRow({ isQueued: true, isTaskCancellable: true });
         const progress = findChild(row, "taskProgress");
         verify(progress.visible);
         compare(findChild(progress, "state").text, "Waiting");
         verify(findChild(progress, "cancel").visible);
         verify(progress.width > findChild(row, "remove").implicitWidth);
         verify(!findChild(row, "remove").visible);
+    }
+
+    function test_waitingForItsZum() {
+        const row = createRow({ isQueued: true });
+        const progress = findChild(row, "taskProgress");
+        compare(findChild(progress, "state").text, "Waiting");
+        verify(!findChild(progress, "cancel").visible);
     }
 
     function test_uninstallingShowsItsProgress() {
@@ -108,7 +116,7 @@ TestCase {
     }
 
     function test_cancelAsksForIt() {
-        const row = createRow({ isQueued: true });
+        const row = createRow({ isQueued: true, isTaskCancellable: true });
         clickedSpy.clear();
         cancelSpy.clear();
         clickedSpy.target = row;

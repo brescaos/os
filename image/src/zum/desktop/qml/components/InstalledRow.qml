@@ -1,10 +1,9 @@
 // A row of what's installed (InstalledPage.qml): the icon, the name, its kind
 // and version, and Uninstall, which asks for it (uninstallRequested); while
 // its uninstall is queued (isQueued), its progress (TaskProgress.qml),
-// wider than Uninstall, in its place, with Cancel while it waits
-// (cancelRequested). As wide as
-// it's made, its content no wider than maximumContentWidth, centered
-// (ContentPage.qml).
+// wider than Uninstall, in its place, with Cancel while it waits in the queue
+// (cancelRequested). As wide as it's made, its content no wider than
+// maximumContentWidth, centered (ContentPage.qml).
 // Its texts come from the package: shown as plain text. Clicking it emits
 // clicked(): the page opens the package. As a skeleton (isSkeleton), while
 // what's installed loads, a Skeleton.qml for each of its parts, where they'd
@@ -26,8 +25,10 @@ Item {
     required property real maximumContentWidth
     // Its uninstall is waiting or running (TaskQueue).
     required property bool isQueued
-    // Its uninstall's zum runs; else it waits.
+    // Its uninstall runs (its zum said its first phase); else it waits.
     required property bool isTaskRunning
+    // It waits in the queue, its zum not started: Cancel shows.
+    required property bool isTaskCancellable
     // 0 to 100; -1 while it's unknown.
     required property int taskPercent
     property bool isSkeleton: false
@@ -133,6 +134,7 @@ Item {
                 visible: !row.isSkeleton && row.isQueued
                 action: TaskQueue.Uninstall
                 isRunning: row.isTaskRunning
+                isCancellable: row.isTaskCancellable
                 percent: row.taskPercent
                 onCancelRequested: row.cancelRequested()
             }

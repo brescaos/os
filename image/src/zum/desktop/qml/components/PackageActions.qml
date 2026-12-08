@@ -4,7 +4,7 @@
 // task (installRequested, uninstallRequested); while the task is queued,
 // waiting or running, its progress (TaskProgress.qml), at most
 // progressWidth wide, takes its place, with Cancel while it waits
-// (cancelRequested).
+// in the queue (cancelRequested).
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -18,9 +18,11 @@ RowLayout {
     required property bool isInstalled
     // Its install or uninstall is waiting or running (TaskQueue).
     required property bool isQueued
-    // Its task's TaskQueue.Action, and whether its zum runs; while it's queued.
+    // Its task's TaskQueue.Action, whether it runs (its zum said its first
+    // phase) and whether it waits in the queue (Cancel); while it's queued.
     required property int taskAction
     required property bool isTaskRunning
+    required property bool isTaskCancellable
     // 0 to 100; -1 while it's unknown.
     required property int taskPercent
     // Its progress's width while its task is queued, at most:
@@ -58,6 +60,7 @@ RowLayout {
         visible: actions.isQueued
         action: actions.taskAction
         isRunning: actions.isTaskRunning
+        isCancellable: actions.isTaskCancellable
         percent: actions.taskPercent
         onCancelRequested: actions.cancelRequested()
     }

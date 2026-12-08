@@ -56,9 +56,12 @@ public:
         // Whether the package has a task in taskQueue, waiting or running
         // (today only an uninstall).
         IsQueuedRole,
-        // Whether that task is running; false while it waits, and when the
-        // package has no task.
+        // Whether that task runs (TaskQueue's IsRunningRole); false while it
+        // waits, and when the package has no task.
         IsTaskRunningRole,
+        // Whether that task can be cancelled (TaskQueue's
+        // IsCancellableRole); false when the package has no task.
+        IsTaskCancellableRole,
         // That task's percent, 0 to 100 (TaskQueue's PercentRole); -1 until
         // zum says one, and when the package has no task.
         TaskPercentRole,

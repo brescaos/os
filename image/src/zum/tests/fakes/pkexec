@@ -5,8 +5,9 @@
 # (zum.rules refuses: not an administrator), noagent (pkexec refuses
 # otherwise: no polkit agent), missing (zum fails before its task: its JSON
 # error; a warning last on stderr), unexplained (zum fails before its task,
-# only a zum: line on stderr), broken (the task fails); any other is
-# installed or uninstalled, with two percents.
+# only a zum: line on stderr), broken (the task fails); while the test
+# keeps a file "locked", zum waits for another zum: nothing written before
+# its first phase; any other is installed or uninstalled, with two percents.
 set -euo pipefail
 # shellcheck source=SCRIPTDIR/common.sh
 . "$(dirname "$0")/common.sh"
@@ -45,6 +46,11 @@ else
     phase=uninstalling
     time_key=uninstalled_at
 fi
+# Another zum's lock, while the test keeps it: 10 s at most.
+for _ in {1..200}; do
+    [[ -e $fakes/locked ]] || break
+    sleep 0.05
+done
 printf '{"phase":"%s"}\n' "$phase"
 if [[ $id == broken ]]; then
     printf '{"error":"%s failed.","id":"%s","%s":"2026-12-05T10:00:00Z","name":"%s","source":"%s"}\n' \

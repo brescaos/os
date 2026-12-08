@@ -30,13 +30,15 @@ int runUpdate(const QStringList &arguments)
         throw ZumError{i18n("unexpected argument: %1", parser.positionalArguments().first())};
     }
     requireRoot(i18n("run it with sudo: sudo zum update"));
+    // Before looking at the sources: while it waits, another zum may change
+    // them (sudo zum source uninstall brew).
+    acquireLock();
     const QList<const Source *> sources = usedSources(sourcesAskedIn(parser));
     if (sources.isEmpty()) {
         // Not an error: zum's timer runs it whatever is enabled.
         std::puts(qPrintable(i18n("Every source is disabled: nothing to update.")));
         return 0;
     }
-    acquireLock();
 
     Progress progress;
     const auto updateJobs = createJobs<Job>(sources, progress, [](const Source &source) {

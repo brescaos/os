@@ -87,6 +87,26 @@
     [[ ! -e /etc/zum ]]
 }
 
+@test "zum update waits for another zum before looking at its sources" {
+    # Another zum's lock, held by the test until zum says it waits for it.
+    exec {lock}>/run/zum.lock
+    flock "$lock"
+    zum update --brew >"$BATS_TEST_TMPDIR/output" 2>&1 {lock}>&- &
+    local zum_pid=$!
+    for _ in {1..200}; do
+        grep -qF "Waiting for another zum to finish…" "$BATS_TEST_TMPDIR/output" && break
+        sleep 0.05
+    done
+    exec {lock}>&-
+    local zum_status=0
+    wait "$zum_pid" || zum_status=$?
+    output=$(<"$BATS_TEST_TMPDIR/output")
+    [[ $zum_status -eq 1 && $output == "Waiting for another zum to finish…"$'\n'"zum: Homebrew isn't installed. An administrator can install it with: sudo zum source install brew" ]] || {
+        echo "unexpected ($zum_status): $output"
+        return 1
+    }
+}
+
 @test "removing Homebrew asks first, and needs a terminal for it" {
     run zum source uninstall brew </dev/null
     [[ $status -eq 1 && $output == "zum: there's no terminal to ask on: run it with --yes to remove Homebrew without asking." ]] || {

@@ -3,6 +3,7 @@
 
 #include <QString>
 
-// Takes lockPath, held until zum exits: throws ZumError if another zum
-// holds it, or if it can't be opened. Run as root.
+// Takes lockPath, held until zum exits; if another zum holds it, says so on
+// stderr and waits for it. Throws ZumError if it can't be opened or
+// locked. Run as root.
 void acquireLock(const QString &lockPath = QStringLiteral("/run/zum.lock"));

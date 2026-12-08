@@ -155,6 +155,11 @@ bool PackageDetails::isTaskRunning() const
     return m_taskQueue && m_taskQueue->isRunning(m_source, m_packageId);
 }
 
+bool PackageDetails::isTaskCancellable() const
+{
+    return m_taskQueue && m_taskQueue->isCancellable(m_source, m_packageId);
+}
+
 void PackageDetails::load(InfoJob *job)
 {
     // A task that ended before the job starts is already in what it reads.

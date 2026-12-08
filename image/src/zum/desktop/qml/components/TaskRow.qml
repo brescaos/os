@@ -1,9 +1,9 @@
 // A task of the app's queue (TaskQueue), an install on the Installed page
-// (InstalledPage.qml) or the one running while Zum waits to quit
+// (InstalledPage.qml) or the one started while Zum waits to quit
 // (Main.qml's finishingDialog): its package's icon, name, kind and version,
-// and its progress (TaskProgress.qml), with Cancel while it waits
-// (cancelRequested). Its texts come from the package: shown as plain text.
-// Clicking it emits clicked(): the Installed page opens the package.
+// and its progress (TaskProgress.qml), with Cancel while it waits in the
+// queue (cancelRequested). Its texts come from the package: shown as plain
+// text. Clicking it emits clicked(): the Installed page opens the package.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -21,8 +21,10 @@ QQC2.ItemDelegate {
     // What it does to its package (TaskQueue.Action): taskAction, since
     // a button's action is its own.
     required property int taskAction
-    // Its zum runs; else it waits.
+    // Its zum said its first phase; else it waits.
     required property bool isRunning
+    // It waits in the queue, its zum not started: Cancel shows.
+    required property bool isCancellable
     // 0 to 100; -1 while it's unknown.
     required property int percent
 
@@ -73,6 +75,7 @@ QQC2.ItemDelegate {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 10
             action: row.taskAction
             isRunning: row.isRunning
+            isCancellable: row.isCancellable
             percent: row.percent
             onCancelRequested: row.cancelRequested()
         }

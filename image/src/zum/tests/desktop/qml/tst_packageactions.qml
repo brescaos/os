@@ -37,6 +37,7 @@ TestCase {
                 isQueued: true
                 taskAction: TaskQueue.Install
                 isTaskRunning: false
+                isTaskCancellable: true
                 taskPercent: -1
                 progressWidth: 300
             }
@@ -48,13 +49,14 @@ TestCase {
         SignalSpy {}
     }
 
-    function createActions(isLoading, isInstalled, isQueued = false, taskPercent = -1, isTaskRunning = false, taskAction = TaskQueue.Install) {
+    function createActions(isLoading, isInstalled, isQueued = false, taskPercent = -1, isTaskRunning = false, taskAction = TaskQueue.Install, isTaskCancellable = isQueued && !isTaskRunning) {
         const actions = createTemporaryObject(actionsComponent, testCase, {
             isLoading: isLoading,
             isInstalled: isInstalled,
             isQueued: isQueued,
             taskPercent: taskPercent,
             isTaskRunning: isTaskRunning,
+            isTaskCancellable: isTaskCancellable,
             taskAction: taskAction,
             progressWidth: 300,
         });
@@ -96,6 +98,13 @@ TestCase {
         verify(!findChild(actions, "install").visible);
         verify(!findChild(actions, "uninstall").visible);
         verify(!findChild(actions, "actionsSkeleton").visible);
+    }
+
+    function test_waitingForItsZum() {
+        const actions = createActions(false, false, true, -1, false, TaskQueue.Install, false);
+        const progress = findChild(actions, "taskProgress");
+        compare(findChild(progress, "state").text, "Waiting");
+        verify(!findChild(progress, "cancel").visible);
     }
 
     function test_progressAtMostItsWidthInAWideRow() {

@@ -156,7 +156,7 @@ private Q_SLOTS:
         const QModelIndex kate = model.index(0);
         QVERIFY(kate.data(FeaturedModel::IsQueuedRole).toBool());
         QCOMPARE(kate.data(FeaturedModel::TaskActionRole).toInt(), int(TaskQueue::Install));
-        QVERIFY(kate.data(FeaturedModel::IsTaskRunningRole).toBool());
+        QVERIFY(!kate.data(FeaturedModel::IsTaskRunningRole).toBool());
         QCOMPARE(kate.data(FeaturedModel::TaskPercentRole).toInt(), -1);
         QVERIFY(!model.index(1).data(FeaturedModel::IsQueuedRole).toBool());
         QVERIFY(installed.wait(10000));
@@ -164,7 +164,7 @@ private Q_SLOTS:
         QVERIFY(kate.data(FeaturedModel::IsInstalledRole).toBool());
         QVERIFY(!kate.data(FeaturedModel::IsQueuedRole).toBool());
         QCOMPARE(kate.data(FeaturedModel::TaskPercentRole).toInt(), -1);
-        QCOMPARE(percents, (QList<int>{-1, -1, 40, 100, -1}));
+        QCOMPARE(percents, (QList<int>{-1, -1, -1, 40, 100, -1}));
         QVERIFY(modelReset.isEmpty());
     }
 

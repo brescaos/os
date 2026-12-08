@@ -116,7 +116,32 @@ private Q_SLOTS:
             percents << queue.percent(u"brew"_s, u"git"_s);
         });
         queue.enqueue(action, {.source = u"brew"_s, .packageId = u"git"_s, .name = u"git"_s});
-        QTRY_COMPARE_WITH_TIMEOUT(percents, (QList<int>{-1, -1, 40, 100, -1}), 10000);
+        QTRY_COMPARE_WITH_TIMEOUT(percents, (QList<int>{-1, -1, -1, 40, 100, -1}), 10000);
+    }
+
+    // Until zum says its first phase (here: while another zum holds the
+    // lock), it waits, and can't be cancelled: its zum has started.
+    void testRunsOnceZumSaysItsPhase()
+    {
+        QFile locked(fake(u"locked"_s));
+        QVERIFY(locked.open(QIODevice::WriteOnly));
+        TaskQueue queue(fakeZumCommand());
+        QList<bool> running;
+        QList<bool> cancellable;
+        connect(&queue, &TaskQueue::packageChanged, this, [&] {
+            running << queue.isRunning(u"flatpak"_s, u"org.kde.kate"_s);
+            cancellable << queue.isCancellable(u"flatpak"_s, u"org.kde.kate"_s);
+        });
+        queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
+        QTest::qWait(300);
+        // Enqueued, then started: its zum waits, nothing said yet.
+        QCOMPARE(running, (QList<bool>{false, false}));
+        QCOMPARE(cancellable, (QList<bool>{true, false}));
+
+        QVERIFY(locked.remove());
+        // Running at its first phase, then 40, 100, and it leaves the queue.
+        QTRY_COMPARE_WITH_TIMEOUT(running, (QList<bool>{false, false, true, true, true, false}), 10000);
+        QCOMPARE(cancellable, (QList<bool>{true, false, false, false, false, false}));
     }
 
     void testRowsTheOneRunningFirst()
@@ -140,7 +165,7 @@ private Q_SLOTS:
         QCOMPARE(queue.rowCount(), 2);
         QCOMPARE(queue.property("count").toInt(), 2);
         const QHash<int, QByteArray> roles = queue.roleNames();
-        QCOMPARE(roles.size(), 9);
+        QCOMPARE(roles.size(), 10);
         const auto roleValue = [&](int row, const char *name) {
             return queue.data(queue.index(row), roles.key(name)).toString();
         };
@@ -151,7 +176,8 @@ private Q_SLOTS:
         QCOMPARE(roleValue(0, "description"), u"Advanced text editor"_s);
         QCOMPARE(roleValue(0, "iconSource"), u"file:///kate.png"_s);
         QCOMPARE(queue.data(queue.index(0), roles.key("taskAction")).toInt(), int(TaskQueue::Install));
-        QCOMPARE(queue.data(queue.index(0), roles.key("isRunning")).toBool(), true);
+        QCOMPARE(queue.data(queue.index(0), roles.key("isRunning")).toBool(), false);
+        QCOMPARE(queue.data(queue.index(0), roles.key("isCancellable")).toBool(), false);
         QCOMPARE(queue.data(queue.index(0), roles.key("percent")).toInt(), -1);
         QCOMPARE(roleValue(1, "source"), u"brew"_s);
         QCOMPARE(roleValue(1, "packageId"), u"git"_s);
@@ -161,6 +187,7 @@ private Q_SLOTS:
         QCOMPARE(roleValue(1, "iconSource"), QString());
         QCOMPARE(queue.data(queue.index(1), roles.key("taskAction")).toInt(), int(TaskQueue::Uninstall));
         QCOMPARE(queue.data(queue.index(1), roles.key("isRunning")).toBool(), false);
+        QCOMPARE(queue.data(queue.index(1), roles.key("isCancellable")).toBool(), true);
         QCOMPARE(queue.data(queue.index(1), roles.key("percent")).toInt(), -1);
 
         QTRY_COMPARE_WITH_TIMEOUT(queue.rowCount(), 0, 10000);
@@ -320,8 +347,9 @@ private Q_SLOTS:
         QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
         queue.enqueue(TaskQueue::Install, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         queue.enqueue(TaskQueue::Uninstall, {.source = u"brew"_s, .packageId = u"git"_s, .name = u"git"_s});
-        QVERIFY(queue.isRunning(u"flatpak"_s, u"org.kde.kate"_s));
+        QVERIFY(!queue.isCancellable(u"flatpak"_s, u"org.kde.kate"_s));
         QVERIFY(!queue.isRunning(u"brew"_s, u"git"_s));
+        QVERIFY(queue.isCancellable(u"brew"_s, u"git"_s));
         QCOMPARE(queue.action(u"brew"_s, u"git"_s), TaskQueue::Uninstall);
         QSignalSpy changed(&queue, &TaskQueue::packageChanged);
         QSignalSpy countChanged(&queue, &TaskQueue::countChanged);
@@ -350,7 +378,7 @@ private Q_SLOTS:
         queue.cancel(u"flatpak"_s, u"org.kde.kate"_s);
 
         QCOMPARE(queue.rowCount(), 1);
-        QVERIFY(queue.isRunning(u"flatpak"_s, u"org.kde.kate"_s));
+        QVERIFY(!queue.isCancellable(u"flatpak"_s, u"org.kde.kate"_s));
         QVERIFY(changed.isEmpty());
         QVERIFY(countChanged.isEmpty());
         QVERIFY(installed.wait(10000));
@@ -366,6 +394,7 @@ private Q_SLOTS:
         QVERIFY(countChanged.isEmpty());
         QCOMPARE(queue.rowCount(), 0);
         QVERIFY(!queue.isRunning(u"flatpak"_s, u"org.kde.kate"_s));
+        QVERIFY(!queue.isCancellable(u"flatpak"_s, u"org.kde.kate"_s));
         QCOMPARE(queue.action(u"flatpak"_s, u"org.kde.kate"_s), TaskQueue::Install);
     }
 };

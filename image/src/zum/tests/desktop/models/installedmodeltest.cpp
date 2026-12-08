@@ -189,12 +189,13 @@ private Q_SLOTS:
         queue.enqueue(TaskQueue::Uninstall, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QVERIFY(model.index(1).data(InstalledModel::IsQueuedRole).toBool());
         QVERIFY(!model.index(0).data(InstalledModel::IsQueuedRole).toBool());
-        QVERIFY(model.index(1).data(InstalledModel::IsTaskRunningRole).toBool());
+        QVERIFY(!model.index(1).data(InstalledModel::IsTaskRunningRole).toBool());
+        QVERIFY(!model.index(1).data(InstalledModel::IsTaskCancellableRole).toBool());
         QCOMPARE(model.index(1).data(InstalledModel::TaskPercentRole).toInt(), -1);
         QVERIFY(uninstalled.wait(10000));
 
         QCOMPARE(names(model), QStringList({u"Firefox"_s}));
-        QCOMPARE(percents, (QList<int>{-1, -1, 40, 100}));
+        QCOMPARE(percents, (QList<int>{-1, -1, -1, 40, 100}));
         QVERIFY(modelReset.isEmpty());
         QCOMPARE(rowsRemoved.size(), 1);
         QCOMPARE(rowsRemoved.first().at(1).toInt(), 1);
@@ -209,9 +210,11 @@ private Q_SLOTS:
         TaskQueue queue({fake(u"pkexec"_s), u"/usr/bin/zum"_s});
         model.setTaskQueue(&queue);
         QList<bool> running;
+        QList<bool> cancellable;
         connect(&model, &QAbstractItemModel::dataChanged, this, [&](const QModelIndex &topLeft, const QModelIndex &, const QList<int> &roles) {
             if (topLeft.row() == 1 && roles.contains(InstalledModel::IsTaskRunningRole)) {
                 running << topLeft.data(InstalledModel::IsTaskRunningRole).toBool();
+                cancellable << topLeft.data(InstalledModel::IsTaskCancellableRole).toBool();
             }
         });
         QSignalSpy uninstalled(&queue, &TaskQueue::uninstalled);
@@ -221,9 +224,11 @@ private Q_SLOTS:
         queue.enqueue(TaskQueue::Uninstall, {.source = u"flatpak"_s, .packageId = u"org.kde.kate"_s, .name = u"Kate"_s});
         QVERIFY(model.index(1).data(InstalledModel::IsQueuedRole).toBool());
         QVERIFY(!model.index(1).data(InstalledModel::IsTaskRunningRole).toBool());
+        QVERIFY(model.index(1).data(InstalledModel::IsTaskCancellableRole).toBool());
         QTRY_COMPARE_WITH_TIMEOUT(uninstalled.count(), 2, 10000);
 
-        QCOMPARE(running, (QList<bool>{false, true, true, true}));
+        QCOMPARE(running, (QList<bool>{false, false, true, true, true}));
+        QCOMPARE(cancellable, (QList<bool>{true, false, false, false, false}));
     }
 
     void testUninstalledWhileHidden()
@@ -255,6 +260,7 @@ private Q_SLOTS:
 
         QVERIFY(!model.index(1).data(InstalledModel::IsQueuedRole).toBool());
         QVERIFY(!model.index(1).data(InstalledModel::IsTaskRunningRole).toBool());
+        QVERIFY(!model.index(1).data(InstalledModel::IsTaskCancellableRole).toBool());
         QCOMPARE(model.index(1).data(InstalledModel::TaskPercentRole).toInt(), -1);
     }
 

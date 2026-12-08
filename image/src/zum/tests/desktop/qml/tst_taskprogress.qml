@@ -1,7 +1,7 @@
 // A task's progress: its state, its percent once it runs with one, a bar
 // empty while it waits and indeterminate while it runs without a percent,
-// and Cancel, centered on the bar, which asks for it while the task waits
-// and hides once it runs, its room kept.
+// and Cancel, centered on the bar, which asks for it while the task waits in
+// the queue and hides once its zum starts, its room kept.
 import QtQuick
 import QtTest
 import com.brescaos.zum
@@ -32,6 +32,7 @@ TestCase {
         const progress = createTemporaryObject(progressComponent, testCase, Object.assign({
             action: TaskQueue.Install,
             isRunning: false,
+            isCancellable: true,
             percent: -1,
         }, properties));
         verify(progress, "TaskProgress.qml didn't load");
@@ -58,8 +59,17 @@ TestCase {
         verify(findChild(progress, "cancel").visible);
     }
 
+    function test_waitingForItsZum() {
+        const progress = createProgress({ isCancellable: false });
+        compare(findChild(progress, "state").text, "Waiting");
+        const bar = findChild(progress, "bar");
+        verify(!bar.indeterminate);
+        compare(bar.value, 0);
+        verify(!findChild(progress, "cancel").visible);
+    }
+
     function test_installingWithoutAPercent() {
-        const progress = createProgress({ isRunning: true });
+        const progress = createProgress({ isRunning: true, isCancellable: false });
         compare(findChild(progress, "state").text, "Installing");
         verify(!findChild(progress, "percent").visible);
         verify(findChild(progress, "bar").indeterminate);
@@ -67,7 +77,7 @@ TestCase {
     }
 
     function test_installingItsPercent() {
-        const progress = createProgress({ isRunning: true, percent: 40 });
+        const progress = createProgress({ isRunning: true, isCancellable: false, percent: 40 });
         const percent = findChild(progress, "percent");
         verify(percent.visible);
         compare(percent.text, "40%");
@@ -77,7 +87,7 @@ TestCase {
     }
 
     function test_uninstalling() {
-        const progress = createProgress({ action: TaskQueue.Uninstall, isRunning: true });
+        const progress = createProgress({ action: TaskQueue.Uninstall, isRunning: true, isCancellable: false });
         compare(findChild(progress, "state").text, "Uninstalling");
     }
 
@@ -89,14 +99,14 @@ TestCase {
         compare(cancelSpy.count, 1);
     }
 
-    function test_cancelHidesOnceRunningWithoutMovingTheBar() {
+    function test_cancelHidesOnceStartedWithoutMovingTheBar() {
         const progress = createProgress({});
         const bar = findChild(progress, "bar");
         verify(waitForPolish(bar.parent));
         const barWidth = bar.width;
         verify(barWidth > 0);
 
-        progress.isRunning = true;
+        progress.isCancellable = false;
         verify(!findChild(progress, "cancel").visible);
         verify(waitForPolish(bar.parent));
         compare(bar.width, barWidth);

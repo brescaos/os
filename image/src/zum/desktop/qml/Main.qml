@@ -4,7 +4,7 @@
 // window its title. An install or uninstall that fails shows why in a
 // passive notification; Uninstall asks first (confirmUninstall()); closing
 // or quitting while there are tasks (TaskQueue) asks first, then waits for
-// the one running.
+// the one started.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -153,13 +153,13 @@ Kirigami.ApplicationWindow {
     }
 
     // An install or uninstall that started always ends (TaskQueue): quitting
-    // removes those waiting and waits for it.
+    // removes those not started and waits for it.
     Kirigami.PromptDialog {
         id: quitDialog
 
         objectName: "quitDialog"
         title: KI18n.i18nc("@title:window", "Quit Zum?")
-        subtitle: KI18n.i18nc("@info", "Zum quits once it finishes what it's installing or uninstalling now. Those waiting are removed from the queue.")
+        subtitle: KI18n.i18nc("@info", "Zum quits once it finishes what it's installing or uninstalling now. Those not started yet are removed from the queue.")
         standardButtons: Kirigami.Dialog.Cancel
         customFooterActions: [
             Kirigami.Action {
@@ -206,8 +206,8 @@ Kirigami.ApplicationWindow {
             }
 
             Repeater {
-                // Only while it shows, when the running task is the only one
-                // left (Quit When Done removed those waiting): a popup's
+                // Only while it shows, when the started task is the only one
+                // left (Quit When Done removed those not started): a popup's
                 // content exists while it's closed, and would make a row for
                 // every task queued.
                 model: finishingDialog.visible ? TaskQueue : null

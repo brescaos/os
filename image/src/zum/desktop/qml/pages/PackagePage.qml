@@ -134,6 +134,7 @@ ContentPage {
                         isQueued: page.details.isQueued
                         taskAction: page.details.taskAction
                         isTaskRunning: page.details.isTaskRunning
+                        isTaskCancellable: page.details.isTaskCancellable
                         taskPercent: page.details.taskPercent
                         // Half the page's content, at most (the owner).
                         progressWidth: content.width / 2

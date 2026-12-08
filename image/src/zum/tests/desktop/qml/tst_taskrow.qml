@@ -42,6 +42,7 @@ TestCase {
             iconSource: "",
             taskAction: TaskQueue.Install,
             isRunning: true,
+            isCancellable: false,
             percent: -1,
         }, properties));
         verify(row, "TaskRow.qml didn't load");
@@ -58,15 +59,22 @@ TestCase {
     }
 
     function test_waitingSaysSo() {
-        const row = createRow({ isRunning: false });
+        const row = createRow({ isRunning: false, isCancellable: true });
         const progress = findChild(row, "taskProgress");
         verify(progress.visible);
         compare(findChild(progress, "state").text, "Waiting");
         verify(findChild(progress, "cancel").visible);
     }
 
-    function test_cancelAsksForIt() {
+    function test_waitingForItsZum() {
         const row = createRow({ isRunning: false });
+        const progress = findChild(row, "taskProgress");
+        compare(findChild(progress, "state").text, "Waiting");
+        verify(!findChild(progress, "cancel").visible);
+    }
+
+    function test_cancelAsksForIt() {
+        const row = createRow({ isRunning: false, isCancellable: true });
         clickedSpy.clear();
         cancelSpy.clear();
         clickedSpy.target = row;

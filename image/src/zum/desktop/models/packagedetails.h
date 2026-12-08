@@ -63,10 +63,13 @@ class PackageDetails : public QObject, public QQmlParserStatus
     // Its task's percent, 0 to 100; -1 while it's unknown (TaskQueue's
     // PercentRole).
     Q_PROPERTY(int taskPercent READ taskPercent NOTIFY taskStateChanged)
-    // What its task does (TaskQueue::Action), and whether it's running;
-    // Install and false while it has no task in taskQueue.
+    // What its task does (TaskQueue::Action), and whether it runs (TaskQueue's
+    // IsRunningRole); Install and false while it has no task in taskQueue.
     Q_PROPERTY(TaskQueue::Action taskAction READ taskAction NOTIFY taskStateChanged)
     Q_PROPERTY(bool isTaskRunning READ isTaskRunning NOTIFY taskStateChanged)
+    // Whether its task can be cancelled: it waits in taskQueue, its zum not
+    // started (TaskQueue's IsCancellableRole); false while it has no task.
+    Q_PROPERTY(bool isTaskCancellable READ isTaskCancellable NOTIFY taskStateChanged)
 
 public:
     using QObject::QObject;
@@ -91,6 +94,7 @@ public:
     int taskPercent() const;
     TaskQueue::Action taskAction() const;
     bool isTaskRunning() const;
+    bool isTaskCancellable() const;
 
     // Runs job, which deletes itself, and shows what it finds:
     // componentComplete() does it with the source's on the system.

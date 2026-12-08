@@ -24,7 +24,8 @@ Kirigami.AbstractCard {
     required property bool isInstalled
     // Its install or uninstall is waiting or running (TaskQueue).
     required property bool isQueued
-    // Its task's TaskQueue.Action, and whether its zum runs; while it's queued.
+    // Its task's TaskQueue.Action, and whether it runs (its zum said its first
+    // phase); while it's queued.
     required property int taskAction
     required property bool isTaskRunning
     // 0 to 100; -1 while it's unknown.
