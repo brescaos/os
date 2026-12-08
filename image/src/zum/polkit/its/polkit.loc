@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!-- How msgfmt finds polkit.its for a policy (GETTEXTDATADIRS). -->
+<locatingRules>
+  <locatingRule name="polkit" pattern="*.policy">
+    <documentRule localName="policyconfig" target="polkit.its"/>
+  </locatingRule>
+</locatingRules>

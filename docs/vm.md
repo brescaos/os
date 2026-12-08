@@ -100,18 +100,24 @@ journalctl -fu bresca-dev-hotreload   # in the VM
   leaves the last ones in place, with the error in the log.
 - What `image/Containerfile` compiles (today, System Settings > BrescaOS
   Updates, `image/src/updates-kcm/`, autotiling, `image/src/autotile/`,
-  Welcome, `image/src/welcome/`, BrescaOS's KRunner plugin, `image/src/bresca-krunner/`, and
+  Welcome, `image/src/welcome/`, BrescaOS's KRunner plugin, `image/src/bresca-krunner/`, zum, `image/src/zum/`, and
   Hexa's QML module and window decoration, `image/src/hexa/`:
   every `image/src/` component with a `CMakeLists.txt`) is compiled again in the VM when its sources or its
   translations change, as the image's stage does, into
   `/var/cache/bresca-dev/build/<component>/`; it persists, so only what
   changed recompiles. A notification says it's compiling and stays until it
   finishes; if it doesn't compile, it says so, with the error in the log.
+  If its sources change while it compiles, its build is deleted and it's
+  compiled again from scratch: what changed may have been compiled as it
+  was, and `make` wouldn't see it.
   A changed System Settings module, or its translations, closes System
   Settings if it's open and opens it again on that module.
 - A changed systemd unit (a service, a timer…) is reloaded (`systemctl
   daemon-reload`); a service that is already running keeps the old one until
-  it restarts. A changed Plasma applet, or a QML module it imports, restarts
+  it restarts. A changed polkit action or rule restarts polkit: it was
+  started before `/usr` became writable and doesn't see them change, so
+  until then `pkexec` falls back to its generic action (a password every
+  time); passwords kept for a few minutes are forgotten. A changed Plasma applet, or a QML module it imports, restarts
   plasmashell. A changed KRunner plugin, its translations or `krunnerrc` restarts
   plasmashell and quits KRunner, which starts again on the next Alt+Space. A changed KWin script is unloaded and KWin loads it again if
   it's on.

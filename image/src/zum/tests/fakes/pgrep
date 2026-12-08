@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Fake pgrep -u <user>: finds something running with a file running.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "$(dirname "$0")/common.sh"
+record "$@"
+[[ -e $fakes/running ]]

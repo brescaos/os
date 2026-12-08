@@ -65,11 +65,6 @@ extract_strings() {
                 | xargs xgettext $XGETTEXT_OPTIONS -L Shell -o "$pot" 2>&1 \
                 | { grep -v 'the syntax \$"\.\.\." is deprecated' || true; } >&2
             ;;
-        homebrew)
-            # The same warning as bresca-cli's.
-            xgettext $XGETTEXT_OPTIONS -L Shell -o "$pot" brew 2>&1 \
-                | { grep -v 'the syntax \$"\.\.\." is deprecated' || true; } >&2
-            ;;
         hexa)
             # The clock's QML names the domain (i18ndc).
             find plasmoids/com.brescaos.hexa.clock -name '*.qml' | sort \
@@ -107,6 +102,19 @@ extract_strings() {
                     -o "$pot"
             xgettext $XGETTEXT_OPTIONS -L Desktop -j -o "$pot" com.brescaos.welcome.desktop.in \
                 com.brescaos.welcome-autostart.desktop.in
+            ;;
+        zum)
+            find cli lib desktop -name '*.cpp' | sort \
+                | xargs xgettext $XGETTEXT_OPTIONS -L C++ --keyword= --keyword=i18n:1 --keyword=i18nc:1c,2 -o "$pot"
+            # The same warning as bresca-cli's.
+            xgettext $XGETTEXT_OPTIONS -L Shell -j -o "$pot" brew/brew 2>&1 \
+                | { grep -v 'the syntax \$"\.\.\." is deprecated' || true; } >&2
+            find desktop -name '*.qml' | sort \
+                | xargs xgettext $XGETTEXT_OPTIONS -L JavaScript -j --keyword= \
+                    --keyword=i18n:1 --keyword=i18nc:1c,2 --keyword=i18np:1,2 --keyword=i18ncp:1c,2,3 \
+                    -o "$pot"
+            xgettext $XGETTEXT_OPTIONS -L Desktop -j -o "$pot" desktop/com.brescaos.zum.desktop.in
+            xgettext $XGETTEXT_OPTIONS --its=polkit/its/polkit.its -j -o "$pot" polkit/com.brescaos.zum.policy.in
             ;;
         *) fail "no rule to extract the strings of ${PWD##*/} (scripts/translations.sh)" ;;
     esac

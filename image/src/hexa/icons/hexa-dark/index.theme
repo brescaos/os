@@ -1,11 +1,12 @@
-# Hexa Dark's icons: Hexa's own (../actions/, ../actions/16/, ../status/),
+# Hexa Dark's icons: Hexa's own (../actions/, ../actions/16/, ../status/,
+# ../categories/, ../apps/),
 # and breeze-dark's for every other one.
 [Icon Theme]
 Name=Hexa Dark
 Inherits=breeze-dark,hicolor
 Example=klipper-symbolic
 FollowsColorScheme=true
-Directories=actions/16,actions,status
+Directories=actions/16,actions,status,categories,apps
 
 # Drawn again for 16 px; listed first, so it wins over actions' at that size.
 [actions/16]
@@ -25,4 +26,18 @@ Size=22
 MinSize=16
 MaxSize=256
 Context=Status
+Type=Scalable
+
+[categories]
+Size=22
+MinSize=16
+MaxSize=256
+Context=Categories
+Type=Scalable
+
+[apps]
+Size=22
+MinSize=16
+MaxSize=256
+Context=Applications
 Type=Scalable

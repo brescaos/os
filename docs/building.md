@@ -61,6 +61,7 @@ make check-welcome   # compiles Welcome and runs its unit and QML tests, without
 make check-autotile  # compiles autotiling and runs its tests (script, state, KCM, layouts' list), without the image, and fails unless they run every line of its C++ (part of make check)
 make check-bresca-krunner # compiles the KRunner plugin and runs its tests, without the image (part of make check)
 make check-hexa      # compiles Hexa's QML module and runs its tests, without the image (part of make check)
+make check-zum       # compiles zum and runs its tests, without the image (part of make check)
 ```
 
 A component of `image/src/` has tests when it has `tests/Containerfile`:

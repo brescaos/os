@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Fake systemd-run: runs the command after -- as it is, in its
+# WorkingDirectory, with only its --setenv variables; its unit's pid in
+# unit-<name>, for systemctl stop.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "$(dirname "$0")/common.sh"
+record "$@"
+unit='' folder='' environment=()
+while (($# > 0)); do
+    case $1 in
+        --unit=*) unit=${1#--unit=} ;;
+        --property=WorkingDirectory=*) folder=${1#--property=WorkingDirectory=} ;;
+        --setenv=*) environment+=("${1#--setenv=}") ;;
+        --)
+            shift
+            break
+            ;;
+    esac
+    shift
+done
+echo $$ >"$fakes/unit-$unit"
+cd "$folder"
+exec env -i "${environment[@]}" "$@"

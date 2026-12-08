@@ -95,11 +95,11 @@ require_cmd() {
 }
 
 # Whether the file $1 is one of the shell scripts make check-scripts
-# checks: *.sh, or a bash/sh shebang. A file that doesn't exist isn't.
+# checks: *.sh, *.bats, or a bash/sh shebang. A file that doesn't exist isn't.
 is_shell_script() {
     [ -f "$1" ] || return 1
     case $1 in
-        *.sh) return 0 ;;
+        *.sh | *.bats) return 0 ;;
     esac
     head -n 1 "$1" 2>/dev/null | grep -qE '^#!.*[/ ](ba)?sh$'
 }

@@ -1,0 +1,10 @@
+# zum update (README.md): the catalogs of Homebrew, if it's installed, and
+# Flatpak, as zum's timer starts it.
+[Unit]
+Description=Update the catalogs of Homebrew and Flatpak
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/zum update

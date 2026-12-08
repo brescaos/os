@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Fake curl -o <file>: writes the fake installer there.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "$(dirname "$0")/common.sh"
+record "$@"
+echo "Downloading..."
+is_failing curl && exit 1
+while [[ $1 != -o ]]; do shift; done
+sed "s|@FAKES@|$fakes|" "$fakes/installer.sh" >"$2"

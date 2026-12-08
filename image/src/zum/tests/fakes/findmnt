@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Fake findmnt --output OPTIONS --mountpoint <folder>: the options in the
+# file mount-options; nothing mounted there without it.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "$(dirname "$0")/common.sh"
+record "$@"
+[[ -e $fakes/mount-options ]] || exit 1
+cat "$fakes/mount-options"

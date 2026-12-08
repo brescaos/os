@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!-- What of a polkit policy is translated: its actions' description and
+     message. For xgettext (its option, scripts/translations.sh) and, with
+     polkit.loc, msgfmt (xml option, image/build/compile_translations.sh). -->
+<its:rules xmlns:its="http://www.w3.org/2005/11/its" version="2.0">
+  <its:translateRule selector="//*" translate="no"/>
+  <its:translateRule selector="//action/description | //action/message" translate="yes"/>
+</its:rules>

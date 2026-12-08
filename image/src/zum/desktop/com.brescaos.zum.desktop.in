@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Zum
+GenericName=Software Manager
+Comment=Find, install and update apps and terminal tools
+Exec=zum-desktop
+Icon=com.brescaos.zum
+Categories=Qt;KDE;System;PackageManager;
+Keywords=software;apps;install;update;flatpak;homebrew;

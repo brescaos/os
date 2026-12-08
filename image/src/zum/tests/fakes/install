@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Fake install -d: creates its last argument, a folder, as the test's user.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "$(dirname "$0")/common.sh"
+record "$@"
+is_failing install && exit 1
+mkdir "${*: -1}"

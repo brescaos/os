@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Fake useradd: adds the user to passwd, with the test's uid and gid (it
+# owns what the fake install creates) and the given home and shell.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "$(dirname "$0")/common.sh"
+record "$@"
+is_failing useradd && exit 1
+home='' shell=''
+while (($# > 1)); do
+    case $1 in
+        --home-dir) home=$2 ;;
+        --shell) shell=$2 ;;
+    esac
+    shift
+done
+echo "$1:x:$(id -u):$(id -g)::$home:$shell" >>"$fakes/passwd"

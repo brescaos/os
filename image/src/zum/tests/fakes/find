@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Fake find, which the fake systemd-run runs: the real one, after the
+# seconds in a file slow-find; fails with a file fail-find.
+set -euo pipefail
+# shellcheck source=SCRIPTDIR/common.sh
+. "$(dirname "$0")/common.sh"
+record "$@"
+is_failing find && exit 1
+[[ ! -e $fakes/slow-find ]] || exec sleep "$(<"$fakes/slow-find")"
+exec /usr/bin/find "$@"

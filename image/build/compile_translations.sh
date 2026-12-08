@@ -9,6 +9,8 @@
 #   - the welcome's .desktop files (menu and autostart), with Name[<lang>]=...;
 #   - the autotiling KWin script's and tray applet's metadata.json;
 #   - the KRunner plugin's .desktop file (its shortcut);
+#   - zum's app's .desktop file;
+#   - zum's polkit action;
 #   - Hexa's Global Themes', Plasma style's, top bar's, panel template's and
 #     clock's metadata.json;
 # - into <metadata dir>, what a build compiles in: the KCMs'
@@ -62,6 +64,19 @@ translate_desktop_file() {
     done
 }
 
+# Writes the polkit policy $1 to $3 with the translations of its actions'
+# description and message from the .po files in the folder $2, by the ITS
+# rules in $4/its/.
+translate_polkit_policy() {
+    local template=$1 po_dir=$2 output=$3 its_dir=$4 po
+    mkdir -p "$(dirname "$output")"
+    cp "$template" "$output"
+    for po in "$po_dir"/*.po; do
+        GETTEXTDATADIRS=$its_dir msgfmt --xml -l "$(basename "$po" .po)" --template="$output" -o "$output.new" "$po"
+        mv "$output.new" "$output"
+    done
+}
+
 for pot in "$src_dir"/*/po/*.pot; do
     domain=$(basename "$pot" .pot)
     for po in "$(dirname "$pot")"/*.po; do
@@ -98,6 +113,11 @@ translate_metadata "$src_dir/bresca-krunner/krunner_brescaos.json.in" "$src_dir/
     "$metadata_dir/bresca-krunner/krunner_brescaos.json"
 translate_desktop_file "$src_dir/bresca-krunner/com.brescaos.bresca-krunner.desktop.in" "$src_dir/bresca-krunner/po" \
     "$out_dir/usr/share/applications/com.brescaos.bresca-krunner.desktop"
+
+translate_desktop_file "$src_dir/zum/desktop/com.brescaos.zum.desktop.in" "$src_dir/zum/po" \
+    "$out_dir/usr/share/applications/com.brescaos.zum.desktop"
+translate_polkit_policy "$src_dir/zum/polkit/com.brescaos.zum.policy.in" "$src_dir/zum/po" \
+    "$out_dir/usr/share/polkit-1/actions/com.brescaos.zum.policy" "$src_dir/zum/polkit"
 
 for theme in com.brescaos.hexa.light.desktop com.brescaos.hexa.dark.desktop; do
     translate_metadata "$src_dir/hexa/look-and-feel/$theme/metadata.json.in" "$src_dir/hexa/po" \

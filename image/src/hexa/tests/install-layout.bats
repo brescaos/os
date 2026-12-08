@@ -32,18 +32,30 @@ THEMES="com.brescaos.hexa.light.desktop com.brescaos.hexa.dark.desktop"
             }
         done
         for icon in media-playback-{start,stop}{,-symbolic} edit-{delete,copy,paste,find}{,-symbolic} window-pin{,-symbolic} \
-            tab-new{,-symbolic} view-split-{left-right,top-bottom}{,-symbolic} view-refresh{,-symbolic}; do
+            tab-new{,-symbolic} view-split-{left-right,top-bottom}{,-symbolic} view-refresh{,-symbolic} \
+            compass{,-symbolic} view-list-icons{,-symbolic} download{,-symbolic} search application-exit{,-symbolic}; do
             [[ -f /usr/share/icons/hexa-$variant/actions/$icon.svg ]] || {
                 echo "missing the icon: hexa-$variant, $icon"
                 return 1
             }
         done
-        for icon in view-refresh{,-symbolic}; do
+        for icon in view-refresh{,-symbolic} compass{,-symbolic} view-list-icons{,-symbolic} download{,-symbolic} \
+            application-exit{,-symbolic}; do
             [[ -f /usr/share/icons/hexa-$variant/actions/16/$icon.svg ]] || {
                 echo "missing the icon: hexa-$variant, 16 px $icon"
                 return 1
             }
         done
+        for icon in applications-{development,graphics,internet,office,multimedia,games,utilities}-symbolic; do
+            [[ -f /usr/share/icons/hexa-$variant/categories/$icon.svg ]] || {
+                echo "missing the icon: hexa-$variant, $icon"
+                return 1
+            }
+        done
+        [[ -f /usr/share/icons/hexa-$variant/apps/utilities-terminal-symbolic.svg ]] || {
+            echo "missing the icon: hexa-$variant, utilities-terminal-symbolic"
+            return 1
+        }
         grep -qx "Theme=hexa-$variant" \
             "/usr/share/plasma/look-and-feel/com.brescaos.hexa.$variant.desktop/contents/defaults"
     done
@@ -138,11 +150,11 @@ THEMES="com.brescaos.hexa.light.desktop com.brescaos.hexa.dark.desktop"
     done
 }
 
-@test "the Qt Quick Controls style is there, on KDE's desktop style, with its switches" {
+@test "the Qt Quick Controls style is there, on KDE's desktop style, with its buttons and switches" {
     local dir=/usr/lib64/qt6/qml/com/brescaos/hexa/style
     grep -qx 'module com.brescaos.hexa.style' "$dir/qmldir"
     grep -qx 'import org.kde.desktop auto' "$dir/qmldir"
-    [[ -f $dir/Switch.qml && -f $dir/SwitchDelegate.qml && -f $dir/SwitchIndicator.qml ]]
+    [[ -f $dir/Button.qml && -f $dir/Switch.qml && -f $dir/SwitchDelegate.qml && -f $dir/SwitchIndicator.qml ]]
     # The style it falls back to.
     grep -qx 'module org.kde.desktop' /usr/lib64/qt6/qml/org/kde/desktop/qmldir
 }

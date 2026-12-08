@@ -24,6 +24,8 @@ printf 'kargs = ["quiet"]\n' >/usr/lib/bootc/kargs.d/10-brescaos-quiet.toml
 # file that names a unit wins.
 disabled_units="sshd.service sssd.service mdmonitor.service raid-check.timer nfs-client.target rpm-ostree-countme.timer"
 systemctl mask bootc-fetch-apply-updates.timer
+# Flatpak's only remote is Flathub (assets/flatpak/): no Fedora remote.
+systemctl mask flatpak-add-fedora-repos.service
 # shellcheck disable=SC2086 # one unit per word
 systemctl disable $disabled_units
 printf 'disable %s\n' $disabled_units >/usr/lib/systemd/system-preset/10-brescaos-disable.preset
@@ -32,13 +34,6 @@ printf 'disable %s\n' $disabled_units >/usr/lib/systemd/system-preset/10-brescao
 # every network, which anyone on it can spoof.
 mkdir -p /usr/lib/systemd/resolved.conf.d
 printf '[Resolve]\nLLMNR=no\n' >/usr/lib/systemd/resolved.conf.d/50-brescaos.conf
-
-# --- Users -------------------------------------------------------------------------
-# userdel removes a user's Homebrew too (/usr/libexec/bresca/homebrew/userdel):
-# a new user who got the same uid would find it as their own.
-sed -i 's|^#USERDEL_CMD.*|USERDEL_CMD /usr/libexec/bresca/homebrew/userdel|' /etc/login.defs
-grep -qx 'USERDEL_CMD /usr/libexec/bresca/homebrew/userdel' /etc/login.defs \
-    || die "USERDEL_CMD isn't set in /etc/login.defs, check its commented-out line"
 
 # --- Firewall ------------------------------------------------------------------------
 # default (shown as "BrescaOS default" among Fedora's zones), BrescaOS's own

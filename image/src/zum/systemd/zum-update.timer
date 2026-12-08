@@ -1,0 +1,12 @@
+# Updates the catalogs a minute after boot and then every 6 hours
+# (zum-update.service). No random delay: each computer counts from its own
+# boot, and the catalogs are ready soon after it.
+[Unit]
+Description=Update the catalogs of Homebrew and Flatpak periodically
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=6h
+
+[Install]
+WantedBy=timers.target

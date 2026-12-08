@@ -1,0 +1,1361 @@
+# Spanish translations for BrescaOS package.
+# Copyright (C) 2026 THE BrescaOS'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the BrescaOS package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: BrescaOS\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 08:09+0000\n"
+"PO-Revision-Date: 2026-11-28 10:06+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: brew/brew
+msgid "Homebrew doesn't run as root: run brew as your user."
+msgstr "Homebrew no se ejecuta como root: ejecuta brew como tu usuario."
+
+#: brew/brew lib/sources/brew/jobs/job.cpp
+msgid ""
+"Homebrew isn't installed. An administrator can install it with: sudo zum "
+"source install brew"
+msgstr ""
+"Homebrew no está instalado. Un administrador puede instalarlo con: sudo zum "
+"source install brew"
+
+#: brew/brew
+msgid ""
+"only administrators (group wheel) can install, upgrade or remove packages."
+msgstr ""
+"solo los administradores (grupo wheel) pueden instalar, actualizar o "
+"eliminar paquetes."
+
+#: cli/commands/info.cpp
+msgid ""
+"Several are called \"%1\": run %2 with one of their ids, or with --brew or --"
+"flatpak."
+msgstr ""
+"Hay varios que se llaman «%1»: ejecuta %2 con uno de sus ids, o con --brew o "
+"--flatpak."
+
+#: cli/commands/info.cpp
+msgid ""
+"Shows what a package is, found by its id or its name; for Flatpak, also by "
+"its id's last part (firefox, of org.mozilla.firefox). If several are called "
+"so, lists them."
+msgstr ""
+"Muestra qué es un paquete, encontrado por su id o su nombre; en Flatpak, "
+"también por la última parte de su id (firefox, de org.mozilla.firefox). Si "
+"varios se llaman así, los lista."
+
+#: cli/commands/info.cpp cli/commands/install.cpp cli/commands/uninstall.cpp
+msgid "The package's id or name."
+msgstr "El id o el nombre del paquete."
+
+#: cli/commands/info.cpp
+msgid "Usage: zum info [options] <id>"
+msgstr "Uso: zum info [opciones] <id>"
+
+#: cli/commands/info.cpp
+msgid "missing id: what to show."
+msgstr "falta el id: qué mostrar."
+
+#: cli/commands/info.cpp
+msgid "nothing is called \"%1\": search for it with zum search %1"
+msgstr "nada se llama «%1»: búscalo con zum search %1"
+
+#: cli/commands/info.cpp
+msgid "zum info doesn't need sudo: run it as your user."
+msgstr "zum info no necesita sudo: ejecútalo como tu usuario."
+
+#: cli/commands/install.cpp
+msgid "%1 (%2) is already installed."
+msgstr "%1 (%2) ya está instalado."
+
+#: cli/commands/install.cpp cli/commands/uninstall.cpp
+msgid "--format=json needs --yes: it can't ask."
+msgstr "--format=json necesita --yes: no puede preguntar."
+
+#: cli/commands/install.cpp
+msgid "Install %1 (%2) with %3? [y/N]"
+msgstr "¿Instalar %1 (%2) con %3? [s/N]"
+
+#: cli/commands/install.cpp
+msgid ""
+"Installs a package, found as zum info finds it, with its source. It installs "
+"as root: without sudo, it asks for your password first."
+msgstr ""
+"Instala un paquete, encontrado como lo encuentra zum info, con su origen. "
+"Instala como root: sin sudo, antes pide tu contraseña."
+
+#: cli/commands/install.cpp
+msgid "Installs it without showing what it is or asking first."
+msgstr "Lo instala sin mostrar qué es ni preguntar antes."
+
+#: cli/commands/install.cpp
+msgid "Usage: zum install [options] <name>"
+msgstr "Uso: zum install [opciones] <nombre>"
+
+#: cli/commands/install.cpp
+msgid "missing name: what to install."
+msgstr "falta el nombre: qué instalar."
+
+#: cli/commands/install.cpp
+msgid ""
+"there's no terminal to ask on: run it with --yes to install it without "
+"asking."
+msgstr ""
+"no hay ningún terminal en el que preguntar: ejecútalo con --yes para "
+"instalarlo sin preguntar."
+
+#: cli/commands/search.cpp
+msgid "No results for \"%1\"."
+msgstr "No hay resultados para «%1»."
+
+#: cli/commands/search.cpp
+msgid ""
+"Searches the catalogs of the sources of software, at once: Homebrew's if "
+"it's installed, and Flatpak's; only the enabled ones."
+msgstr ""
+"Busca en los catálogos de los orígenes de software, a la vez: en el de "
+"Homebrew si está instalado y en el de Flatpak; solo en los activados."
+
+#: cli/commands/search.cpp
+msgid "Usage: zum search [options] <name>"
+msgstr "Uso: zum search [opciones] <nombre>"
+
+#: cli/commands/search.cpp
+msgid "What to look for."
+msgstr "Qué buscar."
+
+#: cli/commands/search.cpp
+msgid "missing name: what to search for."
+msgstr "falta el nombre: qué buscar."
+
+#: cli/commands/search.cpp
+msgid "zum search doesn't need sudo: run it as your user."
+msgstr "zum search no necesita sudo: ejecútalo como tu usuario."
+
+#: cli/commands/source/disable.cpp
+msgid ""
+"Disables a source of software: zum no longer searches it, shows or installs "
+"what it has, nor updates its catalog, but still removes what's installed "
+"from it."
+msgstr ""
+"Desactiva un origen de software: zum deja de buscar en él, de mostrar e "
+"instalar lo que tiene y de actualizar su catálogo, pero sigue eliminando lo "
+"instalado desde él."
+
+#: cli/commands/source/disable.cpp
+msgid "Usage: zum source disable [options] <source>"
+msgstr "Uso: zum source disable [opciones] <origen>"
+
+#: cli/commands/source/enable.cpp
+msgid ""
+"Enables a source of software: zum searches it, shows and installs what it "
+"has, and updates its catalog."
+msgstr ""
+"Activa un origen de software: zum busca en él, muestra e instala lo que "
+"tiene y actualiza su catálogo."
+
+#: cli/commands/source/enable.cpp
+msgid "Usage: zum source enable [options] <source>"
+msgstr "Uso: zum source enable [opciones] <origen>"
+
+#: cli/commands/source/install.cpp cli/commands/source/source.cpp
+#: cli/commands/source/uninstall.cpp
+msgid "%1 couldn't be written."
+msgstr "no se ha podido escribir %1."
+
+#: cli/commands/source/install.cpp
+msgid ""
+"Homebrew is ready for every user. Open a new terminal to start using brew."
+msgstr ""
+"Homebrew está listo para todos los usuarios. Abre un terminal nuevo para "
+"empezar a usar brew."
+
+#: cli/commands/source/install.cpp
+msgid "Installation log: %1"
+msgstr "Registro de la instalación: %1"
+
+#: cli/commands/source/install.cpp
+msgid "Installs a source of software and enables it."
+msgstr "Instala un origen de software y lo activa."
+
+#: cli/commands/source/install.cpp
+msgid "Run 'brew help' to get started. Its documentation: %1"
+msgstr "Ejecuta 'brew help' para empezar. Su documentación: %1"
+
+#: cli/commands/source/install.cpp
+msgid "Share anonymous usage data with Homebrew (%1)? [y/N]"
+msgstr "¿Compartir datos de uso anónimos con Homebrew (%1)? [s/N]"
+
+#: cli/commands/source/install.cpp
+msgid "The source to install: brew (Homebrew)."
+msgstr "El origen que instalar: brew (Homebrew)."
+
+#: cli/commands/source/install.cpp
+msgid "Usage: zum source install [options] <source>"
+msgstr "Uso: zum source install [opciones] <origen>"
+
+#: cli/commands/source/install.cpp
+msgid "run it with sudo: sudo zum source install brew"
+msgstr "ejecútalo con sudo: sudo zum source install brew"
+
+#: cli/commands/source/source.cpp
+msgid "%1 disabled."
+msgstr "%1 desactivado."
+
+#: cli/commands/source/source.cpp
+msgid "%1 enabled."
+msgstr "%1 activado."
+
+#: cli/commands/source/source.cpp
+msgid "Disables a source: zum source disable --help."
+msgstr "Desactiva un origen: zum source disable --help."
+
+#: cli/commands/source/source.cpp
+msgid "Enables a source: zum source enable --help."
+msgstr "Activa un origen: zum source enable --help."
+
+#: cli/commands/source/source.cpp
+msgid "Installs a source: zum source install --help."
+msgstr "Instala un origen: zum source install --help."
+
+#: cli/commands/source/source.cpp
+msgid "Manages the sources of software."
+msgstr "Gestiona los orígenes de software."
+
+#: cli/commands/source/source.cpp
+msgid "Removes a source: zum source uninstall --help."
+msgstr "Elimina un origen: zum source uninstall --help."
+
+#: cli/commands/source/source.cpp
+msgid "The source: brew (Homebrew) or flatpak (Flatpak)."
+msgstr "El origen: brew (Homebrew) o flatpak (Flatpak)."
+
+#: cli/commands/source/source.cpp
+msgid "Usage: zum source [options] <command>"
+msgstr "Uso: zum source [opciones] <comando>"
+
+#: cli/commands/source/source.cpp
+msgid "missing source. Sources: %1"
+msgstr "falta el origen. Orígenes: %1"
+
+#: cli/commands/source/source.cpp
+msgid "run it with sudo: %1"
+msgstr "ejecútalo con sudo: %1"
+
+#: cli/commands/source/source.cpp cli/commands/update.cpp
+#: cli/core/arguments.cpp
+msgid "unexpected argument: %1"
+msgstr "argumento inesperado: %1"
+
+#: cli/commands/source/source.cpp
+msgid "unknown source: %1. Sources: %2"
+msgstr "origen desconocido: %1. Orígenes: %2"
+
+#: cli/commands/source/uninstall.cpp
+msgid "Remove Homebrew and everything installed with it, for every user? [y/N]"
+msgstr ""
+"¿Eliminar Homebrew y todo lo instalado con él, para todos los usuarios? [s/N]"
+
+#: cli/commands/source/uninstall.cpp
+msgid ""
+"Removes a source of software and everything installed from it, for every "
+"user."
+msgstr ""
+"Elimina un origen de software y todo lo instalado desde él, para todos los "
+"usuarios."
+
+#: cli/commands/source/uninstall.cpp cli/commands/uninstall.cpp
+msgid "Removes it without asking first."
+msgstr "Lo elimina sin preguntar antes."
+
+#: cli/commands/source/uninstall.cpp
+msgid "The source to remove: brew (Homebrew)."
+msgstr "El origen que eliminar: brew (Homebrew)."
+
+#: cli/commands/source/uninstall.cpp
+msgid "Usage: zum source uninstall [options] <source>"
+msgstr "Uso: zum source uninstall [opciones] <origen>"
+
+#: cli/commands/source/uninstall.cpp
+msgid "run it with sudo: sudo zum source uninstall brew"
+msgstr "ejecútalo con sudo: sudo zum source uninstall brew"
+
+#: cli/commands/source/uninstall.cpp
+msgid ""
+"there's no terminal to ask on: run it with --yes to remove Homebrew without "
+"asking."
+msgstr ""
+"no hay ningún terminal en el que preguntar: ejecútalo con --yes para "
+"eliminar Homebrew sin preguntar."
+
+#: cli/commands/uninstall.cpp
+msgid "Remove %1 (%2) with %3? [y/N]"
+msgstr "¿Eliminar %1 (%2) con %3? [s/N]"
+
+#: cli/commands/uninstall.cpp
+msgid ""
+"Removes an installed package, found by its id or its name as zum info finds "
+"it, with its source, then what nothing uses any more. It removes as root: "
+"without sudo, it asks for your password first."
+msgstr ""
+"Elimina un paquete instalado, encontrado por su id o su nombre como lo "
+"encuentra zum info, con su origen, y después lo que ya nada usa. Elimina "
+"como root: sin sudo, antes pide tu contraseña."
+
+#: cli/commands/uninstall.cpp
+msgid "Usage: zum uninstall [options] <name>"
+msgstr "Uso: zum uninstall [opciones] <nombre>"
+
+#: cli/commands/uninstall.cpp
+msgid "missing name: what to remove."
+msgstr "falta el nombre: qué eliminar."
+
+#: cli/commands/uninstall.cpp
+msgid "nothing installed is called \"%1\"."
+msgstr "nada instalado se llama «%1»."
+
+#: cli/commands/uninstall.cpp
+msgid ""
+"there's no terminal to ask on: run it with --yes to remove it without asking."
+msgstr ""
+"no hay ningún terminal en el que preguntar: ejecútalo con --yes para "
+"eliminarlo sin preguntar."
+
+#: cli/commands/update.cpp
+msgid "Every source is disabled: nothing to update."
+msgstr "Todos los orígenes están desactivados: no hay nada que actualizar."
+
+#: cli/commands/update.cpp
+msgid "Flatpak's catalog (flatpak update --appstream)."
+msgstr "El catálogo de Flatpak (flatpak update --appstream)."
+
+#: cli/commands/update.cpp
+msgid "Homebrew's catalog (brew update)."
+msgstr "El catálogo de Homebrew (brew update)."
+
+#: cli/commands/update.cpp
+msgid ""
+"Updates the catalogs of the sources of software, at once. Without options, "
+"every enabled source's: Homebrew's if it's installed."
+msgstr ""
+"Actualiza los catálogos de los orígenes de software, a la vez. Sin opciones, "
+"el de cada origen activado: el de Homebrew si está instalado."
+
+#: cli/commands/update.cpp
+msgid "Usage: zum update [options]"
+msgstr "Uso: zum update [opciones]"
+
+#: cli/commands/update.cpp
+msgid "run it with sudo: sudo zum update"
+msgstr "ejecútalo con sudo: sudo zum update"
+
+#: cli/core/arguments.cpp
+msgid "Displays this help."
+msgstr "Muestra esta ayuda."
+
+#: cli/core/arguments.cpp
+msgid "Only Flatpak's apps."
+msgstr "Solo las apps de Flatpak."
+
+#: cli/core/arguments.cpp
+msgid "Only Homebrew's formulae."
+msgstr "Solo las fórmulas de Homebrew."
+
+#: cli/core/arguments.cpp
+msgid "Output format: text or json."
+msgstr "Formato de salida: text o json."
+
+#: cli/core/arguments.cpp
+msgid "missing command: run '%1 --help' to see them."
+msgstr "falta el comando: ejecuta '%1 --help' para verlos."
+
+#: cli/core/arguments.cpp
+msgid "unknown command: %1. Commands: %2"
+msgstr "comando desconocido: %1. Comandos: %2"
+
+#: cli/core/arguments.cpp
+msgid "unknown format: %1. Formats: json, text"
+msgstr "formato desconocido: %1. Formatos: json, text"
+
+#: cli/core/jobrunner.cpp
+msgid "Ctrl+C can't be handled: %1"
+msgstr "no se puede atender Ctrl+C: %1"
+
+#: cli/core/jobrunner.cpp
+msgid "Its whole log: %1"
+msgstr "Su registro completo: %1"
+
+#: cli/core/lock.cpp
+msgid "%1 can't be locked: %2"
+msgstr "no se puede bloquear %1: %2"
+
+#: cli/core/lock.cpp
+msgid "%1 can't be opened: %2"
+msgstr "no se puede abrir %1: %2"
+
+#: cli/core/lock.cpp
+msgid "Waiting for another zum to finish…"
+msgstr "Esperando a que termine otro zum…"
+
+#: cli/core/privileges.cpp
+msgid "run it as your user, with or without sudo."
+msgstr "ejecútalo como tu usuario, con o sin sudo."
+
+#: cli/core/privileges.cpp
+msgid "sudo couldn't be run: %1"
+msgstr "no se ha podido ejecutar sudo: %1"
+
+#: cli/core/sources.cpp
+msgid ""
+"%1 is disabled. An administrator can enable it with: sudo zum source enable "
+"%2"
+msgstr ""
+"%1 está desactivado. Un administrador puede activarlo con: sudo zum source "
+"enable %2"
+
+#: cli/core/sources.cpp
+msgid ""
+"%1 isn't installed. An administrator can install it with: sudo zum source "
+"install %2"
+msgstr ""
+"%1 no está instalado. Un administrador puede instalarlo con: sudo zum source "
+"install %2"
+
+#: cli/core/sources.cpp
+msgid ""
+"every source is disabled. An administrator can enable one with: sudo zum "
+"source enable <source>"
+msgstr ""
+"todos los orígenes están desactivados. Un administrador puede activar uno "
+"con: sudo zum source enable <origen>"
+
+#: cli/main.cpp
+msgid "BrescaOS's software manager."
+msgstr "El gestor de software de BrescaOS."
+
+#: cli/main.cpp
+msgid "Installs a package: zum install --help."
+msgstr "Instala un paquete: zum install --help."
+
+#: cli/main.cpp
+msgid "Manages the sources of software: zum source --help."
+msgstr "Gestiona los orígenes de software: zum source --help."
+
+#: cli/main.cpp
+msgid "Removes an installed package: zum uninstall --help."
+msgstr "Elimina un paquete instalado: zum uninstall --help."
+
+#: cli/main.cpp
+msgid "Searches the sources' catalogs: zum search --help."
+msgstr "Busca en los catálogos de los orígenes: zum search --help."
+
+#: cli/main.cpp
+msgid "Shows what a package is: zum info --help."
+msgstr "Muestra qué es un paquete: zum info --help."
+
+#: cli/main.cpp
+msgid "Updates the sources' catalogs: zum update --help."
+msgstr "Actualiza los catálogos de los orígenes: zum update --help."
+
+#: cli/main.cpp
+msgid "Usage: zum [options] <command>"
+msgstr "Uso: zum [opciones] <comando>"
+
+#: cli/output/packageinfoformat.cpp
+msgid "%1, up to date"
+msgstr "%1, al día"
+
+#: cli/output/packageinfoformat.cpp
+msgid "%1, update available"
+msgstr "%1, actualización disponible"
+
+#: cli/output/packageinfoformat.cpp
+msgid "Dependencies"
+msgstr "Dependencias"
+
+#: cli/output/packageinfoformat.cpp cli/output/packagetable.cpp
+msgid "Description"
+msgstr "Descripción"
+
+#: cli/output/packageinfoformat.cpp
+msgid "Download size"
+msgstr "Tamaño de descarga"
+
+#: cli/output/packageinfoformat.cpp
+msgid "Homepage"
+msgstr "Web"
+
+#: cli/output/packageinfoformat.cpp cli/output/packagetable.cpp
+msgid "Id"
+msgstr "Id"
+
+#: cli/output/packageinfoformat.cpp
+msgid "Installed"
+msgstr "Instalado"
+
+#: cli/output/packageinfoformat.cpp
+msgid "License"
+msgstr "Licencia"
+
+#: cli/output/packageinfoformat.cpp cli/output/packagetable.cpp
+msgid "Name"
+msgstr "Nombre"
+
+#: cli/output/packageinfoformat.cpp cli/output/packagetable.cpp
+msgid "Source"
+msgstr "Origen"
+
+#: cli/output/packageinfoformat.cpp cli/output/packagetable.cpp
+msgid "Version"
+msgstr "Versión"
+
+#: cli/output/packageinfoformat.cpp
+msgid "no"
+msgstr "no"
+
+#: cli/output/packageinfoformat.cpp
+msgid "unknown"
+msgstr "desconocido"
+
+#: cli/output/packageinfoformat.cpp
+msgid "yes"
+msgstr "sí"
+
+#: cli/output/packageinfoformat.cpp
+msgid "yes (%1)"
+msgstr "sí (%1)"
+
+#: cli/output/progress.cpp
+msgid "warning: %1"
+msgstr "aviso: %1"
+
+#: desktop/com.brescaos.zum.desktop.in
+msgid "Find, install and update apps and terminal tools"
+msgstr "Busca, instala y actualiza apps y herramientas de terminal"
+
+#: desktop/com.brescaos.zum.desktop.in desktop/main.cpp
+msgid "Software Manager"
+msgstr "Gestor de software"
+
+#: desktop/com.brescaos.zum.desktop.in desktop/main.cpp
+msgid "Zum"
+msgstr "Zum"
+
+#: desktop/com.brescaos.zum.desktop.in
+msgid "software;apps;install;update;flatpak;homebrew;"
+msgstr "software;apps;instalar;actualizar;programas;flatpak;homebrew;"
+
+#: desktop/main.cpp
+msgid "Find, install and update apps and terminal tools."
+msgstr "Busca, instala y actualiza apps y herramientas de terminal."
+
+#: desktop/main.cpp
+msgid "run it as your user, not as root."
+msgstr "ejecútalo como tu usuario, no como root."
+
+#: desktop/models/taskqueue.cpp
+msgctxt "@info"
+msgid "%1 couldn't be installed."
+msgstr "No se ha podido instalar %1."
+
+#: desktop/models/taskqueue.cpp
+msgctxt "@info, %2 is zum's error"
+msgid "%1 couldn't be installed: %2"
+msgstr "No se ha podido instalar %1: %2"
+
+#: desktop/models/taskqueue.cpp
+msgctxt "@info"
+msgid ""
+"%1 couldn't be installed: only administrators can install apps and terminal "
+"tools."
+msgstr ""
+"No se ha podido instalar %1: solo los administradores pueden instalar apps y "
+"herramientas de terminal."
+
+#: desktop/models/taskqueue.cpp
+msgctxt "@info"
+msgid "%1 couldn't be uninstalled."
+msgstr "No se ha podido desinstalar %1."
+
+#: desktop/models/taskqueue.cpp
+msgctxt "@info, %2 is zum's error"
+msgid "%1 couldn't be uninstalled: %2"
+msgstr "No se ha podido desinstalar %1: %2"
+
+#: desktop/models/taskqueue.cpp
+msgctxt "@info"
+msgid ""
+"%1 couldn't be uninstalled: only administrators can uninstall apps and "
+"terminal tools."
+msgstr ""
+"No se ha podido desinstalar %1: solo los administradores pueden desinstalar "
+"apps y herramientas de terminal."
+
+#: desktop/qml/Main.qml
+msgctxt "@title:window, %1 is the page's title"
+msgid "%1 — Zum"
+msgstr "%1 — Zum"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "&About Zum"
+msgstr "&Acerca de Zum"
+
+#: desktop/qml/Main.qml
+msgctxt "@title:menu"
+msgid "&File"
+msgstr "&Archivo"
+
+#: desktop/qml/Main.qml
+msgctxt "@title:menu"
+msgid "&Help"
+msgstr "Ay&uda"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "&Quit"
+msgstr "&Salir"
+
+#: desktop/qml/Main.qml
+msgctxt "@title:group"
+msgid "Categories"
+msgstr "Categorías"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Development"
+msgstr "Desarrollo"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Explore"
+msgstr "Explorar"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Games"
+msgstr "Juegos"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Graphics"
+msgstr "Gráficos"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Installed"
+msgstr "Instaladas"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Internet"
+msgstr "Internet"
+
+#: desktop/qml/Main.qml
+msgctxt "@info"
+msgid ""
+"It's removed for every user of this computer. What it keeps in each user's "
+"home stays."
+msgstr ""
+"Se quita para todos los usuarios de este ordenador. Lo que guarda en la "
+"carpeta personal de cada usuario se queda."
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Multimedia"
+msgstr "Multimedia"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Office"
+msgstr "Oficina"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:button"
+msgid "Quit When Done"
+msgstr "Salir al terminar"
+
+#: desktop/qml/Main.qml
+msgctxt "@title:window"
+msgid "Quit Zum?"
+msgstr "¿Salir de Zum?"
+
+#: desktop/qml/Main.qml
+msgctxt "@title:window"
+msgid "Quitting When Done"
+msgstr "Saliendo al terminar"
+
+#: desktop/qml/Main.qml
+msgid "Search apps and tools…"
+msgstr "Buscar apps y herramientas…"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Terminal Tools"
+msgstr "Herramientas de terminal"
+
+#: desktop/qml/Main.qml desktop/qml/components/InstalledRow.qml
+#: desktop/qml/components/PackageActions.qml
+msgctxt "@action:button"
+msgid "Uninstall"
+msgstr "Desinstalar"
+
+#: desktop/qml/Main.qml
+msgctxt "@title:window, %1 is a package's name"
+msgid "Uninstall %1?"
+msgstr "¿Desinstalar %1?"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Updates"
+msgstr "Actualizaciones"
+
+#: desktop/qml/Main.qml
+msgctxt "@action:inmenu"
+msgid "Utilities"
+msgstr "Utilidades"
+
+#: desktop/qml/Main.qml
+msgctxt "@info"
+msgid ""
+"Zum quits once it finishes what it's installing or uninstalling now. Those "
+"not started yet are removed from the queue."
+msgstr ""
+"Zum saldrá en cuanto termine lo que está instalando o desinstalando ahora. "
+"Lo que aún no ha empezado se quita de la cola."
+
+#: desktop/qml/Main.qml
+msgctxt "@info"
+msgid "Zum quits once this is done."
+msgstr "Zum saldrá en cuanto esto termine."
+
+#: desktop/qml/components/InstalledRow.qml desktop/qml/components/TaskRow.qml
+msgctxt "@info %1 is the kind of package, %2 its version"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: desktop/qml/components/InstalledRow.qml desktop/qml/components/TaskRow.qml
+msgctxt "@info kind of package"
+msgid "App"
+msgstr "Aplicación"
+
+#: desktop/qml/components/InstalledRow.qml desktop/qml/components/TaskRow.qml
+msgctxt "@info kind of package"
+msgid "Terminal tool"
+msgstr "Herramienta de terminal"
+
+#: desktop/qml/components/PackageActions.qml
+msgctxt "@action:button"
+msgid "Install"
+msgstr "Instalar"
+
+#: desktop/qml/components/PackageCard.qml desktop/qml/pages/PackagePage.qml
+msgctxt "@info:status of an app"
+msgid "Installed"
+msgstr "Instalada"
+
+#: desktop/qml/components/PackageCard.qml
+#: desktop/qml/components/TaskProgress.qml
+msgctxt "@info a queued task's state"
+msgid "Installing"
+msgstr "Instalando"
+
+#: desktop/qml/components/PackageCard.qml
+#, javascript-format
+msgctxt "@info a queued task's state and percent, %1 is from 0 to 100"
+msgid "Installing %1%"
+msgstr "Instalando %1%"
+
+#: desktop/qml/components/PackageCard.qml
+#: desktop/qml/components/TaskProgress.qml
+msgctxt "@info a queued task's state"
+msgid "Uninstalling"
+msgstr "Desinstalando"
+
+#: desktop/qml/components/PackageCard.qml
+#, javascript-format
+msgctxt "@info a queued task's state and percent, %1 is from 0 to 100"
+msgid "Uninstalling %1%"
+msgstr "Desinstalando %1%"
+
+#: desktop/qml/components/PackageCard.qml
+#: desktop/qml/components/TaskProgress.qml
+msgctxt "@info a queued task's state"
+msgid "Waiting"
+msgstr "En espera"
+
+#: desktop/qml/components/Permissions.qml
+msgctxt "@title:group"
+msgid "Permissions"
+msgstr "Permisos"
+
+#: desktop/qml/components/TaskProgress.qml
+#, javascript-format
+msgctxt "@info a task's percent, %1 is from 0 to 100"
+msgid "%1%"
+msgstr "%1%"
+
+#: desktop/qml/components/TaskProgress.qml
+msgctxt "@action:button take a waiting task out of the queue"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: desktop/qml/pages/ExplorePage.qml
+msgctxt "@title:group"
+msgid "Featured"
+msgstr "Destacadas"
+
+#: desktop/qml/pages/ExplorePage.qml
+msgctxt "@title:group"
+msgid "Terminal Tools"
+msgstr "Herramientas de terminal"
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@item:inlistbox which packages show"
+msgid "All"
+msgstr "Todo"
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@item:inlistbox which packages show"
+msgid "Apps"
+msgstr "Aplicaciones"
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Apps and Terminal Tools · %1"
+msgstr "Aplicaciones y herramientas de terminal · %1"
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Apps · %1"
+msgstr "Aplicaciones · %1"
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@info:placeholder"
+msgid "Filter…"
+msgstr "Filtrar…"
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Installing · %1"
+msgstr "Instalando · %1"
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@info:placeholder"
+msgid "Nothing installed matches"
+msgstr "Nada instalado coincide"
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@info:placeholder"
+msgid "Nothing installed yet"
+msgstr "Aún no hay nada instalado"
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@item:inlistbox which packages show"
+msgid "Terminal Tools"
+msgstr "Herramientas de terminal"
+
+#: desktop/qml/pages/InstalledPage.qml
+msgctxt "@title:group, %1 is how many"
+msgid "Terminal Tools · %1"
+msgstr "Herramientas de terminal · %1"
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@title:group"
+msgid "About"
+msgstr "Acerca de"
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "Dependencies:"
+msgstr "Dependencias:"
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "Download size:"
+msgstr "Tamaño de descarga:"
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "Installed:"
+msgstr "Instalada:"
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "License:"
+msgstr "Licencia:"
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@info not installed"
+msgid "No"
+msgstr "No"
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "Source:"
+msgstr "Origen:"
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@info:status of an app"
+msgid "Update available"
+msgstr "Actualización disponible"
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "Version:"
+msgstr "Versión:"
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@label"
+msgid "Website:"
+msgstr "Sitio web:"
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@info installed"
+msgid "Yes"
+msgstr "Sí"
+
+#: desktop/qml/pages/PackagePage.qml
+msgctxt "@info installed, %1 is its version"
+msgid "Yes (%1)"
+msgstr "Sí (%1)"
+
+#: desktop/qml/pages/ToolPage.qml
+msgctxt "@info:status kind of package"
+msgid "Terminal tool"
+msgstr "Herramienta de terminal"
+
+#: lib/core/job.cpp
+msgid "cancelled."
+msgstr "cancelado."
+
+#: lib/sources/brew/checks.cpp
+msgid "%1 can't be read: %2"
+msgstr "no se puede leer %1: %2"
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"%1 is already there, and isn't the folder of the user %2: zum doesn't take "
+"it over."
+msgstr "%1 ya existe y no es la carpeta del usuario %2: zum no se la apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid "%1 must be a folder of root's that only root can write to."
+msgstr ""
+"%1 tiene que ser una carpeta de root en la que solo root pueda escribir."
+
+#: lib/sources/brew/checks.cpp
+msgid "the user %1 already exists, and can log in: zum doesn't take it over."
+msgstr "el usuario %1 ya existe y puede iniciar sesión: zum no se lo apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and is an administrator (group wheel): zum "
+"doesn't take it over."
+msgstr ""
+"el usuario %1 ya existe y es administrador (grupo wheel): zum no se lo "
+"apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and isn't a system account: zum doesn't take it "
+"over."
+msgstr ""
+"el usuario %1 ya existe y no es una cuenta del sistema: zum no se lo apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid ""
+"the user %1 already exists, and its home isn't %2: zum doesn't take it over."
+msgstr ""
+"el usuario %1 ya existe y su carpeta personal no es %2: zum no se lo apropia."
+
+#: lib/sources/brew/checks.cpp
+msgid "the user %1 can't be read."
+msgstr "no se puede leer el usuario %1."
+
+#: lib/sources/brew/jobs/analyticsjob.cpp lib/sources/brew/jobs/installjob.cpp
+msgid "Homebrew's analytics couldn't be turned off."
+msgstr "no se han podido desactivar las analíticas de Homebrew."
+
+#: lib/sources/brew/jobs/analyticsjob.cpp
+msgid "Homebrew's analytics couldn't be turned on."
+msgstr "no se han podido activar las analíticas de Homebrew."
+
+#: lib/sources/brew/jobs/infojob.cpp
+msgid "%1 looked up in Homebrew"
+msgstr "%1 consultado en Homebrew"
+
+#: lib/sources/brew/jobs/infojob.cpp
+msgid "Homebrew couldn't say what %1 is."
+msgstr "Homebrew no ha podido decir qué es %1."
+
+#: lib/sources/brew/jobs/infojob.cpp
+msgid "Looking %1 up in Homebrew..."
+msgstr "Consultando %1 en Homebrew..."
+
+#: lib/sources/brew/jobs/installformulajob.cpp
+#: lib/sources/flatpak/jobs/installjob.cpp
+msgid "%1 couldn't be installed."
+msgstr "no se ha podido instalar %1."
+
+#: lib/sources/brew/jobs/installformulajob.cpp
+#: lib/sources/flatpak/jobs/installjob.cpp
+msgid "%1 installed"
+msgstr "%1 instalado"
+
+#: lib/sources/brew/jobs/installformulajob.cpp
+msgid "Installing %1 with Homebrew..."
+msgstr "Instalando %1 con Homebrew..."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "%1 is already there, and isn't zum's: remove it, then run this again."
+msgstr "%1 ya existe y no es de zum: elimínalo y vuelve a ejecutar esto."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Checking Homebrew (brew doctor)..."
+msgstr "Comprobando Homebrew (brew doctor)..."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Creating the folder %1..."
+msgstr "Creando la carpeta %1..."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Creating the user %1..."
+msgstr "Creando el usuario %1..."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Downloading the installer from %1..."
+msgstr "Descargando el instalador de %1..."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Enabling brew..."
+msgstr "Activando brew..."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Folder created: %1"
+msgstr "Carpeta creada: %1"
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Homebrew checked"
+msgstr "Homebrew comprobado"
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Homebrew couldn't be installed."
+msgstr "no se ha podido instalar Homebrew."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Homebrew installed"
+msgstr "Homebrew instalado"
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Homebrew is already installed"
+msgstr "Homebrew ya está instalado"
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Installer downloaded from %1"
+msgstr "Instalador descargado de %1"
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Installing Homebrew..."
+msgstr "Instalando Homebrew..."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Removing an unfinished installation..."
+msgstr "Eliminando una instalación a medias..."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "Unfinished installation removed"
+msgstr "Instalación a medias eliminada"
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "User created: %1"
+msgstr "Usuario creado: %1"
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "brew couldn't be enabled: %1"
+msgstr "no se ha podido activar brew: %1"
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "brew enabled"
+msgstr "brew activado"
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "the folder %1 couldn't be created."
+msgstr "no se ha podido crear la carpeta %1."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "the installer couldn't be downloaded from %1."
+msgstr "no se ha podido descargar el instalador de %1."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "the installer couldn't be removed: %1"
+msgstr "no se ha podido eliminar el instalador: %1"
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "the unfinished installation in %1 couldn't be removed."
+msgstr "no se ha podido eliminar la instalación a medias de %1."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "the user %1 couldn't be created."
+msgstr "no se ha podido crear el usuario %1."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "the user %1 was created, but can't be found."
+msgstr "el usuario %1 se ha creado, pero no se encuentra."
+
+#: lib/sources/brew/jobs/installjob.cpp
+msgid "what was installed couldn't be removed: remove %1 before trying again."
+msgstr ""
+"no se ha podido eliminar lo instalado: elimina %1 antes de volver a "
+"intentarlo."
+
+#: lib/sources/brew/jobs/job.cpp
+msgid "%1 isn't mounted without setuid: zum doesn't run Homebrew in it."
+msgstr "%1 no está montada sin setuid: zum no ejecuta Homebrew en ella."
+
+#: lib/sources/brew/jobs/job.cpp
+msgid "Folder mounted: %1"
+msgstr "Carpeta montada: %1"
+
+#: lib/sources/brew/jobs/job.cpp
+msgid "Mounting the folder %1..."
+msgstr "Montando la carpeta %1..."
+
+#: lib/sources/brew/jobs/job.cpp
+msgid "the folder %1 couldn't be mounted without setuid."
+msgstr "no se ha podido montar la carpeta %1 sin setuid."
+
+#: lib/sources/brew/jobs/listfeaturedjob.cpp
+msgid "Homebrew couldn't say what its featured formulae are."
+msgstr "Homebrew no ha podido decir cuáles son sus fórmulas destacadas."
+
+#: lib/sources/brew/jobs/listinstalledjob.cpp
+msgid "Homebrew couldn't list what it has installed."
+msgstr "Homebrew no ha podido listar lo que tiene instalado."
+
+#: lib/sources/brew/jobs/listinstalledjob.cpp
+msgid "Homebrew's installed formulae listed"
+msgstr "Fórmulas instaladas de Homebrew listadas"
+
+#: lib/sources/brew/jobs/listinstalledjob.cpp
+msgid "Listing what Homebrew has installed..."
+msgstr "Listando lo que Homebrew tiene instalado..."
+
+#: lib/sources/brew/jobs/searchjob.cpp
+msgid "Homebrew couldn't be searched."
+msgstr "no se ha podido buscar en Homebrew."
+
+#: lib/sources/brew/jobs/searchjob.cpp
+msgid "Homebrew searched"
+msgstr "Búsqueda en Homebrew terminada"
+
+#: lib/sources/brew/jobs/searchjob.cpp
+msgid "Searching Homebrew..."
+msgstr "Buscando en Homebrew..."
+
+#: lib/sources/brew/jobs/uninstallformulajob.cpp
+#: lib/sources/flatpak/jobs/uninstalljob.cpp
+msgid "%1 couldn't be removed."
+msgstr "no se ha podido eliminar %1."
+
+#: lib/sources/brew/jobs/uninstallformulajob.cpp
+#: lib/sources/flatpak/jobs/uninstalljob.cpp
+msgid "%1 removed"
+msgstr "%1 eliminado"
+
+#: lib/sources/brew/jobs/uninstallformulajob.cpp
+msgid "Formulae nothing needs removed"
+msgstr "Fórmulas que nada necesita eliminadas"
+
+#: lib/sources/brew/jobs/uninstallformulajob.cpp
+msgid "Removing %1 with Homebrew..."
+msgstr "Eliminando %1 con Homebrew..."
+
+#: lib/sources/brew/jobs/uninstallformulajob.cpp
+msgid "Removing the formulae nothing needs (brew autoremove)..."
+msgstr "Eliminando las fórmulas que nada necesita (brew autoremove)..."
+
+#: lib/sources/brew/jobs/uninstallformulajob.cpp
+msgid "the formulae nothing needs couldn't be removed."
+msgstr "no se han podido eliminar las fórmulas que nada necesita."
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "%1 is there, but the user %2 isn't: zum doesn't remove it."
+msgstr "%1 existe, pero el usuario %2 no: zum no la elimina."
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "%1 isn't zum's: it stays."
+msgstr "%1 no es de zum: se queda."
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "Disabling brew..."
+msgstr "Desactivando brew..."
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "Folder removed: %1"
+msgstr "Carpeta eliminada: %1"
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "Folder unmounted: %1"
+msgstr "Carpeta desmontada: %1"
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "Homebrew couldn't be removed from %1."
+msgstr "no se ha podido eliminar Homebrew de %1."
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "Homebrew isn't installed"
+msgstr "Homebrew no está instalado"
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "Homebrew removed"
+msgstr "Homebrew eliminado"
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "Removing Homebrew..."
+msgstr "Eliminando Homebrew..."
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "Removing the folder %1..."
+msgstr "Eliminando la carpeta %1..."
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "Removing the user %1..."
+msgstr "Eliminando el usuario %1..."
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "Unmounting the folder %1..."
+msgstr "Desmontando la carpeta %1..."
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "User removed: %1"
+msgstr "Usuario eliminado: %1"
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "brew couldn't be disabled: %1"
+msgstr "no se ha podido desactivar brew: %1"
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "brew disabled"
+msgstr "brew desactivado"
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "the folder %1 couldn't be removed: %2"
+msgstr "no se ha podido eliminar la carpeta %1: %2"
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "the folder %1 couldn't be unmounted."
+msgstr "no se ha podido desmontar la carpeta %1."
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid "the user %1 couldn't be removed."
+msgstr "no se ha podido eliminar el usuario %1."
+
+#: lib/sources/brew/jobs/uninstalljob.cpp
+msgid ""
+"the user %1 is running something, maybe brew: try again when it finishes."
+msgstr ""
+"el usuario %1 está ejecutando algo, quizá brew: vuelve a intentarlo cuando "
+"acabe."
+
+#: lib/sources/brew/jobs/updatejob.cpp
+msgid "Homebrew's catalog couldn't be updated."
+msgstr "no se ha podido actualizar el catálogo de Homebrew."
+
+#: lib/sources/brew/jobs/updatejob.cpp
+msgid "Homebrew's catalog updated"
+msgstr "Catálogo de Homebrew actualizado"
+
+#: lib/sources/brew/jobs/updatejob.cpp
+msgid "Updating Homebrew's catalog (brew update)..."
+msgstr "Actualizando el catálogo de Homebrew (brew update)..."
+
+#: lib/sources/flatpak/jobs/infojob.cpp
+msgid "%1 looked up in Flatpak"
+msgstr "%1 consultado en Flatpak"
+
+#: lib/sources/flatpak/jobs/infojob.cpp
+msgid "Flatpak couldn't say what %1 is."
+msgstr "Flatpak no ha podido decir qué es %1."
+
+#: lib/sources/flatpak/jobs/infojob.cpp
+msgid "Looking %1 up in Flatpak..."
+msgstr "Consultando %1 en Flatpak..."
+
+#: lib/sources/flatpak/jobs/installjob.cpp
+msgid "Installing %1 (%2) with Flatpak..."
+msgstr "Instalando %1 (%2) con Flatpak..."
+
+#: lib/sources/flatpak/jobs/listfeaturedjob.cpp
+#: lib/sources/flatpak/jobs/listinstalledjob.cpp
+msgid "Flatpak couldn't list what it has installed."
+msgstr "Flatpak no ha podido listar lo que tiene instalado."
+
+#: lib/sources/flatpak/jobs/listinstalledjob.cpp
+msgid "Flatpak's installed apps listed"
+msgstr "Apps instaladas de Flatpak listadas"
+
+#: lib/sources/flatpak/jobs/listinstalledjob.cpp
+msgid "Listing what Flatpak has installed..."
+msgstr "Listando lo que Flatpak tiene instalado..."
+
+#: lib/sources/flatpak/jobs/searchjob.cpp
+msgid "Flatpak couldn't be searched."
+msgstr "no se ha podido buscar en Flatpak."
+
+#: lib/sources/flatpak/jobs/searchjob.cpp
+msgid "Flatpak searched"
+msgstr "Búsqueda en Flatpak terminada"
+
+#: lib/sources/flatpak/jobs/searchjob.cpp
+msgid "Searching Flatpak..."
+msgstr "Buscando en Flatpak..."
+
+#: lib/sources/flatpak/jobs/uninstalljob.cpp
+msgid "Removing %1 (%2) with Flatpak..."
+msgstr "Eliminando %1 (%2) con Flatpak..."
+
+#: lib/sources/flatpak/jobs/uninstalljob.cpp
+msgid "Removing the runtimes nothing uses (flatpak uninstall --unused)..."
+msgstr "Eliminando los runtimes que nada usa (flatpak uninstall --unused)..."
+
+#: lib/sources/flatpak/jobs/uninstalljob.cpp
+msgid "Runtimes nothing uses removed"
+msgstr "Runtimes que nada usa eliminados"
+
+#: lib/sources/flatpak/jobs/uninstalljob.cpp
+msgid "the runtimes nothing uses couldn't be removed."
+msgstr "no se han podido eliminar los runtimes que nada usa."
+
+#: lib/sources/flatpak/jobs/updatejob.cpp
+msgid "Flatpak's catalog couldn't be updated."
+msgstr "no se ha podido actualizar el catálogo de Flatpak."
+
+#: lib/sources/flatpak/jobs/updatejob.cpp
+msgid "Flatpak's catalog updated"
+msgstr "Catálogo de Flatpak actualizado"
+
+#: lib/sources/flatpak/jobs/updatejob.cpp
+msgid "Updating Flatpak's catalog (flatpak update --appstream)..."
+msgstr "Actualizando el catálogo de Flatpak (flatpak update --appstream)..."
+
+#: polkit/com.brescaos.zum.policy.in
+msgid "Install and uninstall apps and terminal tools"
+msgstr "Instalar y desinstalar apps y herramientas de terminal"
+
+#: polkit/com.brescaos.zum.policy.in
+msgid ""
+"Authentication is required to install or uninstall apps and terminal tools."
+msgstr ""
+"Hace falta autenticarse para instalar o desinstalar apps y herramientas de "
+"terminal."

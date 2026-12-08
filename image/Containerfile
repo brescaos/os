@@ -16,7 +16,7 @@ RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
     dnf -y install --setopt=install_weak_deps=False --setopt=keepcache=True \
         gettext jq cmake extra-cmake-modules gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel \
         kf6-kcmutils-devel kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel \
-        kf6-krunner-devel libplasma-devel kdecoration-devel
+        kf6-krunner-devel libplasma-devel kdecoration-devel kf6-kxmlgui-devel
 
 # The translations of src/ (docs/translations.md), compiled with gettext:
 # /out for the image, /metadata for the builds below.
@@ -62,6 +62,13 @@ RUN --mount=type=bind,source=src/bresca-krunner,target=/tmp/src \
     && cmake --build /tmp/build --parallel "$(nproc)" \
     && DESTDIR=/out cmake --install /tmp/build
 
+# zum, the software manager.
+FROM build-base AS zum-build
+RUN --mount=type=bind,source=src/zum,target=/tmp/src \
+    cmake -S /tmp/src -B /tmp/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    && cmake --build /tmp/build --parallel "$(nproc)" \
+    && DESTDIR=/out cmake --install /tmp/build
+
 # Hexa's QML module, what its top bar knows about the wallpaper behind it,
 # and its window decoration.
 FROM build-base AS hexa-build
@@ -86,13 +93,6 @@ COPY src/bresca-cli/services/bresca-updates-check.timer /usr/lib/systemd/system/
 COPY src/bresca-cli/services/bresca-updates.tmpfiles /usr/lib/tmpfiles.d/bresca-updates.conf
 COPY src/bresca-cli/services/bresca-updates.rules /usr/share/polkit-1/rules.d/50-brescaos-updates.rules
 
-# Homebrew
-COPY --chmod=0755 src/homebrew/brew /usr/bin/brew
-COPY src/homebrew/homebrew.sh /etc/profile.d/homebrew.sh
-COPY --chmod=0755 src/homebrew/userdel /usr/libexec/bresca/homebrew/userdel
-COPY src/homebrew/accounts-daemon.conf /usr/lib/systemd/system/accounts-daemon.service.d/50-brescaos-homebrew.conf
-COPY src/homebrew/homebrew.tmpfiles /usr/lib/tmpfiles.d/homebrew.conf
-
 # The tray icon and notification for a new version (src/updates-applet/README.md).
 COPY src/updates-applet/package/ /usr/share/plasma/plasmoids/com.brescaos.updates/
 # BrescaOS Updates KCM (src/updates-kcm/README.md).
@@ -106,6 +106,9 @@ COPY src/autotile/src/applet/package/ /usr/share/plasma/plasmoids/com.brescaos.a
 COPY --from=welcome-build /out/ /
 # KRunner plugin for BrescaOS (src/bresca-krunner/README.md).
 COPY --from=bresca-krunner-build /out/ /
+# zum, the software manager (src/zum/README.md)
+# enables and Homebrew's profile.
+COPY --from=zum-build /out/ /
 # Hexa, the desktop theme (src/hexa/README.md); its metadata.json come
 # translated from the translations stage, its QML module and window
 # decoration from hexa-build.
@@ -123,6 +126,10 @@ COPY src/hexa/icons/actions/ /usr/share/icons/hexa-light/actions/
 COPY src/hexa/icons/actions/ /usr/share/icons/hexa-dark/actions/
 COPY src/hexa/icons/status/ /usr/share/icons/hexa-light/status/
 COPY src/hexa/icons/status/ /usr/share/icons/hexa-dark/status/
+COPY src/hexa/icons/categories/ /usr/share/icons/hexa-light/categories/
+COPY src/hexa/icons/categories/ /usr/share/icons/hexa-dark/categories/
+COPY src/hexa/icons/apps/ /usr/share/icons/hexa-light/apps/
+COPY src/hexa/icons/apps/ /usr/share/icons/hexa-dark/apps/
 COPY src/hexa/plasmoids/com.brescaos.hexa.topbar/contents/ /usr/share/plasma/plasmoids/com.brescaos.hexa.topbar/contents/
 COPY src/hexa/plasmoids/com.brescaos.hexa.clock/contents/ /usr/share/plasma/plasmoids/com.brescaos.hexa.clock/contents/
 COPY src/hexa/layout-templates/com.brescaos.hexa.topbar/contents/ /usr/share/plasma/layout-templates/com.brescaos.hexa.topbar/contents/
@@ -153,6 +160,12 @@ COPY assets/logo/kcm-about-distrorc /etc/xdg/kcm-about-distrorc
 # Plasma themes (their dark panel); these replace generic-logos' placeholder.
 COPY assets/logo/brescaos-logo-dark.svg /usr/share/icons/hicolor/scalable/apps/start-here.svg
 COPY assets/logo/brescaos-logo-dark.svg /usr/share/icons/hicolor/scalable/places/start-here.svg
+# Flatpak's only remote, Flathub, filtered to the apps BrescaOS lists, and who
+# may change what's installed: only administrators, with their password
+# (docs/security.md).
+COPY assets/flatpak/flathub.flatpakrepo /usr/share/flatpak/remotes.d/flathub.flatpakrepo
+COPY assets/flatpak/flathub.filter /usr/share/brescaos/flatpak/flathub.filter
+COPY assets/flatpak/flatpak.rules /usr/share/polkit-1/rules.d/50-brescaos-flatpak.rules
 
 # The translations of src/.
 COPY --from=translations /out/ /
@@ -166,7 +179,7 @@ FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
 ARG FEDORA_VERSION
 
 # Fedora packages used by BrescaOS.
-# git-core: Homebrew's installer (/usr/bin/brew) needs it.
+# git-core: Homebrew's installer (sudo zum source install brew) needs it.
 # libglvnd-gles: KWin draws with OpenGL ES through libepoxy, which dlopens
 # libGLESv2 (so no package requires it) and aborts without it.
 # TODO: boot.automount: systemd-gpt-auto-generator stacks a boot.automount on top of
@@ -196,6 +209,7 @@ RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
         qt6-qttranslations qt6-qtimageformats \
         inotify-tools \
         plasma-milou \
+        flatpak \
     && { [ "$(rpm -q kernel-core | wc -l)" -eq 1 ] \
         || dnf -y remove --oldinstallonly --limit=1 --setopt=keepcache=True; } \
     && set -- /usr/lib/modules/* \
@@ -225,11 +239,10 @@ LABEL org.opencontainers.image.title="BrescaOS" \
       containers.bootc="1"
 
 # Version stamp (build/identity.sh). No dnf: a new VERSION builds without the
-# network beyond the base image check. The files stage's timer is enabled in
-# this step too, instead of in a layer of its own.
+# network beyond the base image check. 
 RUN --mount=type=bind,source=build/identity.sh,target=/tmp/brescaos-build-identity.sh \
     { [ -n "${BRESCAOS_VERSION}" ] || { echo "error: build argument BRESCAOS_VERSION is required" >&2; exit 1; }; } \
     && bash /tmp/brescaos-build-identity.sh "${BRESCAOS_VERSION}" "${FEDORA_VERSION}" \
-    && systemctl enable bresca-updates-check.timer
+    && systemctl enable bresca-updates-check.timer var-opt-linuxbrew.mount zum-update.timer
 
 RUN bootc container lint

@@ -21,11 +21,11 @@ Each translated component has a `po/` folder:
 |---|---|---|
 | `autotile` | `kcm_brescaos_autotile` | `i18n()` in `src/common/autotilelayout.cpp` and the KCM's QML, `i18nd()` in the applet's, and its three `*.json.in` (script, applet, KCM) |
 | `bresca-cli` | `bresca` | Its scripts' `$"..."` strings |
-| `homebrew` | `homebrew` | `brew`'s `$"..."` strings, as the CLI's |
 | `hexa` | `hexa` | `i18ndc()` in its clock's QML, and its Global Themes' `look-and-feel/<id>/metadata.json.in`, its top bar's `plasmoids/com.brescaos.hexa.topbar/metadata.json.in`, its clock's `plasmoids/com.brescaos.hexa.clock/metadata.json.in`, its panel template's `layout-templates/com.brescaos.hexa.topbar/metadata.json.in` and its window decoration's `decoration/com.brescaos.hexa.decoration.json.in` |
 | `bresca-krunner` | `krunner_brescaos` | `kli18n()` and `i18n()` in its C++, `krunner_brescaos.json.in` and its `.desktop.in` |
 | `updates-applet` | `plasma_applet_com.brescaos.updates` | `i18n()` in its QML, `brescaos-updates.notifyrc.in` and `metadata.json.in` |
 | `updates-kcm` | `kcm_brescaos_updates` | `i18n()` in its QML and `kcm_brescaos_updates.json.in` |
+| `zum` | `zum` | `i18n()` in its C++ (`cli/`, `lib/`, `desktop/`), `KI18n.i18n()`/`i18nc()` in its app's QML (`desktop/qml/`), its app's `desktop/com.brescaos.zum.desktop.in`, its polkit action's `polkit/com.brescaos.zum.policy.in` (with the ITS rules in `polkit/its/`), and the `$"..."` strings of its `brew/brew`, as the CLI's |
 | `welcome` | `bresca-welcome` | `i18n()` in `main.cpp`, `KI18n.i18n()` in its QML, and its `.desktop.in` files |
 
 ## Translating

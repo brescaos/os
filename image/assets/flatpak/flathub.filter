@@ -1,0 +1,57 @@
+# BrescaOS catalog for the "flathub" Flatpak remote (Flathub).
+#
+# Only what's allowed here is listed and installable: everything else, apps
+# and runtimes, is denied. Each allowed app comes with the runtimes it needs:
+# its own extensions (the [Extension] groups of its metadata, but .Debug),
+# the platform it runs on, any version, and the extensions that platform
+# loads (see them with: flatpak remote-info --show-metadata flathub <ref>).
+# Allowing an app means allowing those too, or it won't install. Format
+# (flatpak-remote-add(1), --filter): one "allow" or "deny" rule per line
+# followed by a partial ref glob (app/ID[/ARCH[/BRANCH]]); a ref matching a
+# deny rule is hidden unless it also matches an allow rule. Changes take
+# effect with the next image version.
+
+deny app/*
+deny runtime/*
+
+# The apps.
+allow app/org.mozilla.firefox
+allow app/org.libreoffice.LibreOffice
+allow app/org.kde.kate
+allow app/org.kde.okular
+allow app/org.kde.gwenview
+allow app/org.kde.kcalc
+allow app/org.kde.elisa
+allow app/org.kde.haruna
+allow app/com.brave.Browser
+allow app/com.spotify.Client
+
+# Their own extensions.
+allow runtime/org.mozilla.firefox.Locale
+allow runtime/org.mozilla.firefox.systemconfig
+allow runtime/org.libreoffice.LibreOffice.BundledExtension.*
+allow runtime/org.libreoffice.LibreOffice.Help
+allow runtime/org.libreoffice.LibreOffice.Locale
+allow runtime/org.kde.kate.Locale
+allow runtime/org.kde.okular.Locale
+allow runtime/org.kde.gwenview.Locale
+allow runtime/org.kde.kcalc.Locale
+allow runtime/org.kde.elisa.Locale
+allow runtime/org.kde.haruna.Locale
+
+# The platforms they run on and the extensions those load.
+allow runtime/org.freedesktop.Platform
+allow runtime/org.freedesktop.Platform.Locale
+allow runtime/org.freedesktop.Platform.GL.*
+allow runtime/org.freedesktop.Platform.VulkanLayer.*
+allow runtime/org.freedesktop.Platform.Timezones
+allow runtime/org.freedesktop.Platform.GStreamer.*
+allow runtime/org.freedesktop.Platform.Icontheme.*
+allow runtime/org.freedesktop.Platform.VAAPI.*
+allow runtime/org.freedesktop.Platform.codecs-extra
+allow runtime/org.gtk.Gtk3theme.*
+allow runtime/org.kde.Platform
+allow runtime/org.kde.Platform.Locale
+allow runtime/org.kde.KStyle.*
+allow runtime/org.kde.PlatformInputContexts.*
+allow runtime/org.inqlude.WaylandDecoration.*
