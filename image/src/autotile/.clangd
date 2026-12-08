@@ -9,6 +9,8 @@ CompileFlags:
     - -isystem/usr/include/qt6
     - -isystem/usr/include/qt6/QtCore
     - -isystem/usr/include/qt6/QtDBus
+    - -isystem/usr/include/qt6/QtGui
+    - -isystem/usr/include/qt6/QtQuick
     - -isystem/usr/include/qt6/QtQml
     - -isystem/usr/include/qt6/QtQmlIntegration
     - -isystem/usr/include/qt6/QtQuickTest

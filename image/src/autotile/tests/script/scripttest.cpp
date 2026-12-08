@@ -1,4 +1,4 @@
-// Runs qml/tst_*.qml with what they compare the script against: its source, as
+// Runs script/tst_*.qml with what they compare the script against: its source, as
 // the build puts it together, and AutotileLayout's layouts and default gap.
 #include "autotilelayout.h"
 

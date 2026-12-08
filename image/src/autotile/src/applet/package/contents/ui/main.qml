@@ -1,8 +1,8 @@
 // The autotiling tray applet: the current layout's symbol, or two free windows
 // while it's off, and clicking it shows a switch for it and a link to its
 // page in System Settings; on, the layouts as well. Its state and the list come
-// from com.brescaos.autotile (common/autotilelayout.h, qml/ in
-// image/src/autotile/). Translated with i18nd, in the KCM's domain: one .po for
+// from com.brescaos.autotile (src/common/autotilelayout.h, src/qml/
+// in image/src/autotile/). Translated with i18nd, in the KCM's domain: one .po for
 // the whole component.
 
 // i18n comes from the KLocalizedQmlContext that Plasma sets on this
@@ -22,7 +22,7 @@ import com.brescaos.autotile
 PlasmoidItem {
     id: root
 
-    readonly property var current: tiling.layouts.find(entry => entry.name === tiling.layout) || tiling.layouts[0]
+    readonly property var current: tiling.layouts.find(entry => entry.name === tiling.layout)
 
     AutotileLayout {
         id: tiling

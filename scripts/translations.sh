@@ -44,13 +44,13 @@ extract_strings() {
         autotile)
             # The applet's QML names the domain (i18nd), the KCM's and the C++
             # take it from their context (i18n).
-            xgettext $XGETTEXT_OPTIONS -L C++ --keyword= --keyword=i18n:1 -o "$pot" common/autotilelayout.cpp
-            find applet ui -name '*.qml' | sort \
+            xgettext $XGETTEXT_OPTIONS -L C++ --keyword= --keyword=i18n:1 -o "$pot" src/common/autotilelayout.cpp
+            find src/applet src/kcm -name '*.qml' | sort \
                 | xargs xgettext $XGETTEXT_OPTIONS -L JavaScript -j --keyword= \
                     --keyword=i18n:1 --keyword=i18nd:2 -o "$pot"
-            extract_metadata_strings kcm_brescaos_autotile.json.in "$pot"
-            extract_metadata_strings applet/metadata.json.in "$pot"
-            extract_metadata_strings script/metadata.json.in "$pot"
+            extract_metadata_strings src/kcm/kcm_brescaos_autotile.json.in "$pot"
+            extract_metadata_strings src/applet/metadata.json.in "$pot"
+            extract_metadata_strings src/script/metadata.json.in "$pot"
             ;;
         bresca-krunner)
             xgettext $XGETTEXT_OPTIONS -L C++ --keyword= --keyword=i18n:1 --keyword=kli18n:1 -o "$pot" runner.cpp

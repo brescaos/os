@@ -100,6 +100,18 @@ TestCase {
         verify(layout.isEmpty());
     }
 
+    function test_a_window_leaving_a_split_on_the_left_gives_it_to_its_sibling() {
+        const layout = layoutFrom("createBinaryTree");
+        layout.insert("a", null);
+        layout.insert("b", "a");
+        layout.insert("c", "a");
+        layout.remove("c");
+        compare(KWin.rects(layout), {
+            a: { x: 60, y: 40, width: 500, height: 600 },
+            b: { x: 560, y: 40, width: 500, height: 600 },
+        });
+    }
+
     function test_resizing_moves_the_split_that_has_that_edge_and_it_stays() {
         const layout = layoutFrom("createBinaryTree");
         layout.insert("a", null);
@@ -119,6 +131,23 @@ TestCase {
         KWin.rects(layout);
         layout.resize("b", { x: 460, y: 40, width: 600, height: 600 });
         compare(KWin.rects(layout).a.width, 400);
+    }
+
+    function test_resizing_a_window_from_its_top_edge_moves_the_split_above_it() {
+        const layout = layoutFrom("createBinaryTree");
+        layout.insert("a", null);
+        layout.insert("b", "a");
+        layout.insert("c", "b");
+        KWin.rects(layout);
+        layout.resize("c", { x: 560, y: 240, width: 500, height: 400 });
+        compare(KWin.rects(layout).b, { x: 560, y: 40, width: 500, height: 200 });
+        compare(KWin.rects(layout).c, { x: 560, y: 240, width: 500, height: 400 });
+    }
+
+    function test_a_resize_before_any_arrangement_changes_nothing() {
+        const layout = filled(layoutFrom("createBinaryTree"), ["a", "b"]);
+        layout.resize("a", { x: 60, y: 40, width: 700, height: 600 });
+        compare(KWin.rects(layout).a.width, 500);
     }
 
     function test_a_corner_of_a_window_moves_a_split_on_each_axis() {
@@ -206,6 +235,20 @@ TestCase {
         compare(KWin.rects(layout).a.width, 100);
     }
 
+    function test_master_resizing_the_only_window_changes_nothing() {
+        const layout = filled(layoutFrom("createMaster"), ["a"]);
+        layout.arrange(area);
+        layout.resize("a", { x: 60, y: 40, width: 700, height: 600 });
+        compare(KWin.rects(layout), { a: area });
+    }
+
+    function test_master_resizing_the_main_window_from_its_left_edge_changes_nothing() {
+        const layout = filled(layoutFrom("createMaster"), ["a", "b", "c"]);
+        const before = KWin.rects(layout);
+        layout.resize("a", { x: 100, y: 40, width: 460, height: 600 });
+        compare(KWin.rects(layout), before);
+    }
+
     function test_master_resizing_up_or_down_changes_nothing() {
         const layout = filled(layoutFrom("createMaster"), ["a", "b", "c"]);
         const before = KWin.rects(layout);
@@ -269,6 +312,38 @@ TestCase {
         verify(!layout.isEmpty());
     }
 
+    // Every layout.
+
+    function test_an_empty_layout_has_no_places_and_ignores_unknown_windows_data() {
+        return [
+            { tag: "binary tree", factory: "createBinaryTree" },
+            { tag: "master", factory: "createMaster" },
+            { tag: "grid", factory: "createGrid" },
+        ];
+    }
+
+    function test_an_empty_layout_has_no_places_and_ignores_unknown_windows(data) {
+        const layout = layoutFrom(data.factory);
+        layout.remove("gone");
+        layout.resize("gone", area);
+        layout.swap("gone", "other");
+        compare(layout.arrange(area), []);
+        verify(layout.isEmpty());
+    }
+
+    function test_unknown_windows_change_nothing_data() {
+        return test_an_empty_layout_has_no_places_and_ignores_unknown_windows_data();
+    }
+
+    function test_unknown_windows_change_nothing(data) {
+        const layout = filled(layoutFrom(data.factory), ["a", "b"]);
+        const before = KWin.rects(layout);
+        layout.remove("gone");
+        layout.resize("gone", area);
+        layout.swap("a", "gone");
+        compare(KWin.rects(layout), before);
+    }
+
     // The script.
 
     function test_loading_the_script_tiles_the_windows_already_open() {
@@ -303,6 +378,8 @@ TestCase {
             { tag: "a window on all desktops", overrides: { onAllDesktops: true } },
             { tag: "a window hidden from the task bar and Alt+Tab", overrides: { skipTaskbar: true, skipSwitcher: true } },
             { tag: "Bresca Welcome", overrides: { desktopFileName: "com.brescaos.welcome" } },
+            { tag: "a window that can't be moved", overrides: { moveable: false } },
+            { tag: "a window on two desktops", overrides: { desktops: [KWin.DESKTOP, { id: "desktop-2" }] } },
         ];
     }
 
@@ -387,16 +464,57 @@ TestCase {
         compare(geometry(b).width, 1000);
     }
 
-    function test_minimizing_takes_a_window_out_and_restoring_brings_it_back() {
+    function test_a_window_leaves_the_layout_and_comes_back_data() {
+        return [
+            { tag: "minimized", leave: { minimized: true }, back: { minimized: false }, signal: "minimizedChanged" },
+            { tag: "full screen", leave: { fullScreen: true }, back: { fullScreen: false }, signal: "fullScreenChanged" },
+            { tag: "maximized", leave: { maximizeMode: 3 }, back: { maximizeMode: 0 }, signal: "maximizedChanged" },
+            { tag: "on another desktop", leave: { desktops: [{ id: "desktop-2" }] }, back: { desktops: [KWin.DESKTOP] }, signal: "desktopsChanged" },
+        ];
+    }
+
+    function test_a_window_leaves_the_layout_and_comes_back(data) {
         const a = KWin.fakeWindow("a");
         const b = KWin.fakeWindow("b");
         load([a, b]);
-        b.minimized = true;
-        b.minimizedChanged();
+        Object.assign(b, data.leave);
+        b[data.signal]();
         compare(geometry(a).width, 1000);
-        b.minimized = false;
-        b.minimizedChanged();
+        Object.assign(b, data.back);
+        b[data.signal]();
         compare(geometry(a).width, 500);
+    }
+
+    function test_a_change_of_the_screens_free_area_rearranges_the_windows_data() {
+        return [
+            { tag: "screens", signal: "screensChanged" },
+            { tag: "virtual screen geometry", signal: "virtualScreenGeometryChanged" },
+        ];
+    }
+
+    function test_a_change_of_the_screens_free_area_rearranges_the_windows(data) {
+        const a = KWin.fakeWindow("a");
+        const b = KWin.fakeWindow("b");
+        const { workspace } = load([a, b]);
+        workspace.clientArea = () => ({ x: 0, y: 0, width: 804, height: 404 });
+        workspace[data.signal]();
+        compare(geometry(a), { x: 2, y: 2, width: 400, height: 400 });
+        compare(geometry(b), { x: 402, y: 2, width: 400, height: 400 });
+    }
+
+    function test_focusing_a_window_out_of_the_layout_keeps_the_one_a_new_window_splits() {
+        const a = KWin.fakeWindow("a");
+        const b = KWin.fakeWindow("b");
+        const { workspace } = load([a, b]);
+        KWin.activate(workspace, a);
+        const dialog = KWin.fakeWindow("dialog", { transient: true });
+        workspace.windowAdded(dialog);
+        KWin.activate(workspace, dialog);
+        const c = KWin.fakeWindow("c");
+        workspace.windowAdded(c);
+        compare(geometry(a).height, 300);
+        compare(geometry(c), { x: 60, y: 340, width: 500, height: 300 });
+        compare(geometry(b).height, 600);
     }
 
     function test_closing_a_window_gives_its_space_back() {
@@ -417,6 +535,16 @@ TestCase {
         a.interactiveMoveResizeFinished();
         compare(geometry(a), place);
         compare(geometry(b).x, 560);
+    }
+
+    function test_a_drag_begun_before_the_script_loaded_puts_the_window_back() {
+        const a = KWin.fakeWindow("a");
+        const b = KWin.fakeWindow("b");
+        load([a, b]);
+        const place = geometry(a);
+        a.frameGeometry = KWin.moved(place, { x: 300 });
+        a.interactiveMoveResizeFinished();
+        compare(geometry(a), place);
     }
 
     // A window whose minimum size doesn't fit its place.
@@ -543,6 +671,20 @@ TestCase {
         b.interactiveMoveResizeFinished();
         compare(geometry(a).width, 1000);
         compare(geometry(b).width, 1000);
+    }
+
+    function test_dragging_a_floating_window_leaves_the_layout_alone() {
+        const a = KWin.fakeWindow("a");
+        const b = KWin.fakeWindow("b");
+        const { workspace, shortcuts } = load([a, b]);
+        workspace.activeWindow = b;
+        shortcuts["Meta+Shift+F"]();
+        b.interactiveMoveResizeStarted();
+        const dropped = { x: 100, y: 100, width: 300, height: 200 };
+        b.frameGeometry = dropped;
+        b.interactiveMoveResizeFinished();
+        compare(geometry(b), dropped);
+        compare(geometry(a).width, 1000);
     }
 
     // Settings: edge snapping, the layout and the gap.

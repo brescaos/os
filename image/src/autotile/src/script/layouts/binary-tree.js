@@ -1,5 +1,5 @@
-// The binary tree layout (see script/main.js for what a layout implements).
-// CMakeLists.txt puts every file of this folder before script/main.js in the
+// The binary tree layout (see src/script/main.js for what a layout implements).
+// src/CMakeLists.txt puts every file of this folder before src/script/main.js in the
 // script's one file: top-level names are shared, so keep them unique.
 
 const MIN_RATIO = 0.1;

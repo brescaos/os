@@ -25,6 +25,9 @@ ColumnLayout {
         delegate: QQC2.AbstractButton {
             id: card
 
+            // So tests/qml/tst_layoutlist.qml finds each card.
+            objectName: modelData.name
+
             required property var modelData
             readonly property bool selected: modelData.name === list.current
 

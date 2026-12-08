@@ -18,9 +18,9 @@ const auto configName = u"kwinrc"_s;
 // KWin's group for the script's settings and its "<id>Enabled" key.
 const auto scriptGroup = u"Script-com.brescaos.autotile"_s;
 const auto enabledKey = "com.brescaos.autotileEnabled";
-// As DEFAULT_LAYOUT in script/main.js (tests/qml/tst_script.qml).
+// As DEFAULT_LAYOUT in src/script/main.js (tests/script/tst_script.qml).
 const auto defaultLayout = u"binaryTree"_s;
-// As DEFAULT_GAP in script/main.js (tests/qml/tst_script.qml).
+// As DEFAULT_GAP in src/script/main.js (tests/script/tst_script.qml).
 constexpr int defaultGapValue = 8;
 constexpr int maxGapValue = 64;
 
@@ -144,7 +144,7 @@ void AutotileLayout::reload()
         m_enabled = enabled;
         Q_EMIT enabledChanged();
     }
-    // One no longer known, as the script takes it (savedLayout in script/main.js).
+    // One no longer known, as the script takes it (savedLayout in src/script/main.js).
     QString layout = m_config->group(scriptGroup).readEntry("Layout", defaultLayout);
     const QVariantList known = layouts();
     if (std::none_of(known.begin(), known.end(), [&layout](const QVariant &entry) {

@@ -15,7 +15,7 @@ import com.brescaos.autotile
 KCM.SimpleKCM {
     id: page
 
-    // The module (kcm/kcm.cpp), which System Settings sets as the context
+    // The module (kcm.cpp), which System Settings sets as the context
     // property kcm: its type isn't a QML one.
     readonly property var module: kcm
     property bool pendingEnabled: false
@@ -31,15 +31,21 @@ KCM.SimpleKCM {
     }
 
     function apply() {
+        // Each write below makes tiling reset the pending values
+        // (Connections, below): take them all first.
+        const enabled = pendingEnabled;
+        const layout = pendingLayout;
+        const gap = pendingGap;
+        const showInTray = pendingShowInTray;
         // The layout first: the script reads it as it loads.
-        if (pendingLayout !== tiling.layout) {
-            tiling.layout = pendingLayout;
+        if (layout !== tiling.layout) {
+            tiling.layout = layout;
         }
-        if (pendingGap !== tiling.gap) {
-            tiling.gap = pendingGap;
+        if (gap !== tiling.gap) {
+            tiling.gap = gap;
         }
-        tiling.enabled = pendingEnabled;
-        tiling.showInTray = pendingShowInTray;
+        tiling.enabled = enabled;
+        tiling.showInTray = showInTray;
     }
 
     Component.onCompleted: reset()
@@ -95,6 +101,7 @@ KCM.SimpleKCM {
 
     Kirigami.FormLayout {
         QQC2.Switch {
+            objectName: "enabledSwitch"
             Kirigami.FormData.label: i18n("Automatic tiling:")
             text: i18n("Arrange windows automatically")
             checked: page.pendingEnabled
@@ -111,6 +118,7 @@ KCM.SimpleKCM {
         GroupSpacer {}
 
         LayoutList {
+            objectName: "layoutList"
             Layout.fillWidth: true
             Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             Kirigami.FormData.label: i18n("Layout:")
@@ -126,6 +134,7 @@ KCM.SimpleKCM {
         }
 
         QQC2.SpinBox {
+            objectName: "gapSpinBox"
             Kirigami.FormData.label: i18n("Gap between windows:")
             visible: page.pendingEnabled
             from: 0
@@ -142,6 +151,7 @@ KCM.SimpleKCM {
         }
 
         QQC2.CheckBox {
+            objectName: "trayCheckBox"
             Kirigami.FormData.label: i18n("System tray:")
             text: i18n("Show the icon")
             checked: page.pendingShowInTray
