@@ -24,8 +24,8 @@ class AutotileLayout : public QObject
     Q_PROPERTY(int maxGap READ maxGap CONSTANT)
     // Whether the tray applet shows its icon: off unless asked for.
     Q_PROPERTY(bool showInTray READ showInTray WRITE setShowInTray NOTIFY showInTrayChanged)
-    // { name, label, description, icon }, in script/main.js's LAYOUTS order
-    // (tests/qml/tst_script.qml); icon is a file's name in qml/icons/.
+    // { name, label, description, icon }, in src/script/main.js's LAYOUTS order
+    // (tests/script/tst_script.qml); icon is a file's name in src/qml/icons/.
     Q_PROPERTY(QVariantList layouts READ layouts CONSTANT)
 
 public:

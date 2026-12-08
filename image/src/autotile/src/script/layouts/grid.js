@@ -1,5 +1,5 @@
-// The grid layout (see script/main.js for what a layout implements).
-// CMakeLists.txt puts every file of this folder before script/main.js in the
+// The grid layout (see src/script/main.js for what a layout implements).
+// src/CMakeLists.txt puts every file of this folder before src/script/main.js in the
 // script's one file: top-level names are shared, so keep them unique.
 
 // For the layouts that keep their windows in a list: grid's and master's.
@@ -29,7 +29,7 @@ function createGrid() {
 
         arrange(area) {
             const columns = Math.ceil(Math.sqrt(ids.length));
-            const rows = Math.ceil(ids.length / (columns || 1));
+            const rows = Math.ceil(ids.length / columns);
             return ids.map((id, i) => {
                 const row = Math.floor(i / columns);
                 const inRow = row === rows - 1 ? ids.length - columns * (rows - 1) : columns;

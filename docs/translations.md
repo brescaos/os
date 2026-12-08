@@ -19,7 +19,7 @@ Each translated component has a `po/` folder:
 
 | Component | Domain | Strings from |
 |---|---|---|
-| `autotile` | `kcm_brescaos_autotile` | `i18n()` in `common/autotilelayout.cpp` and the KCM's QML, `i18nd()` in the applet's, and its three `*.json.in` (script, applet, KCM) |
+| `autotile` | `kcm_brescaos_autotile` | `i18n()` in `src/common/autotilelayout.cpp` and the KCM's QML, `i18nd()` in the applet's, and its three `*.json.in` (script, applet, KCM) |
 | `bresca-cli` | `bresca` | Its scripts' `$"..."` strings |
 | `homebrew` | `homebrew` | `brew`'s `$"..."` strings, as the CLI's |
 | `hexa` | `hexa` | `i18ndc()` in its clock's QML, and its Global Themes' `look-and-feel/<id>/metadata.json.in`, its top bar's `plasmoids/com.brescaos.hexa.topbar/metadata.json.in`, its clock's `plasmoids/com.brescaos.hexa.clock/metadata.json.in`, its panel template's `layout-templates/com.brescaos.hexa.topbar/metadata.json.in` and its window decoration's `decoration/com.brescaos.hexa.decoration.json.in` |

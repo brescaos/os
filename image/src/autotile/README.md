@@ -7,13 +7,13 @@ they are.
 
 | Source | In the image |
 | --- | --- |
-| `script/layouts/*.js`, then `script/main.js`, in one file | `/usr/share/kwin/scripts/com.brescaos.autotile/contents/code/main.js` |
-| `script/metadata.json.in`, translated | `/usr/share/kwin/scripts/com.brescaos.autotile/metadata.json` |
-| `common/`, `qml/` | `/usr/lib64/qt6/qml/com/brescaos/autotile/`: the QML module `com.brescaos.autotile` |
-| `kcm.cpp`, `ui/` and `kcm_brescaos_autotile.json.in`, translated | `/usr/lib64/qt6/plugins/plasma/kcms/systemsettings/kcm_brescaos_autotile.so` |
-| `kcm_brescaos_autotile.json.in`, translated | `/usr/share/applications/kcm_brescaos_autotile.desktop` |
-| `applet/package/` | `/usr/share/plasma/plasmoids/com.brescaos.autotile/` |
-| `applet/metadata.json.in`, translated | `/usr/share/plasma/plasmoids/com.brescaos.autotile/metadata.json` |
+| `src/script/layouts/*.js`, then `src/script/main.js`, in one file | `/usr/share/kwin/scripts/com.brescaos.autotile/contents/code/main.js` |
+| `src/script/metadata.json.in`, translated | `/usr/share/kwin/scripts/com.brescaos.autotile/metadata.json` |
+| `src/common/`, `src/qml/` | `/usr/lib64/qt6/qml/com/brescaos/autotile/`: the QML module `com.brescaos.autotile` |
+| `src/kcm/` (`kcm.cpp`, `ui/` and `kcm_brescaos_autotile.json.in`, translated) | `/usr/lib64/qt6/plugins/plasma/kcms/systemsettings/kcm_brescaos_autotile.so` |
+| `src/kcm/kcm_brescaos_autotile.json.in`, translated | `/usr/share/applications/kcm_brescaos_autotile.desktop` |
+| `src/applet/package/` | `/usr/share/plasma/plasmoids/com.brescaos.autotile/` |
+| `src/applet/metadata.json.in`, translated | `/usr/share/plasma/plasmoids/com.brescaos.autotile/metadata.json` |
 | `po/<lang>.po` | `/usr/share/locale/<lang>/LC_MESSAGES/kcm_brescaos_autotile.mo` |
 
 Its version is in `VERSION.txt`: the build writes it into the script's,
@@ -69,7 +69,7 @@ most recent use.
 - **State, all of it in `~/.config/kwinrc`.** The script is on when
   `[Plugins] com.brescaos.autotileEnabled` is; `Layout`, `Gap` and
   `ShowInTray` are in the script's group, `[Script-com.brescaos.autotile]`.
-  `AutotileLayout` (`common/`) reads and writes them for the KCM and the
+  `AutotileLayout` (`src/common/`) reads and writes them for the KCM and the
   applet. It watches the file (`KDirWatch`) rather than KConfig's change
   notifications, since System Settings > KWin Scripts writes it without
   them.
@@ -104,11 +104,11 @@ most recent use.
   `electricBorderTiling`), never the user's settings, and KWin reads them
   back when it's turned off.
 - **One file**: KWin loads one file and scripts can't include others, so the
-  build puts `script/layouts/*.js` and then `script/main.js` in
+  build puts `src/script/layouts/*.js` and then `src/script/main.js` in
   `contents/code/main.js`. Layouts know nothing of KWin, only ids and
-  rectangles: a new one is a file in `script/layouts/` with the methods
-  listed at the top of `script/main.js`, one more entry in its `LAYOUTS`, its
-  row in `AutotileLayout::layouts()` and its symbol in `qml/icons/`.
+  rectangles: a new one is a file in `src/script/layouts/` with the methods
+  listed at the top of `src/script/main.js`, one more entry in its `LAYOUTS`, its
+  row in `AutotileLayout::layouts()` and its symbol in `src/qml/icons/`.
 
 Known limit: activities aren't told apart.
 
@@ -116,7 +116,7 @@ Known limit: activities aren't told apart.
 
 One domain for the whole component, `kcm_brescaos_autotile` (the KCM's
 plugin id; [`docs/translations.md`](../../../docs/translations.md)):
-`i18n()` in `common/autotilelayout.cpp` (the layouts' names) and in the KCM's
+`i18n()` in `src/common/autotilelayout.cpp` (the layouts' names) and in the KCM's
 QML, `i18nd("kcm_brescaos_autotile", …)` in the applet's. The three
 metadata files are English-only `*.in` templates that
 `image/build/compile_translations.sh` fills in; the KCM's is compiled into
@@ -127,13 +127,24 @@ the module (`TRANSLATED_METADATA_DIR`), as in `updates-kcm`.
 `make check-autotile` (part of `make check`) compiles it with its tests
 into `build/autotile/` and runs them:
 
-- `tests/qml/tst_script.qml` runs the script, as the build puts it
+- `tests/script/tst_script.qml` runs the script, as the build puts it
   together, in Qt's JavaScript engine, the one KWin uses, on a stub of KWin's
-  API (`tests/qml/kwinstub.js`): the layouts on their own, the script driving
+  API (`tests/script/kwinstub.js`): the layouts on their own, the script driving
   a fake workspace, and that the script and `AutotileLayout` list the same
   layouts and defaults.
-- `tests/autotilelayouttest.cpp` checks `AutotileLayout` on a temporary
-  `kwinrc`.
+- `tests/common/autotilelayouttest.cpp` checks `AutotileLayout` on a
+  temporary `kwinrc`, and its calls to KWin, to a fake KWin on the test's own
+  session bus (`dbus-run-session`).
+- `tests/kcm/kcmtest.cpp` loads the KCM as System Settings does and drives its
+  page: what's pending, Apply, Defaults.
+- `tests/qml/tst_layoutlist.qml` checks the layouts' list and that every
+  symbol loads.
+
+`make check-autotile` fails unless the tests run every line of the C++ in
+`src/` (gcov, in its build with the tests on). Qt's JavaScript engine has no
+coverage tool: every branch of the script has a test in
+`tests/script/tst_script.qml`, and a change to it comes with its own. The
+applet only runs in plasmashell: try it in the VM.
 
 `tests/` (`make test`) also checks, in the BrescaOS image, that the script,
 the applet, the KCM and the QML module are installed and translated. How it
@@ -143,5 +154,6 @@ plasmashell when the applet or the QML module change.
 
 The build dependencies are `cmake`, `extra-cmake-modules`, `gcc-c++`,
 `kf6-kcmutils-devel`, `kf6-kconfig-devel`, `kf6-kcoreaddons-devel`,
-`kf6-ki18n-devel` and `qt6-qtdeclarative-devel`. `.clangd` gives clangd the
+`kf6-ki18n-devel` and `qt6-qtdeclarative-devel` and, to run the tests,
+`dbus-daemon`. `.clangd` gives clangd the
 include folders without a build.

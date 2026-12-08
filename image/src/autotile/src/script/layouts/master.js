@@ -1,5 +1,5 @@
-// The master layout (see script/main.js for what a layout implements).
-// CMakeLists.txt puts every file of this folder before script/main.js in the
+// The master layout (see src/script/main.js for what a layout implements).
+// src/CMakeLists.txt puts every file of this folder before src/script/main.js in the
 // script's one file: top-level names are shared, so keep them unique.
 
 // The first window on the left, the others stacked on the right, all of a height. A
@@ -49,7 +49,7 @@ function createMaster() {
 
         resize(id, rect) {
             const old = places.get(id);
-            if (!old || !lastArea || ids.length < 2) {
+            if (!old || ids.length < 2) {
                 return;
             }
             let line = null;

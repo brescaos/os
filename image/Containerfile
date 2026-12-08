@@ -100,7 +100,7 @@ COPY --from=updates-kcm-build /out/ /
 # Autotiling (src/autotile/README.md): the KWin script, its KCM and the QML
 # module, and the tray applet; both metadata.json come with the translations.
 COPY --from=autotile-build /out/ /
-COPY src/autotile/applet/package/ /usr/share/plasma/plasmoids/com.brescaos.autotile/
+COPY src/autotile/src/applet/package/ /usr/share/plasma/plasmoids/com.brescaos.autotile/
 # Bresca Welcome (src/welcome/README.md); its .desktop files come with the
 # translations.
 COPY --from=welcome-build /out/ /

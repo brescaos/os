@@ -19,7 +19,7 @@ jobs:
       - name: Install dependencies
         run: |
           dnf -y install --setopt=install_weak_deps=False \
-              ShellCheck shfmt make findutils gettext jq \
+              ShellCheck shfmt make findutils gettext jq dbus-daemon \
               cmake extra-cmake-modules gcc-c++ \
               qt6-qtdeclarative-devel kf6-ki18n-devel kf6-kconfig-devel \
               kf6-kcmutils-devel kf6-kcoreaddons-devel \

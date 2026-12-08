@@ -1,5 +1,5 @@
 // Autotiling: KWin places windows in a layout on their own. Turned on and off
-// by the KCM (ui/), the tray applet (applet/) and this script's checkbox in
+// by the KCM (src/kcm/), the tray applet (src/applet/) and this script's checkbox in
 // System Settings > KWin Scripts; when it's unloaded, windows stay where they
 // are.
 //
@@ -8,7 +8,7 @@
 // have KWin reconfigure, and the script follows what's saved.
 //
 // KWin loads one file and scripts can't include others, so the build puts
-// layouts/*.js before this file in contents/code/main.js (CMakeLists.txt).
+// layouts/*.js before this file in contents/code/main.js (src/CMakeLists.txt).
 //
 // Layouts know nothing of KWin, only ids and rectangles, so a new one is a file
 // in layouts/ and one more entry in LAYOUTS. Each implements:
@@ -20,7 +20,7 @@
 //   isEmpty()
 
 // AutotileLayout::layouts() lists them too, in this order, for the tray applet
-// and the KCM (tests/qml/tst_script.qml).
+// and the KCM (tests/script/tst_script.qml).
 const LAYOUTS = { binaryTree: createBinaryTree, master: createMaster, grid: createGrid };
 const DEFAULT_LAYOUT = "binaryTree";
 const DEFAULT_GAP = 8;
@@ -107,9 +107,6 @@ function retile(key) {
     const whole = tilingArea(group.output, group.desktop);
     for (const { id, rect } of group.layout.arrange(whole)) {
         const entry = tiled.get(id);
-        if (!entry) {
-            continue;
-        }
         entry.rect = rect;
         entry.frame = withGap(rect, whole);
         if (!dragged.has(id)) {
@@ -278,7 +275,7 @@ function windowOpened(window) {
     const id = idOf(window);
     manage(window);
     const entry = tiled.get(id);
-    if (!entry || !entry.frame || (entry.frame.width === width && entry.frame.height === height)) {
+    if (!entry || (entry.frame.width === width && entry.frame.height === height)) {
         return;
     }
     const opacity = window.opacity;
@@ -306,9 +303,6 @@ function windowGone(window) {
     }
     floating.delete(id);
     dragged.delete(id);
-    if (lastFocusedId === id) {
-        lastFocusedId = null;
-    }
     retile(untile(id));
 }
 

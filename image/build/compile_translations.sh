@@ -81,11 +81,11 @@ translate_metadata "$src_dir/updates-kcm/kcm_brescaos_updates.json.in" "$src_dir
     "$metadata_dir/updates-kcm/kcm_brescaos_updates.json"
 
 autotile_dir=$src_dir/autotile
-translate_metadata "$autotile_dir/script/metadata.json.in" "$autotile_dir/po" \
+translate_metadata "$autotile_dir/src/script/metadata.json.in" "$autotile_dir/po" \
     "$out_dir/usr/share/kwin/scripts/com.brescaos.autotile/metadata.json"
-translate_metadata "$autotile_dir/applet/metadata.json.in" "$autotile_dir/po" \
+translate_metadata "$autotile_dir/src/applet/metadata.json.in" "$autotile_dir/po" \
     "$out_dir/usr/share/plasma/plasmoids/com.brescaos.autotile/metadata.json"
-translate_metadata "$autotile_dir/kcm_brescaos_autotile.json.in" "$autotile_dir/po" \
+translate_metadata "$autotile_dir/src/kcm/kcm_brescaos_autotile.json.in" "$autotile_dir/po" \
     "$metadata_dir/autotile/kcm_brescaos_autotile.json"
 
 welcome_dir=$src_dir/welcome
