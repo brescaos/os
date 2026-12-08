@@ -150,7 +150,9 @@ THEMES="com.brescaos.hexa.light.desktop com.brescaos.hexa.dark.desktop"
 @test "the QtWidgets style is there, on Breeze's, and each Global Theme uses it" {
     local variant
     [[ -f /usr/lib64/qt6/plugins/styles/hexastyle.so ]]
-    grep -qa '"Hexa"' /usr/lib64/qt6/plugins/styles/hexastyle.so
+    # Its key, Hexa, as Qt 6 compiles hexastyle.json in, in CBOR: Keys, then
+    # an array of one (\x81) four-byte string (d).
+    LC_ALL=C grep -qaF $'Keys\x81dHexa' /usr/lib64/qt6/plugins/styles/hexastyle.so
     # The style it draws with.
     [[ -f /usr/lib64/qt6/plugins/styles/breeze6.so ]]
     for variant in light dark; do
