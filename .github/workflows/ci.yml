@@ -130,13 +130,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every job passed or was skipped
+      - name: Collect the jobs' results
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          NEEDS: ${{ toJSON(needs) }}
         run: |
-          case " $RESULTS " in
-              *" failure "* | *" cancelled "*)
-                  echo "error: a job failed or was cancelled: $RESULTS" >&2
-                  exit 1
-                  ;;
-          esac
+          # Each job's result. A check-<target> or image (<arch>) that failed
+          # makes its job's result failure; the run's job list shows which.
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          if jq -e 'any(.[]; .result == "failure" or .result == "cancelled")' <<<"$NEEDS" >/dev/null; then
+              echo "error: a job failed or was cancelled" >&2
+              exit 1
+          fi
