@@ -23,6 +23,7 @@ Pass them on the command line, for example
 | `IMAGE_NAME` | `brescaos` | Local image name |
 | `CONTAINER_ENGINE` | `docker` | `docker` or `podman` |
 | `NO_CACHE` | `0` | `1` builds without the layer cache, so packages come from today's repositories |
+| `COMPONENTS` | (every one) | `make test`: only these components' tests, space-separated |
 | `REGISTRY` | (required by `publish`) | Registry to push to: `host[:port][/path]`, e.g. `quay.io/<user>` |
 | `REGISTRY_TLS` | (required by `publish`) | `1` if `REGISTRY` speaks HTTPS, `0` for plain HTTP |
 | `REGISTRY_PORT` | `5050` | Port of the local registry (`publish-dev`, `registry-start`, `vm`) |
@@ -55,6 +56,7 @@ To try the image in a QEMU virtual machine, see [Development VM](vm.md).
 
 ```bash
 make test            # builds the image as 0.0.0 and runs every component's tests in it
+make test COMPONENTS="hexa welcome"   # only those components' tests
 make check-welcome   # compiles Welcome and runs its unit and QML tests, without the image (part of make check)
 make check-autotile  # compiles autotiling and runs its tests (script, state, KCM, layouts' list), without the image, and fails unless they run every line of its C++ (part of make check)
 make check-bresca-krunner # compiles the KRunner plugin and runs its tests, without the image (part of make check)
@@ -65,9 +67,9 @@ A component of `image/src/` has tests when it has `tests/Containerfile`:
 [`scripts/test.sh`](../scripts/test.sh) builds that test image on top of
 `brescaos:0.0.0-<ARCH>`, from the component's `tests/` folder, and runs it;
 the image's command runs the tests and fails if one does. Each component's
-README says what they cover. The CI runs them on both architectures. The
-test images (`brescaos-tests-<component>:0.0.0-<ARCH>`) stay, like the
-`brescaos:*` ones.
+README says what they cover. The CI runs them on both architectures. The test images
+(`brescaos-tests-<component>:0.0.0-<ARCH>`) stay, like the `brescaos:*`
+ones.
 
 ## Troubleshooting
 

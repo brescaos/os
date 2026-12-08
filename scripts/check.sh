@@ -15,13 +15,10 @@ files=$(
     find . -path ./.git -prune -o -type f -print \
         | sort \
         | while IFS= read -r f; do
-            case $f in
-                *.sh) printf '%s\n' "${f#./}" ;;
-                # if, not &&: a non-script as the last file must not fail the pipeline
-                *) if head -n 1 "$f" 2>/dev/null | grep -qE '^#!.*[/ ](ba)?sh$'; then
-                    printf '%s\n' "${f#./}"
-                fi ;;
-            esac
+            # if, not &&: a non-script as the last file must not fail the pipeline
+            if is_shell_script "$f"; then
+                printf '%s\n' "${f#./}"
+            fi
         done
 )
 [ -n "$files" ] || fail "no shell scripts found"

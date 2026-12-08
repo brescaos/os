@@ -51,6 +51,9 @@ LOCAL_IMAGE=$IMAGE_NAME:$VERSION-$ARCH
 # N starts at 1.
 VERSION_RE='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.([1-9][0-9]*))?$'
 
+# Names of image/src/ components: also tags and make targets.
+COMPONENT_NAME_RE='^[a-z0-9][a-z0-9-]*$'
+
 require_version() {
     [ -n "$VERSION" ] \
         || fail "set VERSION (e.g. VERSION=1.2.5, VERSION=1.2.5-rc.1, VERSION=2.1.0-alpha.1)"
@@ -89,4 +92,14 @@ require_local_image() {
 
 require_cmd() {
     command -v "$1" >/dev/null 2>&1 || fail "$1 not found. $2"
+}
+
+# Whether the file $1 is one of the shell scripts make check-scripts
+# checks: *.sh, or a bash/sh shebang. A file that doesn't exist isn't.
+is_shell_script() {
+    [ -f "$1" ] || return 1
+    case $1 in
+        *.sh) return 0 ;;
+    esac
+    head -n 1 "$1" 2>/dev/null | grep -qE '^#!.*[/ ](ba)?sh$'
 }

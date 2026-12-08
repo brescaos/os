@@ -77,7 +77,7 @@ when:
 - a `.po` doesn't compile, or has untranslated or fuzzy strings.
 
 `make pot` and `make check-translations` need gettext and jq. `make -k check`
-runs both checks even when the scripts fail, as the CI does.
+runs both checks even when the scripts fail.
 
 ## Adding a language
 

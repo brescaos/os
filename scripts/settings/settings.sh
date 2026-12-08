@@ -22,6 +22,10 @@ CONTAINER_ENGINE=${CONTAINER_ENGINE:-docker}
 # repositories.
 NO_CACHE=${NO_CACHE:-0}
 
+# Components whose image tests make test runs, space-separated, e.g.
+# COMPONENTS="hexa welcome". Empty: every component with tests/Containerfile.
+COMPONENTS=${COMPONENTS:-}
+
 # Registry make publish pushes to: host[:port][/path], e.g. quay.io/<user>
 # (make publish-dev passes the local one). Required by publish, so no default.
 REGISTRY=${REGISTRY:-}
