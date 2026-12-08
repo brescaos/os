@@ -22,7 +22,7 @@ help: ## Show this help
 # job of its own, those a change affects: .github/scripts/ci_jobs.sh).
 check: check-scripts check-translations check-ci check-welcome check-autotile check-bresca-krunner check-hexa check-zum ## check-scripts, check-translations, check-ci, check-welcome, check-autotile, check-bresca-krunner, check-hexa and check-zum
 
-check-scripts: ## shellcheck, shfmt and syntax on every script
+check-scripts: ## shellcheck, shfmt and syntax on every script and bats test
 	@scripts/check.sh
 
 check-translations: ## The translations of image/src/ are complete and in sync with the code

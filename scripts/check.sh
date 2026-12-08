@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks (make check): shellcheck, shfmt and bash syntax on every shell script.
+# Checks (make check): shellcheck, shfmt and bash syntax on every shell script and bats test.
 set -euo pipefail
 . "$(dirname "$0")/lib/common.sh"
 
@@ -10,7 +10,7 @@ done
 
 cd "$REPO_ROOT"
 
-# Every shell script in the repository: *.sh, or a bash/sh shebang.
+# Every shell script in the repository: *.sh, *.bats, or a bash/sh shebang.
 files=$(
     find . -path ./.git -prune -o -type f -print \
         | sort \
@@ -25,6 +25,10 @@ files=$(
 
 status=0
 for f in $files; do
+    # bats' @test isn't bash: shellcheck and shfmt parse the bats tests.
+    case $f in
+        *.bats) continue ;;
+    esac
     bash -n "$f" || status=1
 done
 # shellcheck disable=SC2086 # word splitting over the file list is intended

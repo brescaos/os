@@ -36,7 +36,7 @@ cp "$REPO_ROOT/scripts/settings/settings.sh" "$fixture/scripts/settings/"
 # Three components: full-one has a check, translations and image tests,
 # tested only image tests, bare none of them.
 add_files image/src/full-one/main.cpp image/src/full-one/po/es.po \
-    image/src/full-one/tests/Containerfile \
+    image/src/full-one/tests/Containerfile image/src/full-one/tests/install.bats \
     image/src/tested/main.cpp image/src/tested/tests/Containerfile \
     image/src/bare/main.cpp dev/notes.txt
 add_shell_scripts image/src/full-one/run scripts/check_full_one.sh \
@@ -78,6 +78,8 @@ expect "a component's file" "$(outputs '"translations","full-one"' true full-one
     "$(jobs_for image/src/full-one/main.cpp)"
 expect "a component's shell script" "$(outputs '"scripts","translations","full-one"' true full-one)" \
     "$(jobs_for image/src/full-one/run)"
+expect "a component's bats test" "$(outputs '"scripts","translations","full-one"' true full-one)" \
+    "$(jobs_for image/src/full-one/tests/install.bats)"
 expect "a component with only image tests" "$(outputs '' true tested)" \
     "$(jobs_for image/src/tested/main.cpp)"
 expect "a component with nothing to check or test" "$(outputs '' true '')" \
