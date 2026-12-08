@@ -3,6 +3,7 @@
 #   VERSION=1.2.5|1.2.5-rc.1 (required by image)  ARCH=aarch64|x86_64 (default: host)
 #   FEDORA_VERSION, IMAGE_NAME, CONTAINER_ENGINE=docker|podman
 #   NO_CACHE=1 (make image without the layer cache)
+#   COMPONENTS="hexa welcome" (make test: only their tests; default: every component's)
 #   REGISTRY=host[:port][/path] REGISTRY_TLS=1|0 (required by publish)
 #   REGISTRY_PORT (local registry, default 5050: dev/registry/settings.sh)
 #   VM_MEMORY, VM_CPUS, DISK_SIZE, VM_USER, VM_FULL_NAME, VM_PASSWORD,
@@ -12,19 +13,23 @@
 SHELL := /usr/bin/env bash
 .DEFAULT_GOAL := help
 
-.PHONY: help check check-scripts check-translations check-welcome check-autotile check-bresca-krunner check-hexa format pot image test publish publish-dev registry-start registry-stop clean vm vm-update vm-start vm-clean
+.PHONY: help check check-scripts check-translations check-ci check-welcome check-autotile check-bresca-krunner check-hexa format pot image test publish publish-dev registry-start registry-stop clean vm vm-update vm-start vm-clean
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  \033[38;5;111m%-19s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-# make -k check runs every one even when one fails (the CI does).
-check: check-scripts check-translations check-welcome check-autotile check-bresca-krunner check-hexa ## check-scripts, check-translations, check-welcome, check-autotile, check-bresca-krunner and check-hexa
+# make -k check runs every one even when one fails (the CI runs each in a
+# job of its own, those a change affects: .github/scripts/ci_jobs.sh).
+check: check-scripts check-translations check-ci check-welcome check-autotile check-bresca-krunner check-hexa ## check-scripts, check-translations, check-ci, check-welcome, check-autotile, check-bresca-krunner and check-hexa
 
 check-scripts: ## shellcheck, shfmt and syntax on every script
 	@scripts/check.sh
 
 check-translations: ## The translations of image/src/ are complete and in sync with the code
 	@scripts/translations.sh check
+
+check-ci: ## Test .github/scripts/ci_jobs.sh, which picks the CI's jobs for a change
+	@.github/scripts/check_ci.sh
 
 check-welcome: ## Compile Bresca Welcome and run its tests (offscreen)
 	@scripts/check_welcome.sh
@@ -47,7 +52,7 @@ format: ## Fix the shfmt formatting of every script (style: .editorconfig)
 image: ## Build the BrescaOS image (VERSION=X.Y.Z[-alpha|beta|rc.N]; NO_CACHE=1 skips the cache)
 	@scripts/image.sh
 
-test: ## Build the image (0.0.0) and run the tests of each image/src/ component in it
+test: ## Build the image (0.0.0) and run the tests of each image/src/ component in it (COMPONENTS: only those)
 	@VERSION=0.0.0 scripts/image.sh
 	@VERSION=0.0.0 scripts/test.sh
 

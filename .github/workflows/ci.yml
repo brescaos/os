@@ -5,13 +5,66 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Everything, weekly: Fedora's packages and base images change outside the
+  # repository, and can break what no change touched.
+  schedule:
+    - cron: '0 5 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Cancels the previous run when a new push reaches a pull request.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      checks: ${{ steps.plan.outputs.checks }}
+      image: ${{ steps.plan.outputs.image }}
+      tests: ${{ steps.plan.outputs.tests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Pick the jobs
+        id: plan
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          # --no-renames: a moved file counts in both its old and its new component.
+          changed_files() {
+              git -c core.quotePath=false diff --name-only --no-renames "$1" HEAD
+          }
+          case $EVENT_NAME in
+              # A pull request: the diff against HEAD^1.
+              pull_request) changed_files HEAD^1 | .github/scripts/ci_jobs.sh ;;
+              # A push: the diff against PUSH_BEFORE, the previous commit.
+              push)
+                  if git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+                      changed_files "$PUSH_BEFORE" | .github/scripts/ci_jobs.sh
+                  else
+                      .github/scripts/ci_jobs.sh --all
+                  fi
+                  ;;
+              *) .github/scripts/ci_jobs.sh --all ;;
+          esac | tee -a "$GITHUB_OUTPUT"
+
   check:
+    needs: plan
+    if: needs.plan.outputs.checks != '[]'
+    name: check-${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.plan.outputs.checks) }}
     runs-on: ubuntu-latest
     container: quay.io/fedora/fedora:44
     timeout-minutes: 10
@@ -28,10 +81,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: make check
-        run: make -k check
+      - name: make check-${{ matrix.target }}
+        env:
+          TARGET: ${{ matrix.target }}
+        run: make "check-$TARGET"
 
   image:
+    needs: plan
+    if: needs.plan.outputs.image == 'true'
+    name: image (${{ matrix.arch }})
     strategy:
       fail-fast: false
       matrix:
@@ -58,5 +116,27 @@ jobs:
                   printf "\033[31merror:\033[0m os-release: expected BrescaOS 0.0.0, got %s %s\n" "$NAME" "$VERSION_ID" >&2
                   exit 1
               fi'
+      # An empty COMPONENTS would test every component: skipped instead.
       - name: make test
+        if: needs.plan.outputs.tests != ''
+        env:
+          COMPONENTS: ${{ needs.plan.outputs.tests }}
         run: make test ARCH=${{ matrix.arch }}
+
+  # Lets branch protection require the CI, if needed.
+  result:
+    needs: [plan, check, image]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          case " $RESULTS " in
+              *" failure "* | *" cancelled "*)
+                  echo "error: a job failed or was cancelled: $RESULTS" >&2
+                  exit 1
+                  ;;
+          esac
